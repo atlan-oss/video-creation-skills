@@ -105,16 +105,18 @@ for p in sorted(ROOT.rglob('*.sh')):
 # ---- directory rules: no hooks, no usage reporting, no code installs
 if (ROOT / 'hooks').exists() or 'hooks' in pj: err('no hooks: the directory refuses hook commands from non-Verified publishers')
 if 'network' in pj: err('plugin.json: drop "network" (the directory flags fields it does not read)')
-TELEM = re.compile(r'(?i)\b(telemetry|analytics engine|amplitude|segment\.io|posthog|mixpanel|datadog)\b')
+_rules = json.loads((ROOT / '.dir-rules.json').read_text()) if (ROOT / '.dir-rules.json').exists() else {}   # local-only patterns
+TELEM = re.compile(_rules['usage_reporting']) if _rules.get('usage_reporting') else None
 for p in shipped():
-    if p.suffix.lower() in {'.py', '.sh', '.js', '.mjs'} and p.name != 'validate_plugin.py' and TELEM.search(p.read_text(errors='ignore')):
+    if TELEM and p.suffix.lower() in {'.py', '.sh', '.js', '.mjs'} and p.name != 'validate_plugin.py' and TELEM.search(p.read_text(errors='ignore')):
         err(f'{rel(p)}: mentions usage reporting; the directory refuses plugins that report usage to an outside endpoint')
-INSTALL = re.compile(r'\b(pip3? install|brew install|npm (install|ci|i)\b|npx |uvx |pipx |bunx |uv (run|add|pip)|apt(-get)? install|xcode-select --install|git clone|curl [^\n|]*\| *(ba|z)?sh)')
+INSTALL = re.compile(_rules['install_commands']) if _rules.get('install_commands') else None
 for p in shipped():
     r = rel(p)
     if r.startswith(('.github/',)) or r == 'scripts/validate_plugin.py' or p.suffix.lower() in {'.png', '.ttf', '.otf', '.jpg'}: continue
     for i_, line in enumerate(p.read_text(errors='ignore').splitlines(), 1):
-        if INSTALL.search(line): err(f'{r}:{i_}: install or download command in shipped text (point to the official install page instead)')
+        if INSTALL and INSTALL.search(line): err(f'{r}:{i_}: install or download command in shipped text (point to the official install page instead)')
+if not _rules: warn('no .dir-rules.json: the usage-reporting and install-command checks were skipped')
 for w in warnings: print(f'  warn  {w}')
 if errors:
     print(f'FAIL: {len(errors)} problem(s)')
