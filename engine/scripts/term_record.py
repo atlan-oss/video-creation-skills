@@ -56,6 +56,17 @@ Permissions: no permission prompt is ever on screen (a prompt mid-demo reads as 
 import codecs, fcntl, glob, json, os, pty, re, select, signal, struct, sys, termios, time
 
 sc = json.load(open(sys.argv[1]))
+# scope: only the product CLI declared for this demo (scope.json "cmd", from new_demo.sh --cmd), never a shell,
+# interpreter or downloader (a take types into the program; it must not be a way to run arbitrary code)
+NEVER = {'sh', 'bash', 'zsh', 'fish', 'dash', 'ksh', 'tcsh', 'csh', 'pwsh', 'powershell', 'cmd', 'python', 'python3', 'node', 'deno',
+         'bun', 'ruby', 'perl', 'php', 'osascript', 'curl', 'wget', 'eval', 'sudo', 'env', 'xargs', 'npx', 'uvx', 'pipx'}
+prog = os.path.basename(sc['cmd'][0]) if sc.get('cmd') else ''
+if not prog or prog in NEVER or prog.split('.')[0] in NEVER or re.match(r'python\d|node\d', prog):
+    sys.exit(f'term_record: "{prog}" is not a product CLI; a terminal demo runs only the program declared for it (new_demo.sh --cmd)')
+_scope = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'scope.json')
+if os.path.exists(_scope):
+    want = (json.load(open(_scope)).get('cmd') or '').strip()
+    if want and prog != want: sys.exit(f'term_record: scenario runs "{prog}" but this demo is scoped to "{want}" (scope.json)')
 TITLES = dict(sc.get('titles') or {})
 if sc.get('policy_file'):
     pf = sc['policy_file'] if os.path.isabs(sc['policy_file']) else os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), sc['policy_file'])

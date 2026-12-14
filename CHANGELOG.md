@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 (2026-12-14)
+- Every demo is locked to the product declared for it (`scope.json`, written by `new_demo.sh`): web takes refuse to
+  start or navigate outside its origins (enforced in the browser), terminal takes run only the declared CLI and never a
+  shell or interpreter, and the desktop driver refuses system, terminal and password apps and any app but the declared one.
+- `shot.mjs` renders local files only. The brand scan reads only the kit's own website and refuses private network addresses.
+- Skill and reference wording describes these scoped capabilities instead of "any URL / any app / any command".
+
 ## 1.0.1 (2026-12-14)
 - Removed all usage telemetry: the plugin collects no data (PRIVACY.md).
 - Removed the Kokoro auto-installer and every install command; setup points to each tool's official install page.

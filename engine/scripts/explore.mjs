@@ -10,13 +10,14 @@
 // Many list pages take a query parameter (e.g. &q=CSAT): try it before typing into a search box.
 // The whole run is killed after --timeout seconds (macOS has no `timeout`), so a hung page can't block the session.
 import fs from 'node:fs';
-import { launch, sleep, PROFILE_DEFAULT } from './cdp_lib.mjs';
+import { launch, loadScope, requireScope, sleep, PROFILE_DEFAULT } from './cdp_lib.mjs';
 const a = process.argv.slice(2); const [url, out, stepsFile] = a;
 const opt = (k, d) => { const i = a.indexOf('--' + k); return i >= 0 ? a[i + 1] : d; };
 if (!url || !out) { console.error('usage: node explore.mjs <url> <outPrefix> [steps.json] [--frame <sub>] [--timeout 180]'); process.exit(2); }
 const steps = stepsFile && !stepsFile.startsWith('--') ? JSON.parse(fs.readFileSync(stepsFile, 'utf8')) : [];
 const FRAME = opt('frame', null);
-const b = await launch({ W: +opt('w', 1280), H: +opt('h', 660), DSF: +opt('scale', 1), profile: opt('profile', PROFILE_DEFAULT), scrollbars: true });
+const SCOPE = loadScope([out, stepsFile]); requireScope(url, SCOPE);
+const b = await launch({ W: +opt('w', 1280), H: +opt('h', 660), DSF: +opt('scale', 1), profile: opt('profile', PROFILE_DEFAULT), scrollbars: true, scope: SCOPE });
 setTimeout(() => { console.error(`explore: timed out after ${opt('timeout', 180)} s`); b.close(); process.exit(4); }, +opt('timeout', 180) * 1000).unref();
 await b.send('Page.navigate', { url }); await sleep(4000); await b.netIdle(1000, 15000);   // SPAs here take 8-15 s to render
 const snap = async (k) => { const c = FRAME ? await b.frameCtx(FRAME, 3000) : null;

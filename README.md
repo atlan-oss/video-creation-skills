@@ -65,7 +65,7 @@ Everything runs locally. The plugin contacts these hosts only when you use the f
 
 | Host | When | What is sent |
 |---|---|---|
-| The website you name | Brand kit, website scan | Ordinary page, stylesheet and logo requests (no cookies, no forms) |
+| Your brand's own website (the kit's `website`) | Brand kit, website scan | Ordinary page, stylesheet and logo requests to that site (no cookies, no forms) |
 | `api.github.com`, `raw.githubusercontent.com` | Brand kit, only if your font is a Google Font | The font family name |
 | `api.elevenlabs.io` | Paid voices, only after you approve the cost | The narration text of that video, with your ElevenLabs key |
 | Connected tools you already use (Drive, Notion, Figma, a team registry) | Brand kit search and sharing, only after your yes | Searches for brand documents; the kit itself only if you ask to share it |
@@ -89,6 +89,9 @@ The plugin collects no data: no telemetry, analytics or usage reporting. See [PR
 - Make videos in a brand you don't own or have permission to use, or that could pass as another company's own.
 - Clone or imitate a real person's voice without their consent.
 - Record secrets, sign-in or admin screens, or other people's personal data. Demos use synthetic data.
+- Go beyond the product you declare. Each demo is locked to it (`scope.json`): the browser can't leave its web
+  address, the terminal runs only its CLI (never a shell), and the desktop driver won't touch system or password apps.
+  The brand scan reads only your brand's own website.
 - Spend money (paid voices) without showing you the cost and getting a yes.
 - Send your brand kit, videos or usage data anywhere. Nothing leaves your machine unless you choose to share it.
 

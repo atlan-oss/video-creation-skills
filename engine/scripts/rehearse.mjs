@@ -9,13 +9,14 @@
 // "frame". A frame step whose iframe is not there after 8 s prints MISSING (frame not ready).
 // Never run while a take is recording: both use the demo profile (record_headless refuses; so does this).
 import fs from 'node:fs'; import path from 'node:path';
-import { launch, sleep, PROFILE_DEFAULT } from './cdp_lib.mjs';
+import { launch, loadScope, requireScope, sleep, PROFILE_DEFAULT } from './cdp_lib.mjs';
 const a = process.argv.slice(2); const [url, choreo] = a;
 const opt = (k, d) => { const i = a.indexOf('--' + k); return i >= 0 ? a[i + 1] : d; };
 const GAP = +opt('gap', 1300), NAV = +opt('nav-gap', 3500), OUT = opt('out', path.join(path.dirname(path.resolve(choreo)), 'out', 'rehearsal'));
 const FRAME = opt('frame', null); const FRAMEJS = opt('frame-js', path.join(path.dirname(path.resolve(choreo)), 'choreo_frame.js'));
 fs.mkdirSync(OUT, { recursive: true });
-const b = await launch({ W: +opt('w', 1280), H: +opt('h', 660), DSF: 1, profile: opt('profile', PROFILE_DEFAULT), scrollbars: true }); const { send, ev } = b;
+const SCOPE = loadScope([choreo]); requireScope(url, SCOPE);
+const b = await launch({ W: +opt('w', 1280), H: +opt('h', 660), DSF: 1, profile: opt('profile', PROFILE_DEFAULT), scrollbars: true, scope: SCOPE }); const { send, ev } = b;
 await send('Page.navigate', { url }); await sleep(4000); await b.netIdle(1000, 15000);
 const where = await ev('location.href + " | " + document.title'); console.log('page:', where);
 if (/login|sign.?in|auth/i.test(where || '')) { console.error('not logged in: sign in to the demo profile once'); b.close(); process.exit(2); }

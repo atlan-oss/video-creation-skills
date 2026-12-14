@@ -102,7 +102,7 @@ pairwise test was skipped and let the gates and the critic rows decide.
 |---|---|
 | web / desktop demo, slides-then-demo (demo half) | a liked web-app demo recorded at 1280x660 @2 |
 | launch / product story, desktop app | a liked product story or launch demo |
-| terminal / CLI tool (Claude Code or any command) | the terminal scene of a liked CLI demo (~110 columns, one held framing) |
+| terminal / CLI tool (Claude Code or the user's own CLI) | the terminal scene of a liked CLI demo (~110 columns, one held framing) |
 | concept explainer, humorous explainer, slides | a liked concept explainer (editorial layouts, thin-line diagrams) |
 | reel (music-only teaser) | a liked reel |
 | launch with a voice | a liked voiced launch |

@@ -48,7 +48,7 @@ with no new question is cut.
 - The published description carries a disclosure: "Demo data is used throughout. Some capabilities shown are in
   development." (when true) plus section bullets and the chapter list from stitch.py.
 
-## Terminal takes without a screen (any CLI or TUI; Claude Code is the worked example)
+## Terminal takes without a screen (the user's own CLI or TUI; Claude Code is the worked example)
 Works with the Mac locked, and nothing is drawn on the desktop.
 1. **Record**: `scripts/term_record.py scenario.json` runs the real CLI in a pty at a fixed size: 110x32 by default (a normal terminal;
    78-90 column terminals read as zoomed in), 40

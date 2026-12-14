@@ -36,7 +36,7 @@
 // rebuilt into a constant 30 fps MP4 with ffmpeg's concat durations, so assemble_live.py finds the flash as usual.
 import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import http from 'node:http';
 import { fileURLToPath } from 'node:url';
-import { launch, sleep, frameRectJs, teeTo, PROFILE_DEFAULT } from './cdp_lib.mjs';
+import { launch, loadScope, requireScope, sleep, frameRectJs, teeTo, PROFILE_DEFAULT } from './cdp_lib.mjs';
 const a = process.argv.slice(2); let [url, choreo, out] = a;
 const opt = (k, d) => { const i = a.indexOf('--' + k); return i >= 0 ? a[i + 1] : d; };
 if (!url || !choreo || !out) { console.error('usage: node record_headless.mjs <url> <choreo.js> <out.mp4> [options] (see header)'); process.exit(2); }
@@ -59,7 +59,8 @@ if (opt('serve', null)) {                              // serve a folder (termin
   url = `http://127.0.0.1:${server.address().port}/${url.replace(/^\//, '')}`; log('serving', root, 'at', url);
 }
 fs.writeFileSync(out.replace(/\.mp4$/, '') + '.meta.json', JSON.stringify({ w: W, h: H, scale: DSF, url, frame: FRAME }));
-const b = await launch({ W, H, DSF, profile: PROFILE }); const { send, ev } = b;
+const SCOPE = loadScope([choreo, out]); requireScope(url, SCOPE);
+const b = await launch({ W, H, DSF, profile: PROFILE, scope: SCOPE }); const { send, ev } = b;
 const frames = []; const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'take-'));
 b.listeners.push(m => { if (m.method === 'Page.screencastFrame' && !m.sessionId) { const f = path.join(dir, `f_${String(frames.length).padStart(6, '0')}.${opt('format', 'png') === 'png' ? 'png' : 'jpg'}`);
   fs.writeFileSync(f, Buffer.from(m.params.data, 'base64')); frames.push({ f, ts: m.params.metadata.timestamp });

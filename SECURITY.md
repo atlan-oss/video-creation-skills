@@ -6,6 +6,8 @@ public issue for a security problem.
 
 In scope:
 - Any network call or data sent beyond what PRIVACY.md lists (the plugin collects no data).
+- A demo reaching beyond its declared product (`scope.json`): a web take leaving its origins, a terminal take running
+  anything but the declared CLI, or the desktop driver acting on another app.
 - Prompt injection through content the plugin reads: websites in the brand scan, brand documents, connector results, and
   text on screen during product recordings (OCR, accessibility tree, terminal output).
 - Scripts that could read or print a credential (the ElevenLabs key), write outside the user's project and the plugin's

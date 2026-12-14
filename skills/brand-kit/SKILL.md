@@ -46,8 +46,10 @@ are filled.
 2. **Design and docs tools.** If connected: Canva (brand kits), Figma (colour and text styles or variables in the design
    system file), Google Drive / Notion / Confluence / SharePoint / an enterprise search tool: search "brand guidelines",
    "style guide", "tone of voice", "logo", "press kit". Prefer the newest official document over decks that copy it.
-3. **The website.** Once you know it (from steps 1-2 or the user):
-   `python3 $SK/brand_scan.py <url> --logos <kit>/logos/_candidates --json <kit>/.scan.json --pages /about,/brand,/press`
+3. **The brand's own website.** Once you know it (from steps 1-2 or the user), write the kit first so it records the site
+   (`python3 "$SK/brand.py" init ./brand-kit --name "<Name>" --website <url>`, step 4), then:
+   `python3 "$SK/brand_scan.py" ./brand-kit --logos ./brand-kit/logos/_candidates --json ./brand-kit/.scan.json --pages /about,/brand,/press`
+   It reads only that site (the kit's `website`), its own pages and the stylesheets and logos they link.
    It ranks colours by use, lists CSS brand variables, fonts (and which are Google Fonts), logo candidates and a sample of
    headline copy. Evidence, not the answer: the most-used colour can be a link blue. Read the saved logo candidates before
    choosing; customer logos on the page are not the brand's. For tone, read the homepage and about page copy (WebFetch).

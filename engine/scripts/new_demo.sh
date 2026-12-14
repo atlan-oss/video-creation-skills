@@ -2,9 +2,10 @@
 # Scaffold a live demo project with the current best defaults.
 # usage: new_demo.sh <dir> --surface web|desktop|cli|story [--url URL] [--app NAME|BUNDLE_ID] [--cmd "COMMAND"]
 #                    [--no-intro] [--brief <path to brief.json>] [--slug <slug>] [--brand <kitDir> | --no-brand]
-#   --url        web: the page to record (any URL the user gives; prefer a demo/sandbox account with synthetic data)
-#   --app        desktop: any macOS app, by name ("Notes") or bundle id ("com.apple.Notes"); deskdrive drives it via AX
-#   --cmd        cli: the command to record (default: claude, Claude Code; any interactive CLI or shell command works)
+#   --url        web: the user's own product to record (a demo/sandbox account with synthetic data). Its origin becomes the
+#                demo's scope (<dir>/scope.json): takes refuse to start elsewhere and block navigation off it.
+#   --app        desktop: the user's own macOS app, by name or bundle id; the only app deskdrive will drive for this demo
+#   --cmd        cli: the user's product CLI to record (default: claude); the only program term_record will run
 #   --brand      the brand kit (default: brand.py resolve from the demo's parent folder, then the cwd). No kit: exit 3
 #                (run the brand-kit skill first). --no-brand: neutral defaults (tests only). The kit is bundled into
 #                <dir>/engine/ (brand.json: frame colour, fonts, logo, name, cta for the intro / outro cards).
@@ -32,6 +33,16 @@ SK="$(cd "$(dirname "$0")" && pwd)"
 # the brand kit, before anything is written: none found -> exit 3 with the NO_BRAND message (brief.py find_kit)
 KIT=$(python3 -c "import sys; sys.path.insert(0, sys.argv[1]); import brief; print(brief.find_kit(sys.argv[2], sys.argv[3] or None, sys.argv[4] == '1'))" "$SK" "$D" "$KIT" "${NOBRAND:-0}") || { echo "$KIT"; exit 3; }
 mkdir -p "$D/raw" "$D/out"
+# the demo's scope: the one product this demo may record (record_headless/explore/rehearse, term_record, deskdrive enforce it)
+python3 - "$D" "$URL" "$APP" "${CMD:-$([ "$SURF" = cli ] && echo claude)}" <<'PY'
+import json, os, sys, urllib.parse
+d, url, app, cmd = sys.argv[1:5]
+o = urllib.parse.urlsplit(url) if url else None
+sc = {'_note': "What this demo may record. Only the user edits this file (add their product's other origins here).",
+      'origins': [f'{o.scheme}://{o.netloc}'] if o and o.scheme in ('http', 'https') and o.netloc else [],
+      'app': app or '', 'cmd': os.path.basename(cmd.split()[0]) if cmd else ''}
+json.dump(sc, open(os.path.join(d, 'scope.json'), 'w'), indent=1)
+PY
 python3 -c "import sys; sys.path.insert(0, sys.argv[1]); import brief; brief.install_brand(sys.argv[2], sys.argv[3])" "$SK" "$D" "$KIT"
 BNAME=$(python3 -c "import sys; sys.path.insert(0, sys.argv[1]); import brand; print(brand.load(sys.argv[2])['name'])" "$SK" "$D")
 BCTA=$(python3 -c "import sys,json; sys.path.insert(0, sys.argv[1]); import brand; print(json.dumps(brand.load(sys.argv[2]).get('cta') or '<one line>')[1:-1])" "$SK" "$D")

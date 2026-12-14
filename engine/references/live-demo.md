@@ -1,7 +1,7 @@
 # Live web product demo
 
 A narrated recording of a real web app, driven by the agent on the narration's clock. Use it when the user says
-"don't mock", "demo the product", or "screen recording". Any URL the user gives (`--url`) works: a budgeting app, an
+"don't mock", "demo the product", or "screen recording". The user's own web product at the address they give (`--url`, which becomes the demo's `scope.json`) works: a budgeting app, an
 onboarding flow, an admin-free settings page.
 
 ## What makes a demo good (research)
@@ -110,7 +110,7 @@ render outside ffrun: `scripts/wait_idle.sh --for render`; before a take by hand
 `pgrep -f <script>`: it matches other agents' own wait loops (three agents once waited on each other with nothing recording).
 
 ## Desktop app demo (Tauri / WKWebView / native window): deskdrive
-Use when the product to show is a desktop app: any macOS app by name or bundle id (`--app`, e.g. `com.example.notes`).
+Use when the product to show is a desktop app: the user's own macOS app by name or bundle id (`--app`, e.g. `com.example.notes`; the demo's scope; system, terminal and password apps are refused).
 A project holds steps.py, live.json and REHEARSAL.md.
 The machine must be free for the take (the app has to stay frontmost); nobody touches it until the take ends.
 1. **Explore**: `scripts/deskdrive.sh windows` (marks the window holding the AXWebArea), `deskdrive.sh dump [--all]` (labelled

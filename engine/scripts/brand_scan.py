@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Scan a public website for brand signals: colours (ranked by use, CSS custom properties named like brand/primary/accent),
-font families (and Google Fonts families), logo candidates, page copy for tone. Evidence for the brand-kit skill, never
-the final answer: show the user what was found and let them correct it.
+"""Read the brand's own website for brand signals: colours (ranked by use, CSS custom properties named like
+brand/primary/accent), font families (and Google Fonts families), logo candidates, page copy for tone. Evidence for the
+brand-kit skill, never the final answer: show the user what was found and let them correct it.
 
-usage: brand_scan.py <url> [--logos <dir>] [--json <out.json>] [--pages /about,/brand,/press]
+Scope: only the website recorded in the brand kit (brand.json "website"). The URL's host must match it; extra pages stay on
+that host; the only other requests are the stylesheets and logo images that site's pages link. Private, local and
+link-local network addresses are refused.
+
+usage: brand_scan.py <kitDir> [--logos <dir>] [--json <out.json>] [--pages /about,/brand,/press]
   --logos  download logo candidates (svg/png, <= 2 MB each) into <dir> for a look before choosing
   --pages  extra paths on the same site to read for copy and CSS (default: /about)
 Standard library only. Reads only the URL the user gave and the stylesheets/images it links; no cookies, no forms.
 """
-import collections, html, json, os, re, sys, urllib.parse, urllib.request
+import collections, html, ipaddress, json, os, re, socket, sys, urllib.parse, urllib.request
 
 UA = {'User-Agent': 'Mozilla/5.0 (Macintosh) video-creation-skills-brand-scan/1.0', 'Accept': 'text/html,text/css,*/*'}
 HEX = re.compile(r'#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b')
@@ -20,7 +24,16 @@ GENERIC = {'sans-serif', 'serif', 'monospace', 'system-ui', 'inherit', 'initial'
            'segoe ui', 'roboto', 'helvetica neue', 'helvetica', 'arial', 'ui-sans-serif', 'ui-monospace', 'ui-serif', 'apple color emoji',
            'segoe ui emoji', 'segoe ui symbol', 'noto color emoji', 'menlo', 'monaco', 'consolas', 'courier new', 'var', 'emoji'}
 
+def public(url):
+    """http(s) to a host that resolves only to public addresses (no localhost, LAN, link-local or metadata endpoints)."""
+    u = urllib.parse.urlsplit(url)
+    if u.scheme not in ('http', 'https') or not u.hostname: return False
+    try: addrs = {ai[4][0] for ai in socket.getaddrinfo(u.hostname, None)}
+    except OSError: return False
+    return all(ipaddress.ip_address(a.split('%')[0]).is_global for a in addrs)
+
 def get(url, limit=3_000_000):
+    if not public(url): raise ValueError('refused: not a public web address')
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=20) as r:
         data = r.read(limit); ct = r.headers.get('Content-Type', '')
@@ -132,8 +145,16 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if not a or a[0] in ('-h', '--help'): print(__doc__); sys.exit(0)
     def opt(n, d=None): return a[a.index(n) + 1] if n in a and a.index(n) + 1 < len(a) else d
-    pages = (opt('--pages') or '/about').split(',')
-    res = scan(a[0], pages, opt('--logos'))
+    kj = os.path.join(a[0], 'brand.json')
+    if not os.path.isfile(kj): sys.exit(f'brand_scan: {a[0]} is not a brand kit (no brand.json); run brand.py init <kit> --website <url> first')
+    site = (json.load(open(kj)).get('website') or '').strip()
+    if not site: sys.exit('brand_scan: the kit has no "website"; set the brand\'s own website in brand.json first (brand.py init --website)')
+    site = site if re.match(r'https?://', site) else 'https://' + site
+    if not public(site): sys.exit('brand_scan: the website must be a public web address')
+    host = urllib.parse.urlsplit(site).hostname.removeprefix('www.')
+    pages = [p for p in (opt('--pages') or '/about').split(',') if p.startswith('/')]   # paths on the same site only
+    res = scan(site, pages, opt('--logos'))
+    res['scope'] = host
     out = json.dumps(res, indent=1)
     if opt('--json'): open(opt('--json'), 'w').write(out); print('wrote', opt('--json'))
     print(out[:12000])

@@ -38,9 +38,9 @@ the real product means a demo path; everything animated is a stage path.
 | Stage | `$SK/new_video.sh <dir> --from draft.json [--look diagram\|scenes] --title "Split the *bill* in one tap" --hook-stake "31.8% right" [--cta "..."]` | [engine.md](engine.md), [craft.md](craft.md) |
 | Short | `$SK/new_video.sh <dir> --from draft.json --type short-vertical` (`--format 4x5` or `1x1` for the LinkedIn feed) | engine.md, "Product footage" |
 | Slides then demo | `$SK/new_video.sh <dir> --type slides-then-demo --surface web`: one `brief.json` at `<dir>`, `slides/` (stage), `demo/` (no intro, same voice), `story.json` for `stitch.py` | styles.md, type 2 |
-| Web demo | `$SK/new_demo.sh <dir> --surface web` (any URL the user gives; also an app inside an iframe) | [live-demo.md](live-demo.md), [cursor.md](cursor.md) |
-| Desktop demo | `$SK/new_demo.sh <dir> --surface desktop` (any macOS app, by name or bundle id) | live-demo.md, "Desktop app demo" |
-| Terminal | `$SK/new_demo.sh <dir> --surface cli` (any terminal command; a real Claude Code session is a good example) | [story-demo.md](story-demo.md), "Terminal takes" |
+| Web demo | `$SK/new_demo.sh <dir> --surface web` (the user's own product at `--url`; its origin becomes `scope.json`; also an app inside an iframe) | [live-demo.md](live-demo.md), [cursor.md](cursor.md) |
+| Desktop demo | `$SK/new_demo.sh <dir> --surface desktop` (the user's own macOS app, by name or bundle id; system apps refused) | live-demo.md, "Desktop app demo" |
+| Terminal | `$SK/new_demo.sh <dir> --surface cli` (the user's own CLI via `--cmd`, never a shell; a real Claude Code session is a good example) | [story-demo.md](story-demo.md), "Terminal takes" |
 | Story | `$SK/new_demo.sh <dir> --surface story`, then one sub-folder per surface | story-demo.md |
 
 - A concept explainer scaffolds the `diagram` look: `gen_stage.py` (edit it, then `python3 gen_stage.py`; never hand-edit its

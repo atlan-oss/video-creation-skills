@@ -1,6 +1,6 @@
 ---
 name: product-demo
-description: "Record a real product and turn it into a narrated, branded demo video with captions, cursor and calm camera moves. Web apps (any URL, driven in headless Chrome), macOS desktop apps (any app, driven through accessibility), terminal and CLI sessions (including Claude Code), or a story across several of them; optionally slides first, then the demo. Use when someone wants a product demo, walkthrough, feature tour, screen recording, \"show how X works in our app\", a terminal demo or a multi-tool story, even if they only say \"record this\"."
+description: "Record the user's own product and turn it into a narrated, branded demo video with captions, cursor and calm camera moves: their web app at the address they give, their macOS app, or their command-line tool, or a story across them; optionally slides first, then the demo. Each demo is locked to the product declared for it. Use when someone wants a product demo, walkthrough, feature tour or screen recording of their product, 'show how X works in our app', a CLI demo or a multi-tool story, even if they only say 'record this'."
 ---
 
 # Product demo
@@ -15,8 +15,12 @@ review and export steps apply here unchanged. Read references by section with `p
 ## Before anything is recorded
 - **Ready check**: `zsh "$SK/doctor.sh" --quiet`; any MISSING line -> its fix and `/video-creation-skills:setup`.
 - **Brand**: `python3 $SK/brand.py resolve`; no kit -> run the brand-kit skill first.
-- **What to record**: the user names the surface and target: a URL (web), an app name or bundle id (desktop, macOS only;
-  needs Accessibility and Screen Recording permission for the terminal app, see setup.md), or a command (cli).
+- **What to record, and nothing else**: the user names their own product: its web address (web), its macOS app (desktop;
+  needs Accessibility and Screen Recording permission for the terminal app, see setup.md), or its CLI (cli). The scaffold
+  writes it to `<dir>/scope.json`, and every take is locked to it: the browser refuses to start or navigate outside those
+  origins, the terminal runs only that program (never a shell or interpreter), and the desktop driver drives only that app
+  (never system, terminal or password apps). Never edit `scope.json` yourself; if the product spans another origin of
+  its own (a sign-in domain, an API docs site), ask the user to add it.
 - **Safety (G6)**: record only an account the user controls, filled with synthetic data. Plan the route so no secrets,
   tokens, auth / identity / admin screens, other people's personal data or unfiltered customer lists ever appear; choose
   what to visit instead of blurring. Never type a real password into a take; prep sign-in off camera. Terminal takes run
