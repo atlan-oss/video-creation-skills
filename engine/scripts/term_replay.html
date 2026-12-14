@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminal Replay</title>
+<!-- Replays an asciicast v2 recording (term_record.py) into xterm.js at real speed, inside macOS-style window chrome.
+     Query: ?cast=terminal.cast&title=claude&font=19&speed=1&cut=a-b,c-d  (cut: drop those cast seconds, e.g. long waits)
+     &fit=0.92: size the font so the window fills that share of the viewport (default when no font= is given). Record at
+     the web takes' viewport (--w 1280 --h 660 --scale 2): the window then fills the framed page with a margin of
+     background, so a calm drift (<= 1.06x) never cuts the window, and a 90x24 cast reads at ~2.8% of the short side.
+     Headless take: record_headless.mjs calls window.__go(D) -> magenta flash at D-0.5 s, playback starts at D.
+     window.__done is set when the last event has played; window.__events maps cast time -> page time for cuts.
+     &edge=1 (default: "only TWO boxes", the window and the ground): the window IS the page. No page margin or backdrop: the capture is
+     the window edge to edge (title bar kept, square corners), and assemble_live gives it the rounded corners and shadow
+     the app screens get, directly on the video ground. The font is sized against a reference viewport (&ref=1280x660,
+     the house app viewport) at &fit, so the text keeps the old scale; record with record_headless --fit-el .win, which
+     resizes the viewport to the window (window.__win = [w, h] CSS px, whole pixels). &edge=0 = the old framed page.
+     Crisp monospace: the font is snapped so a cell is a whole number of device pixels (every glyph on the same pixel
+     phase), &weight= sets the font weight (default 500: light-on-dark Menlo at weight 400 thins out when scaled down).
+     &footer=1 keeps Claude Code's footer. By default the rows UNDER the prompt box are covered with the
+     window colour on every render: the permission-mode / status line ("⏵⏵ don't ask on (shift+tab to cycle) · esc to
+     interrupt"), the effort and agents rows. Mode chrome the viewer doesn't need, not content: the transcript and the
+     prompt box (rule, ❯ line, rule; or the older ╭ ╰ box) stay. The box is found as the LAST full-width rule with another
+     rule above it whose next row starts with ❯ / >; no box on screen (a dialog) = nothing hidden. window.__footRow is
+     the first hidden row (-1 none). Also hides what Claude Code draws below the box while typing (slash / @ menus). -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
+<script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
+<style>
+  :root { --bg: #15161a; --win: #1e1f24; --bar: #2a2b31; --fg: #e6e6e6; --muted: #8b8d96; }
+  html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center;
+         background: radial-gradient(1200px 700px at 50% 40%, #23242b 0%, #121317 70%); }
+  .win { background: var(--win); border-radius: 12px; overflow: hidden;
+         box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06); }
+  .bar { height: 38px; background: var(--bar); display: flex; align-items: center; position: relative; }
+  .dots { display: flex; gap: 8px; padding-left: 16px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: #ff5f57; } .dots i:nth-child(2) { background: #febc2e; } .dots i:nth-child(3) { background: #28c840; }
+  .title { position: absolute; left: 0; right: 0; text-align: center; color: var(--muted);
+           font: 500 14px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; pointer-events: none; }
+  #term { padding: 14px 16px 16px; }
+  body.edge { display: block; background: var(--win); }
+  body.edge .win { border-radius: 0; box-shadow: none; position: absolute; left: 0; top: 0; }
+  .xterm { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: none; }
+  .xterm .xterm-viewport { overflow: hidden !important; background: var(--win) !important; }
+  .xterm-cursor-layer, .xterm .composition-view { display: none; }
+  #footmask { position: absolute; left: -2px; right: -2px; bottom: 0; background: var(--win); z-index: 10; pointer-events: none; display: none; }
+</style>
+</head>
+<body>
+<div class="win"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="title" id="title">claude</div></div><div id="term"></div></div>
+<script>
+const q = new URLSearchParams(location.search);
+const FIT = q.get('font') ? 0 : +(q.get('fit') || 0.92); let FONT = +(q.get('font') || 19); const SPEED = +(q.get('speed') || 1);
+const cuts = (q.get('cut') || '').split(',').filter(Boolean).map(s => s.split('-').map(Number));
+document.getElementById('title').textContent = q.get('title') || 'claude';
+const FOOTER = q.get('footer') === '1';
+const EDGE = q.get('edge') !== '0'; if (EDGE) document.body.classList.add('edge');
+const REF = (q.get('ref') || '1280x660').split('x').map(Number);   // the viewport the font is sized against (edge mode)
+const WEIGHT = q.get('weight') || '500';   // 1 = keep Claude Code's footer rows (status / permission-mode line)
+let cast = null;
+const term = new Terminal({
+  fontFamily: '"SF Mono", Menlo, Monaco, monospace', fontSize: FONT, lineHeight: 1.12, fontWeight: WEIGHT, fontWeightBold: '700', cursorBlink: false,
+  allowProposedApi: true, convertEol: false, scrollback: 0, disableStdin: true,
+  theme: { background: '#1e1f24', foreground: '#e6e6e6', cursor: '#1e1f24', selectionBackground: '#3a3d46',
+    black: '#1e1f24', red: '#ff6b6b', green: '#4ec994', yellow: '#e5c07b', blue: '#61afef', magenta: '#c678dd',
+    cyan: '#56b6c2', white: '#d7dae0', brightBlack: '#7f848e', brightRed: '#ff8787', brightGreen: '#69db9c',
+    brightYellow: '#f0d38a', brightBlue: '#82c0ff', brightMagenta: '#d999ec', brightCyan: '#7fd3dc', brightWhite: '#ffffff' } });
+// map cast time to page time with the cuts removed
+const pageT = (t) => { let s = 0; for (const [a, b] of cuts) { if (t >= b) s += b - a; else if (t > a) s += t - a; } return (t - s) / SPEED; };
+async function load() {
+  const txt = await (await fetch(q.get('cast') || 'terminal.cast')).text();
+  const lines = txt.trim().split('\n'); const head = JSON.parse(lines[0]);
+  cast = { head, ev: lines.slice(1).map(l => JSON.parse(l)).filter(e => e[1] === 'o') };
+  term.open(document.getElementById('term')); term.resize(head.width, head.height);
+  if (!FOOTER) { const m = document.createElement('div'); m.id = 'footmask'; document.querySelector('.xterm-screen').appendChild(m);
+    term.onRender(hideFooter); term.onWriteParsed(hideFooter); }
+  if (FIT) {                                           // grow/shrink the font until the window fills FIT of the viewport
+    const win = document.querySelector('.win'), aw = (EDGE ? REF[0] : innerWidth) * FIT, ah = (EDGE ? REF[1] : innerHeight) * FIT;
+    const sz = () => win.getBoundingClientRect();
+    for (let k = 0; k < 4; k++) { const r = sz(); const f = Math.floor(FONT * Math.min(aw / r.width, ah / r.height) * 10) / 10;
+      if (Math.abs(f - FONT) < 0.2) break; FONT = f; term.options.fontSize = FONT; await new Promise(r => requestAnimationFrame(r)); }
+    while ((sz().width > aw || sz().height > ah) && FONT > 8) { FONT -= 0.5; term.options.fontSize = FONT; await new Promise(r => requestAnimationFrame(r)); }
+  }
+  // crisp monospace: snap the font (the nearest size within 0.6 px) so one cell is a whole number of device pixels; glyphs then sit on
+  // the same pixel phase in every column instead of drifting through fractional positions (soft, uneven stems)
+  const cellW = () => { const sp = document.createElement('span'); sp.style.cssText = `font: ${WEIGHT} ${FONT}px "SF Mono", Menlo, Monaco, monospace; position:absolute; visibility:hidden; white-space:pre`;
+    sp.textContent = 'W'.repeat(100); document.body.appendChild(sp); const w = sp.getBoundingClientRect().width / 100; sp.remove(); return w; };
+  if (q.get('snap') !== '0') { const dpr = devicePixelRatio, f0 = FONT; let best = [9, FONT];
+    for (let d = 0; d <= 0.6; d = Math.round((d + 0.05) * 100) / 100) for (const f of [f0 - d, f0 + d]) {   // nearest font that snaps
+      FONT = f; const e = Math.abs(cellW() * dpr - Math.round(cellW() * dpr)); if (e < best[0] - 0.01) best = [e, f]; }
+    FONT = best[0] < 0.03 ? best[1] : f0; term.options.fontSize = FONT; await new Promise(r => requestAnimationFrame(r)); await new Promise(r => requestAnimationFrame(r)); }
+  const win = document.querySelector('.win');
+  if (EDGE) {   // whole CSS px whose device size is an even integer (a 4:2:0 / 4:4:4 encode of the capture needs even sides)
+    const even = (v) => { for (let n = Math.ceil(v); n < Math.ceil(v) + 32; n++) { const d = n * devicePixelRatio; if (Math.abs(d - Math.round(d)) < 0.01 && Math.round(d) % 2 === 0) return n; } return Math.ceil(v); };
+    const r = win.getBoundingClientRect(); win.style.width = even(r.width) + 'px'; win.style.height = even(r.height) + 'px';
+    document.getElementById('term').style.width = 'fit-content'; }
+  const r = win.getBoundingClientRect(); window.__font = FONT; window.__win = [Math.ceil(r.width), Math.ceil(r.height)];
+  window.__ready = true;
+}
+// Claude Code footer: the rows under the prompt box (see the header). Recomputed on every parse and render, so the
+// cover moves with the box in the same frame the rows are painted.
+const ruleRow = (t) => t.length >= term.cols * 0.8 && /^[─━]+$/.test(t);
+function footRow() {
+  const b = term.buffer.active, n = term.rows, row = (i) => { const l = b.getLine(b.viewportY + i); return l ? l.translateToString(true).trim() : ''; };
+  for (let i = n - 1; i > 0; i--) {
+    const t = row(i);
+    if (/^╰─+╯$/.test(t)) return i + 1;                                  // older builds: a boxed prompt
+    if (!ruleRow(t)) continue;
+    for (let j = i - 1; j >= Math.max(0, i - 16); j--) if (ruleRow(row(j))) return /^[❯>]/.test(row(j + 1)) ? i + 1 : -1;
+    return -1;
+  }
+  return -1;
+}
+function hideFooter() {
+  const m = document.getElementById('footmask'), sc = document.querySelector('.xterm-screen'); if (!m || !sc) return;
+  const r = footRow(), h = sc.clientHeight / term.rows; window.__footRow = r;
+  if (r < 0 || r >= term.rows) { m.style.display = 'none'; return; }
+  m.style.top = (r * h) + 'px'; m.style.display = 'block';
+}
+const ready = load();
+window.__choreo = [];
+window.__go = (D = 9000) => {
+  const tGo = performance.now();   // playback starts at D after this call (V2 F6: it used to start at once, 8.4 s before the flash)
+  setTimeout(() => { const f = document.createElement('div'); Object.assign(f.style, { position: 'fixed', inset: 0, background: '#FF00FF', zIndex: 2147483647 });
+    document.body.appendChild(f); setTimeout(() => f.remove(), 150); }, D - 500);
+  ready.then(() => setTimeout(() => {
+    const start = performance.now(); let i = 0; const ev = cast.ev; window.__events = [];
+    const tick = () => {
+      const t = (performance.now() - start) / 1000; let chunk = '';
+      while (i < ev.length && pageT(ev[i][0]) <= t) chunk += ev[i++][2];   // bytes inside a cut play at its end, all at once
+      if (chunk) term.write(chunk);
+      if (i < ev.length) requestAnimationFrame(tick); else window.__done = (performance.now() - start) / 1000;
+    };
+    tick();
+  }, Math.max(0, D - (performance.now() - tGo))));
+  return 'scheduled: flash at +' + (D - 500) / 1000 + ' s';
+};
+// how long the replay lasts in page seconds (record_headless uses the [ms, () =>] steps to size the take; see term_record notes)
+window.__length = () => cast ? pageT(cast.ev.at(-1)[0]) : null;
+</script>
+</body>
+</html>

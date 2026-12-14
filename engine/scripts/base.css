@@ -1,0 +1,546 @@
+/* Video stage v2: brand tokens. Every token below is a neutral default (brand.py DEFAULT); a video's engine/brand.css
+   (written by brand.py bundle from the brand kit, loaded AFTER this file) overrides them. Every frame is a pure function of t
+   (engine.js); no CSS animation or transition anywhere. Fonts come from engine/bundle.css ("Brand Display" / "Brand Body" /
+   "Brand Mono" @font-face aliases, bundled, no network).
+   Variation is set on <html>: data-fmt (16x9|9x16|1x1|4x5), data-theme (light|dark|contrast), data-bgx (plain|grid|dots|frame|rule),
+   data-layout (left|center|rail|panel), data-caps (box|stroke|pop|none), data-tr (signature transition). See references/engine.md. */
+:root{
+  --ink:#15171C;--ink-2:#30343F;--muted:#5D6578;--primary:#0F766E;--secondary:#5EEAD4;--highlight:#E2540A;--positive:#15803D;
+  --bg-light:#F6F7F9;--paper:#FFFFFF;--soft:#F1F7F6;--tint-primary:#E5F0EF;--tint-secondary:#E7FCF9;--tint-highlight:#FBE9DF;
+  --rule-c:#E1E4EA;--ink-dark-2:#23252A;
+  --frame:#08403B;              /* the live-demo backdrop around a recorded screen (default: primary darkened) */
+  --on-primary:#FFFFFF;         /* text on a primary ground */
+  --hero:linear-gradient(135deg,var(--primary) 0%,var(--secondary) 100%);
+  /* logos: --logo-color (for light grounds) and --logo-inverse (for dark / primary grounds) are data URIs declared by
+     engine/bundle.css, which loads BEFORE this file, so they are deliberately not declared here (that would erase them) */
+  /* light theme (default) */
+  --bg:var(--bg-light);--panel:var(--paper);--tint:var(--tint-primary);--line:var(--rule-c);--line-2:#C7C8DA;--text:var(--ink-2);--title:var(--ink);
+  --accent:var(--primary);--em:var(--primary);--focal:var(--highlight);--stop:#B4371F;--warn:#A35F00;--ok:var(--positive);--code-bg:var(--soft);
+  --pattern:color-mix(in srgb,var(--primary) 7%,transparent);--shadow:0 30px 80px color-mix(in srgb,var(--ink) 14%,transparent),0 6px 18px color-mix(in srgb,var(--ink) 6%,transparent);
+  --logo:var(--logo-color);
+  --display:"Brand Display",system-ui,sans-serif;--body:"Brand Body",system-ui,sans-serif;--mono:"Brand Mono",ui-monospace,Menlo,monospace;
+  /* 16:9 scale (video.md) */
+  --W:1920px;--H:1080px;--sx:96px;--st:130px;--sb:170px;
+  /* BASELINE scale: measured on liked concept explainers and demos (title OCR box 41-61 px, body 22 px at 1080p; their h2
+     was 72 px). Reviewers found a later round with 112-160 px titles and larger images much worse, so the scale stays here */
+  --t-hero:112px;--t-title:64px;--t-body:32px;--t-label:24px;--t-eyebrow:20px;--t-kpi:140px;--t-cap:38px;--cap-b:42px;--cap-x:170px;
+  --logo-h:48px;--logo-in:60px;
+}
+html[data-fmt="9x16"]{--W:1080px;--H:1920px;--sx:80px;--st:300px;--sb:560px;
+  --t-hero:88px;--t-title:64px;--t-body:34px;--t-label:26px;--t-eyebrow:22px;--t-kpi:130px;--t-cap:56px;--cap-b:420px;--cap-x:80px;--logo-h:44px;--logo-in:80px}
+/* 9:16 shorts (round 2 critique: text in a thin band of an empty pale frame): type ~2x the old scale, headlines grow to the
+   safe width (data-fit-grow), a punch-in on every line (html[data-motion="kinetic"]), product clips in .phone or .bleed */
+html[data-fmt="1x1"]{--W:1080px;--H:1080px;--sx:72px;--st:100px;--sb:190px;
+  --t-hero:88px;--t-title:56px;--t-body:30px;--t-label:22px;--t-eyebrow:18px;--t-kpi:120px;--t-cap:44px;--cap-b:120px;--cap-x:72px;--logo-h:42px;--logo-in:48px}
+html[data-fmt="4x5"]{--W:1080px;--H:1350px;--sx:72px;--st:140px;--sb:260px;
+  --t-hero:88px;--t-title:56px;--t-body:30px;--t-label:22px;--t-eyebrow:18px;--t-kpi:120px;--t-cap:44px;--cap-b:150px;--cap-x:72px;--logo-h:42px;--logo-in:56px}
+/* cards inherit the video's ground (reviewers: a video on the primary colour should stay on it, no black closing card):
+   every dark card design paints var(--card-dark): ink on a dark video, primary on a contrast video, the frame colour on a
+   live demo (cards.py ground) */
+html[data-theme="contrast"]{--card-dark:var(--primary)}
+/* contrast: the primary-colour ground for shorts (var(--primary), --on-primary type, secondary emphasis); ink panels */
+html[data-theme="contrast"],.contrast{--bg:var(--primary);--panel:var(--ink);--tint:rgba(255,255,255,.14);--line:rgba(255,255,255,.22);--line-2:rgba(255,255,255,.4);
+  --text:color-mix(in srgb,var(--on-primary) 92%,transparent);--title:var(--on-primary);--accent:var(--secondary);--em:var(--secondary);--muted:color-mix(in srgb,var(--on-primary) 72%,transparent);--code-bg:var(--ink);
+  --pattern:rgba(255,255,255,.08);--shadow:0 30px 80px color-mix(in srgb,color-mix(in srgb,var(--primary) 25%,#000) 45%,transparent);--logo:var(--logo-inverse)}
+html[data-theme="dark"],.dark{--bg:var(--ink);--panel:var(--ink-dark-2);--tint:#232838;--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.28);
+  --text:rgba(255,255,255,.86);--title:#FFFFFF;--accent:var(--secondary);--em:var(--secondary);--muted:#9AA3B8;--code-bg:var(--ink-dark-2);
+  --pattern:color-mix(in srgb,var(--secondary) 7%,transparent);--shadow:0 30px 80px rgba(0,0,0,.45);--logo:var(--logo-inverse)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);overflow:hidden;width:var(--W);height:var(--H)}
+body{font-family:var(--body);color:var(--text);-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:var(--W);height:var(--H);background:var(--bg);overflow:hidden}
+/* background treatments (one per video, chosen by the series seed) */
+html[data-bgx="grid"] #stage{background-image:linear-gradient(var(--pattern) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--pattern) 1.5px,transparent 1.5px);background-size:64px 64px;background-position:-1px -1px}
+html[data-bgx="dots"] #stage{background-image:radial-gradient(var(--pattern) 2.4px,transparent 2.6px);background-size:40px 40px}
+html[data-bgx="rule"] #stage{background-image:linear-gradient(var(--pattern) 1.5px,transparent 1.5px);background-size:100% 72px}
+html[data-bgx="frame"] #stage::before{content:"";position:absolute;inset:40px;border:1.5px solid var(--line);border-radius:4px;z-index:0;pointer-events:none}
+html[data-bgx="frame"] #stage::after{content:"";position:absolute;inset:32px;z-index:0;pointer-events:none;
+  background:linear-gradient(var(--accent),var(--accent)) 0 0/26px 3px,linear-gradient(var(--accent),var(--accent)) 0 0/3px 26px,
+  linear-gradient(var(--accent),var(--accent)) 100% 100%/26px 3px,linear-gradient(var(--accent),var(--accent)) 100% 100%/3px 26px;background-repeat:no-repeat}
+.mono,.m{font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;font-weight:500}
+.t{font-family:var(--body)}
+#prog{position:absolute;left:0;top:0;height:6px;background:var(--accent);width:0;z-index:5}
+html[data-fmt="9x16"] #prog,html[data-fmt="9x16"] header{display:none}
+header{position:absolute;left:var(--sx);right:var(--sx);top:52px;display:flex;justify-content:space-between;font-size:18px;color:var(--muted);z-index:4}
+header b{color:var(--title);font-weight:500}
+.scene{position:absolute;inset:0;opacity:0;padding:var(--st) var(--sx) var(--sb);display:flex;flex-direction:column;justify-content:center;z-index:1}
+.kb{position:relative;transform-origin:50% 45%;display:flex;flex-direction:column}
+.bgword{position:absolute;right:60px;bottom:120px;font:700 520px/0.8 var(--display);letter-spacing:-.05em;color:var(--tint);opacity:.55;z-index:0;white-space:nowrap;pointer-events:none}
+html[data-fmt="9x16"] .bgword{font-size:380px;right:40px;bottom:640px}
+.scene>:where(*:not(.bgword)){position:relative;z-index:1}
+em{font-style:normal;color:var(--em)}
+.kicker{font-family:var(--mono);font-weight:500;text-transform:uppercase;letter-spacing:.14em;font-size:var(--t-eyebrow);color:var(--accent);display:flex;align-items:center;gap:16px;margin-bottom:26px}
+.kicker::before{content:"";width:40px;height:3px;background:var(--accent)}
+h1,.hero-t{font-family:var(--display);font-weight:600;color:var(--title);letter-spacing:-.025em;line-height:1.0;font-size:var(--t-hero);text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;color:var(--title);letter-spacing:-.02em;line-height:1.05;font-size:var(--t-title);max-width:1600px;text-wrap:balance}
+/* LOOK "diagram" (html[data-look="diagram"], the house look for concept explainers: reviewers rated the graphics of the
+   first liked concept explainers the best and asked to keep them). Restores the tokens those videos were rendered with: a
+   white paper ground, grey panels, dark-green "ok" (a light positive colour reads faint as text on white), the 72 px / 700
+   scene title and the .1em eyebrow.
+   Diagrams themselves come from engine/diagram.css + diagram.py (references/engine.md "Diagram look"). Light theme only. */
+html[data-look="diagram"]:not([data-theme="dark"]):not([data-theme="contrast"]){--bg:var(--paper);--panel:#F6F6F8;--tint:var(--tint-primary);--line:#E1E1EC;
+  --line-2:#C7C8DA;--text:#2E2F42;--muted:#64647E;--ok:#1F7A4D;--code-bg:#F3F3F8;--t-title:72px}
+html[data-look="diagram"][data-fmt="9x16"]{--t-title:64px}
+html[data-look="diagram"] h2{font-weight:700}
+html[data-look="diagram"] .kicker{letter-spacing:.1em}
+/* its intro / outro cards sit on the same white paper and cover the header band (the paper intro's logo sits where the
+   header is) */
+html[data-look="diagram"] .vcard.i-paper,html[data-look="diagram"] .vcard.o-wordmark.light,html[data-look="diagram"] .vcard.o-pill{background:var(--bg)}
+html[data-look="diagram"] .scene.vcard{z-index:5}
+h1 em,h2 em,h3 em,.em{font-style:normal;color:var(--em)}
+.focal,.kpi.focal{color:var(--focal)}                                     /* highlight: ONE element per video (check_brand.py counts it) */
+.body,p.body{font-size:var(--t-body);font-weight:500;line-height:1.3;color:var(--text);max-width:1400px;text-wrap:pretty}
+.kpi{font:600 var(--t-kpi)/0.9 var(--display);letter-spacing:-.04em;color:var(--title)}
+.label{font-size:var(--t-label);font-weight:600;color:var(--title)}
+[data-at]{opacity:0}
+/* layouts (series variation) */
+html[data-layout="center"] .scene{align-items:center;text-align:center}
+html[data-layout="center"] .kicker{justify-content:center}
+html[data-layout="center"] h2{margin-inline:auto}
+html[data-layout="rail"] .scene:not(.vcard){padding-left:calc(var(--sx) + 150px)}
+html[data-layout="rail"] .scene:not(.vcard)::before{content:attr(data-n);position:absolute;left:var(--sx);top:var(--st);font:600 64px/1 var(--display);color:var(--accent);letter-spacing:-.03em}
+html[data-layout="rail"] .scene:not(.vcard)::after{content:"";position:absolute;left:calc(var(--sx) + 6px);top:calc(var(--st) + 86px);bottom:var(--sb);width:3px;background:var(--line)}
+html[data-fmt="9x16"][data-layout="rail"] .scene{padding-left:var(--sx)}
+html[data-fmt="9x16"][data-layout="rail"] .scene::before{position:static;display:block;font-size:52px;margin-bottom:18px}
+html[data-fmt="9x16"][data-layout="rail"] .scene::after{display:none}
+html[data-layout="panel"] .scene:not(.vcard)>.kb,html[data-layout="panel"] .scene>.pnl{background:var(--panel);border:1.5px solid var(--line);border-radius:28px;padding:64px 72px;box-shadow:var(--shadow)}
+html[data-fmt="9x16"][data-layout="panel"] .scene>.kb{padding:48px 44px}
+.scene.flat>.kb{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+
+/* ---- components ---- */
+/* bullets / slide rows */
+.bullets{list-style:none;display:grid;gap:26px;margin-top:40px}
+.bullets li{position:relative;padding-left:74px;font-size:var(--t-body);font-weight:500;color:var(--title);line-height:1.2}
+.bullets li::before{content:attr(data-k);position:absolute;left:0;top:.42em;font:500 calc(var(--t-eyebrow) + 2px)/1 var(--mono);color:var(--accent);letter-spacing:.06em}
+/* highlighter sweep on a phrase: <span class="hl" data-on="ref"> */
+.hl{background:linear-gradient(var(--tint-secondary),var(--tint-secondary)) no-repeat 0 88%/calc(var(--on,0)*100%) 42%;padding:0 .08em}
+html[data-theme="dark"] .hl,html[data-theme="contrast"] .hl{background-image:linear-gradient(color-mix(in srgb,var(--secondary) 28%,transparent),color-mix(in srgb,var(--secondary) 28%,transparent))}
+/* chips and tags */
+.chip{display:inline-flex;align-items:center;gap:12px;font:500 var(--chip-fs,var(--t-eyebrow))/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);
+  border:1.5px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:999px;padding:var(--chip-pad,12px 20px);background:var(--panel)}
+/* format sizes for chips are variables (set on html[data-fmt]), so a stage rule like .tags .chip{font-size:34px} wins */
+/* the diagram look's chips row (a liked explainer's "People reading dashboards -> Agents -> 'should work the same'"): the
+   display face 600 28 px on a soft panel, sentence case, no outline. Zero-specificity (:where) and declared after .chip, so a
+   stage's own .chip.acc / .chip.w rules still win. Variants: .acc (primary), .t (tint), .ok, .w (warn), .s (stop). */
+:where(html[data-look="diagram"]) .chip{font:600 28px/1.15 var(--display);letter-spacing:0;text-transform:none;color:var(--ink);
+  padding:18px 24px;border:0;border-radius:14px;background:var(--panel);white-space:nowrap}
+:where(html[data-look="diagram"]) .chip.acc{background:var(--accent);color:var(--on-primary)}
+:where(html[data-look="diagram"]) .chip.t{background:var(--tint);color:var(--accent)}
+:where(html[data-look="diagram"]) .chip.ok{background:rgba(31,122,77,.10);color:var(--ok);border:1.5px solid var(--ok)}
+:where(html[data-look="diagram"]) .chip.w{background:rgba(163,95,0,.10);color:var(--warn);border:1.5px solid var(--warn)}
+:where(html[data-look="diagram"]) .chip.s{background:rgba(180,55,31,.08);color:var(--stop);border:1.5px solid var(--stop)}
+/* browser and phone frames: put an <img>/<video> inside .screen */
+.browser{position:relative;border-radius:18px;overflow:hidden;background:var(--panel);box-shadow:var(--shadow);border:1.5px solid var(--line)}
+.browser .bar{height:52px;display:flex;align-items:center;gap:10px;padding:0 20px;background:var(--panel);border-bottom:1.5px solid var(--line)}
+.browser .bar i{width:14px;height:14px;border-radius:50%;background:var(--line-2)}
+.browser .bar .url{margin-left:18px;flex:1;max-width:60%;height:30px;border-radius:8px;background:var(--bg);font:500 17px/30px var(--mono);color:var(--muted);padding:0 14px;letter-spacing:.02em;overflow:hidden;white-space:nowrap}
+/* the url label is the frame's caption: >= 2.2% of the short side on square and vertical formats (it was 1.6%) */
+html[data-fmt="1x1"] .browser .bar .url,html[data-fmt="4x5"] .browser .bar .url,html[data-fmt="9x16"] .browser .bar .url{height:36px;font-size:24px;line-height:36px;max-width:80%;text-overflow:ellipsis}
+.browser .screen,.phone .screen{position:relative;overflow:hidden;background:var(--bg-light)}
+.browser .screen img,.browser .screen video,.phone .screen img,.phone .screen video{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+/* camera layer: data-cam keys move this INNER layer, never the frame (the engine wraps a frame's content in .cam when the
+   keys sit on .browser/.screen/.shot/.phone). It fills the clipping screen; its img/video cover it from the top left. */
+.cam{position:relative;width:100%;height:100%;transform-origin:0 0}
+.cam>img,.cam>video{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+/* .cam.tall: the layer keeps the capture's own aspect (taller than its frame), so camera keys SCROLL it (fy) as well as push:
+   record narrow, then scroll the page to the named block instead of pushing past line ends */
+.cam.tall,.cam.tall>img,.cam.tall>video{height:auto}
+/* .shot: product footage or a still in a framed LANDSCAPE card (shorts, square posts, launch): a source bar (.src) over a
+   viewport (.vp, aspect --shot-ar) holding the media. Width --shot-w. Cut footage at 2x the card size (clip9x16.py --size
+   1840x1036 for a 920 px card) so a data-cam push up to 2x stays sharp; for terminal answers use a still of the exact frame.
+   <div class="shot" data-at="b2_0"><div class="src">Acme · Budget planner</div><div class="vp"><div class="cam" data-cam='[["b2_0",1.3,0.5,0.4],["b2_0@definition",1.9,0.7,0.36]]'><video data-sync="b2_0" src="footage/studio.mp4" muted></video></div></div></div> */
+.shot{position:relative;width:var(--shot-w,100%);max-width:100%;margin:0 auto;border-radius:24px;overflow:hidden;background:var(--panel);border:1.5px solid var(--line);box-shadow:var(--shadow)}
+.shot .src{position:relative;z-index:2;display:flex;align-items:center;gap:14px;height:60px;padding:0 24px;font:500 var(--t-eyebrow)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--panel);border-bottom:1.5px solid var(--line);white-space:nowrap;overflow:hidden}
+.shot .src::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--accent);flex:none}
+.shot .vp{position:relative;overflow:hidden;aspect-ratio:var(--shot-ar,16/9);background:var(--bg-light)}
+/* footage frames inherit the ground (reviewers on a launch video: "some images have a weird border"): on the primary
+   ground a dark backing + hairline reads as a black ring around the picture, so frames go white, borderless, shadow only
+   (a source's own edge line is trimmed when the footage is cut: engine.md "Product footage") */
+html[data-theme="contrast"] .shot,html[data-theme="contrast"] .browser{--panel:#fff;--line:transparent;--muted:#5B6475;border-color:transparent}
+/* a white browser window on the primary ground keeps light chrome: the url pill read var(--bg) (primary) and the dots
+   var(--line-2) (white at 40%), so the address was primary on primary and the dots vanished (lint CONTRAST) */
+html[data-theme="contrast"] .browser .bar .url{background:color-mix(in srgb,var(--primary) 7%,#fff);color:#3A4256}
+html[data-theme="contrast"] .browser .bar i{background:color-mix(in srgb,var(--primary) 22%,#fff)}
+.browser.mac .bar i:nth-child(1){background:#ff5f57}.browser.mac .bar i:nth-child(2){background:#febc2e}.browser.mac .bar i:nth-child(3){background:#28c840}
+
+html[data-fmt="9x16"] .shot{--shot-w:920px;--shot-ar:1/1}   /* shorts fill the frame (not a thin middle band); stack two for more */
+/* .textcard: the product's own text, verbatim, re-typeset in the mono face when the real screen cannot be shown legibly
+   without cutting a line (the NEVER rule: no crop cuts text). Always labelled with its source, and shown after the real screenshot, never instead of it.
+   textsafe.py card <still> --rect x,y,w,h --source "Budget planner" writes the markup from OCR (check every character).
+   <div class="textcard"><div class="src">From Budget planner</div><pre>STATUS IN ('paid','overdue')</pre></div>; a line to light:
+   <span class="hl" data-on="b3_1@filter">...</span> inside the pre. */
+.textcard{position:relative;width:var(--shot-w,100%);max-width:100%;margin:0 auto;border-radius:24px;overflow:hidden;background:var(--panel);border:1.5px solid var(--line);box-shadow:var(--shadow)}
+.textcard .src{display:flex;align-items:center;gap:14px;height:60px;padding:0 24px;font:500 var(--t-eyebrow)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--line);white-space:nowrap}
+.textcard .src::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--accent);flex:none}
+.textcard .hl{background:linear-gradient(color-mix(in srgb,var(--accent) 22%,transparent),color-mix(in srgb,var(--accent) 22%,transparent)) no-repeat 0 50%/calc(var(--on,0)*100%) 100%;border-radius:6px;box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--accent) calc(var(--on,0)*100%),transparent)}   /* a lit phrase reads at thumbnail size */
+.textcard .dim{color:var(--muted)}
+.textcard pre{margin:0;padding:36px 40px;text-align:left;font:500 var(--tc-fs,calc(var(--t-body)*.78))/1.42 var(--mono);color:var(--title);white-space:pre-wrap;overflow-wrap:normal;word-break:normal}
+html[data-fmt="9x16"] .textcard{--shot-w:920px}
+html[data-fmt="9x16"] .textcard .src{height:64px;font-size:26px}
+html[data-fmt="9x16"] .shot .src{height:64px;font-size:26px}
+.phone{position:relative;border-radius:64px;padding:18px;background:var(--ink);box-shadow:var(--shadow);border:2px solid #2A303B}
+.phone .screen{border-radius:48px}
+html[data-fmt="9x16"] .phone{width:620px;margin:0 auto}
+html[data-fmt="9x16"] .phone .screen{aspect-ratio:9/16}
+/* full-bleed product footage behind the type (shorts): <div class="bleed"><video data-sync="b2_0" src="clip.mp4"></video></div>;
+   a scrim keeps the headline readable; the lint skips text inside .bleed */
+.bleed{position:absolute;inset:0;z-index:0;overflow:hidden}
+.bleed img,.bleed video{width:100%;height:100%;object-fit:cover;display:block}
+.bleed::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 78%,transparent) 0%,color-mix(in srgb,var(--ink) 15%,transparent) 34%,color-mix(in srgb,var(--ink) 15%,transparent) 58%,color-mix(in srgb,var(--ink) 86%,transparent) 100%)}
+/* split screen: <div class="split"><div class="pane a">...</div><div class="pane b">...</div></div> */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0;position:relative;border-radius:24px;overflow:hidden;border:1.5px solid var(--line);background:var(--panel)}
+html[data-fmt="9x16"] .split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+.split .pane{position:relative;padding:48px;min-height:360px}
+.split .pane.a{background:var(--panel)}
+.split .pane.b{background:var(--tint)}
+.split .tag{font:500 var(--t-eyebrow)/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:22px}
+.split .pane.b .tag{color:var(--accent)}
+.split .divider{position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--accent);transform-origin:top;transform:scaleY(var(--p,1))}
+html[data-fmt="9x16"] .split .divider{left:0;right:0;top:50%;bottom:auto;width:auto;height:4px;margin:-2px 0 0;transform-origin:left;transform:scaleX(var(--p,1))}
+/* .mark: lights a region of a product still (data-on / data-until). A filled band with an accent bar, never an outline:
+   on a dense still (a terminal, a code panel) lines sit 6-10 px apart, and a box border drawn in that gap reads as text
+   touching a frame (critic: "cut text"; review G10 can OCR it as a clipped line) */
+.shot .mark,.browser .mark,.phone .mark{position:absolute;z-index:2;pointer-events:none;opacity:var(--on,0);border-radius:6px;background:color-mix(in srgb,var(--secondary) 20%,transparent);box-shadow:inset 6px 0 0 var(--secondary)}
+/* callouts and hotspots (<10 words; one pulsing hotspot at a time) */
+.hotspot{position:absolute;left:var(--x);top:var(--y);width:0;height:0;z-index:3}
+.hotspot .dot{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 25%,transparent)}
+.hotspot .ring{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:3px solid var(--accent);transform:scale(calc(1 + var(--pulse,0)*2.2));opacity:calc(1 - var(--pulse,0))}
+.hotspot .tip,.callout{position:absolute;white-space:nowrap;font:600 var(--t-label)/1.15 var(--body);color:#fff;background:var(--ink);border-radius:12px;padding:.36em .7em;box-shadow:var(--shadow)}
+html[data-theme="dark"] .hotspot .tip,html[data-theme="dark"] .callout{background:#fff;color:var(--ink)}
+.hotspot .tip{left:30px;top:-26px}
+.hotspot.l .tip{left:auto;right:30px}
+/* lower third */
+.lower3{position:absolute;left:var(--sx);bottom:calc(var(--sb) - 40px);display:flex;flex-direction:column;gap:8px;padding:20px 30px 20px 26px;background:var(--panel);border-left:6px solid var(--accent);border-radius:6px 14px 14px 6px;box-shadow:var(--shadow);z-index:3}
+.lower3 b{font:600 calc(var(--t-label) + 6px)/1.1 var(--display);color:var(--title)}
+.lower3 span{font:500 var(--t-eyebrow)/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+/* data viz */
+.bars{display:grid;gap:22px;margin-top:44px;max-width:1500px}
+.bar{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:center;font-size:var(--t-label);color:var(--title)}
+html[data-fmt="9x16"]{--chip-fs:38px;--chip-pad:20px 32px}
+html[data-fmt="9x16"] .vcard.o-wordmark .url{font-size:56px;text-wrap:balance}
+html[data-fmt="9x16"] .bar{grid-template-columns:1fr;gap:10px}
+.tr{position:relative;height:56px;background:var(--panel);border-radius:8px;border:1.5px solid var(--line)}
+.fl{position:absolute;inset:0 auto 0 0;width:100%;transform-origin:left;transform:scaleX(0);border-radius:8px;background:var(--line-2)}
+.fl.a{background:var(--accent)}
+.vl{position:absolute;top:0;bottom:0;display:flex;align-items:center;left:calc(var(--p,0)*100% + 14px);font:700 30px/1 var(--display);color:var(--title)}   /* centred without transform: an entrance (data-at) overwrites transform */
+.donut{--p:0;width:var(--d,320px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*360deg),var(--tint) 0);display:grid;place-items:center;position:relative}
+.donut::after{content:"";position:absolute;inset:16%;border-radius:50%;background:var(--bg)}
+.donut>*{position:relative;z-index:1;font:600 calc(var(--d,320px)*.2)/1 var(--display);color:var(--title)}
+/* diagram helpers (SVG): stroke-based so data-draw / data-flow work */
+.dg .edge{fill:none;stroke:var(--line-2);stroke-width:3}
+.dg .edge.on{stroke:var(--accent)}
+.dg .flow{fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:10 14}
+.dg .node rect,.dg .node circle{fill:var(--panel);stroke:var(--line-2);stroke-width:2.5}
+.dg .node.hot rect,.dg .node.hot circle{stroke:color-mix(in srgb,var(--accent) calc(var(--on,0)*100%),var(--line-2));fill:color-mix(in srgb,var(--tint) calc(var(--on,0)*100%),var(--panel))}
+.dg text{font-family:var(--body);font-weight:600;font-size:34px;fill:var(--title)}
+.dg text.m{font-family:var(--mono);font-size:30px;letter-spacing:.08em;fill:var(--muted)}
+/* terminal / code in large type */
+.term{background:var(--ink);color:#E6E8F0;border-radius:18px;padding:34px 40px;font:500 30px/1.5 var(--mono);box-shadow:var(--shadow);border:1.5px solid #2A303B;white-space:pre-wrap}
+.term .p{color:var(--secondary)}
+.term .c{color:#8A8D98}
+/* step counter for tutorials */
+.step{display:inline-flex;align-items:center;gap:18px;font:500 var(--t-eyebrow)/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.step b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--accent);color:#fff;font:600 32px/1 var(--display);letter-spacing:0}
+html[data-theme="dark"] .step b{color:var(--ink)}
+/* quote card */
+.quote{font:500 calc(var(--t-title)*.62)/1.25 var(--display);color:var(--title);max-width:1400px;text-wrap:balance}
+.quote::before{content:"\201C";display:block;font:600 180px/0.6 var(--display);color:var(--accent);margin-bottom:10px}
+/* kinetic type words */
+.ktw{display:inline-block;will-change:transform}
+.kt-block{font:600 var(--t-hero)/1.02 var(--display);color:var(--title);letter-spacing:-.03em;text-wrap:balance}
+/* the hook's stake or number under a cold-open headline (brief "hook_stake"): frame 0 states what is at stake */
+.stake{margin-top:32px;font:600 calc(var(--t-title)*.8)/1.05 var(--display);color:var(--em);letter-spacing:-.02em;text-wrap:balance}
+html[data-fmt="9x16"] .kt-block{font-size:var(--t-hero);line-height:.98}
+/* logo slot (closing cards, logo bugs): the right file per surface comes from --logo (--logo-color on light grounds,
+   --logo-inverse on dark / primary grounds) */
+.logo{display:block;width:calc(var(--logo-h)*3.21);height:var(--logo-h);background:var(--logo) no-repeat left center/contain}
+.logo-slot{position:absolute;right:var(--logo-in);bottom:var(--logo-in);z-index:4}
+html[data-fmt="9x16"] .logo-slot{right:auto;left:50%;bottom:440px;transform:translateX(-50%)}
+.logo-bug{position:absolute;left:var(--sx);top:56px;z-index:4;--logo-h:40px}
+html[data-fmt="9x16"] .logo-bug{top:300px;left:50%;transform:translateX(-50%)}
+html[data-fmt="9x16"] .scene:has(> .logo-bug){padding-top:400px}   /* the bug keeps its own row; punch-ins never reach it */
+
+/* ---- cards (intro / outro / section). cards.py renders these; stages can use the same markup as a scene ---- */
+.vcard{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:var(--st) var(--sx) var(--sb);overflow:hidden}
+.vcard .ttl{font:600 var(--t-hero)/1.0 var(--display);letter-spacing:-.03em;color:var(--title);text-wrap:balance;max-width:100%}
+.vcard .sub{font:500 calc(var(--t-body)*.92)/1.3 var(--body);color:var(--text);margin-top:34px;max-width:1300px;text-wrap:balance}
+.vcard .kick{font:500 var(--t-eyebrow)/1 var(--mono);text-transform:uppercase;letter-spacing:.16em;color:var(--accent);margin-bottom:34px}
+.vcard .logo-top{position:absolute;left:var(--sx);top:calc(var(--logo-in) + 8px);--logo-h:52px}
+html[data-fmt="9x16"] .vcard .logo-top{top:300px}
+html[data-fmt="9x16"] .vcard{padding-top:420px}
+/* intro: gradient (the video's one hero-gradient frame) */
+.vcard.i-gradient{background:var(--hero);--title:#fff;--text:rgba(255,255,255,.92);--accent:#fff;--logo:var(--logo-inverse);align-items:flex-start}
+/* intro: ink (dark, left, secondary emphasis, solid secondary rule) */
+.vcard.i-ink{background:var(--card-dark,var(--ink));--title:#fff;--text:rgba(255,255,255,.82);--accent:var(--secondary);--em:var(--secondary);--logo:var(--logo-inverse)}
+.vcard.i-ink .rule{width:120px;height:6px;background:var(--secondary);margin-bottom:40px}
+/* intro: paper (light, giant tint numeral behind) */
+.vcard.i-paper{background:var(--bg-light);--title:var(--ink);--accent:var(--primary);--em:var(--primary);--logo:var(--logo-color)}
+.vcard.i-paper .big{position:absolute;right:-30px;bottom:-60px;font:700 640px/.8 var(--display);letter-spacing:-.06em;color:var(--tint-primary);z-index:0}
+html[data-fmt="9x16"] .vcard.i-paper .big{font-size:520px;bottom:420px}
+.vcard .ttl,.vcard .sub,.vcard .kick{position:relative;z-index:1}
+/* intro: question card */
+.vcard.i-question{background:var(--card-dark,var(--ink));--title:#fff;--text:rgba(255,255,255,.82);--accent:var(--secondary);--em:var(--secondary);--logo:var(--logo-inverse);align-items:center;text-align:center}
+.vcard.i-question .qm{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font:700 900px/1 var(--display);color:color-mix(in srgb,var(--secondary) 8%,transparent);z-index:0}
+.vcard.i-question .logo-top{left:50%;transform:translateX(-50%)}
+/* intro: logo sting (logo centre, spring 0.92 -> 1, then the title) */
+.vcard.i-sting{align-items:center;text-align:center;background:var(--bg-light);--logo:var(--logo-color)}
+.vcard.i-sting.dark{background:var(--card-dark,var(--ink));--logo:var(--logo-inverse)}
+html[data-theme="contrast"] .vcard.i-sting.dark{background:var(--primary)}
+.vcard .stake{position:relative;z-index:1;margin-top:28px;font-size:calc(var(--t-title)*.62)}
+.vcard.i-sting .logo{--logo-h:120px;margin:0 auto 56px}
+html[data-fmt="9x16"] .vcard.i-sting .logo{--logo-h:96px}
+.vcard.i-sting .ttl{font-size:calc(var(--t-hero)*.72)}
+html[data-fmt="1x1"] .vcard.i-sting .logo,html[data-fmt="4x5"] .vcard.i-sting .logo{--logo-h:150px;margin-bottom:48px}
+/* proof pills under an intro title (brief "proof": 2-3 short items): fills the square / vertical intro, names what's coming */
+.vcard .pills{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin-top:52px}
+.vcard:not(.i-sting):not(.i-question) .pills{justify-content:flex-start}
+.vcard .pills span{font:600 calc(var(--t-body)*.72)/1 var(--body);color:var(--em);border:2.5px solid color-mix(in srgb,var(--em) 60%,transparent);border-radius:999px;padding:16px 26px;white-space:nowrap}
+html[data-fmt="9x16"] .vcard .pills span{font-size:40px}
+/* outro: CTA on ink / light, wordmark in the logo slot */
+.vcard.o-ink{background:var(--card-dark,var(--ink));--title:#fff;--text:rgba(255,255,255,.82);--accent:var(--secondary);--em:var(--secondary);--logo:var(--logo-inverse)}
+.vcard.o-light{background:var(--bg-light);--title:var(--ink);--accent:var(--primary);--em:var(--primary);--logo:var(--logo-color)}
+.vcard .cta{font:600 var(--t-title)/1.05 var(--display);letter-spacing:-.02em;color:var(--title);text-wrap:balance;max-width:100%}
+.vcard .foot{font:600 calc(var(--t-body)*.8)/1.15 var(--body);color:var(--accent);margin-top:40px}   /* CTA / url line: the body face, not tiny mono */
+html[data-fmt="9x16"] .vcard.o-ink,html[data-fmt="9x16"] .vcard.o-light,html[data-fmt="9x16"] .vcard.o-pill{padding-top:300px;padding-bottom:620px}
+/* outro: CTA in a gradient pill (only when the intro did not use the gradient) */
+.vcard.o-pill{background:var(--bg-light);--title:var(--ink);--logo:var(--logo-color);align-items:center;text-align:center}
+.vcard.o-pill .pillcta{display:inline-block;background:var(--hero);color:#fff;font:600 calc(var(--t-title)*.62)/1 var(--display);padding:34px 56px;border-radius:999px;margin-top:48px}
+/* outro: centred wordmark + tagline (verbatim or not at all) */
+.vcard.o-wordmark{align-items:center;text-align:center;background:var(--card-dark,var(--ink));--logo:var(--logo-inverse);--title:#fff;--text:rgba(255,255,255,.82)}
+.vcard.o-wordmark.light{background:var(--bg-light);--logo:var(--logo-color);--title:var(--ink);--text:var(--ink-2)}
+.vcard.o-wordmark .logo{--logo-h:190px;margin:0 auto 56px}   /* the wordmark is the card: large and centred (~27% of a 16:9 frame wide) */
+html[data-fmt="9x16"] .vcard.o-wordmark .logo{--logo-h:130px}
+html[data-fmt="1x1"] .vcard.o-wordmark .logo,html[data-fmt="4x5"] .vcard.o-wordmark .logo{--logo-h:120px}
+.vcard.o-wordmark .tag{font:600 calc(var(--t-title)*.72)/1.1 var(--display);color:var(--title);text-wrap:balance}
+.vcard.o-wordmark .url{font:600 calc(var(--t-body)*1.1)/1.15 var(--body);color:var(--em);margin-top:44px;text-wrap:balance}
+.vcard.o-wordmark .pre{font:600 calc(var(--t-title)*.8)/1.05 var(--display);color:var(--title);letter-spacing:-.02em;margin-bottom:64px;text-wrap:balance;max-width:1500px}   /* the CTA: readable on a phone (round 2 critic: tiny mono) */
+/* section card: chapter number + title */
+.vcard.s-chapter{background:var(--bg-light);--title:var(--ink);--accent:var(--primary)}
+.vcard.s-chapter.dark{background:var(--card-dark,var(--ink));--title:#fff;--accent:var(--secondary)}
+.vcard.s-chapter .num{font:600 220px/0.85 var(--display);letter-spacing:-.05em;color:var(--accent);margin-bottom:28px}
+
+/* ---- captions ---- */
+#cap{position:absolute;left:0;right:0;bottom:var(--cap-b);display:flex;justify-content:center;padding:0 var(--cap-x);z-index:6;pointer-events:none}
+/* box (default, explainers): house style, body face 500, plain white */
+#cap .pill{background:color-mix(in srgb,var(--ink) 90%,transparent);color:#fff;font-size:var(--t-cap);font-weight:500;line-height:1.32;padding:14px 26px;border-radius:10px;text-align:center;text-wrap:balance;max-width:1560px}
+/* stroke (brand "Standard"): white, 6px ink stroke, no box */
+/* stroke is for DARK grounds and footage only (on light paper it reads as meme text: a final review pass);
+   body face SemiBold 600, never bold. The lint fails stroke captions over a light ground; use box (the ink pill). */
+/* plain: the caption ruling as is (38 px white body face Medium, no outline, no box), for solid brand-colour grounds
+   (primary): an ink outline on the primary colour reads as a "weird black border" (reviewer note) */
+html[data-caps="plain"] #cap .pill{background:none;padding:0;font-weight:500;color:#fff;text-shadow:0 1px 3px color-mix(in srgb,color-mix(in srgb,var(--primary) 25%,#000) 28%,transparent)}
+html[data-caps="stroke"] #cap .pill{background:none;padding:0;font-weight:600;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 2px 0 var(--ink)}
+/* pop (shorts): 2-5 words per pop, centred, numbers / emph words in the secondary colour on an ink plate; body face 600 max (not bold) */
+html[data-caps="pop"] #cap .pill{background:var(--ink);padding:14px 30px 18px;border-radius:18px;font:600 calc(var(--t-cap)*1.2)/1.12 var(--body);color:#fff;transform-origin:50% 60%;box-shadow:0 14px 40px color-mix(in srgb,var(--ink) 25%,transparent)}
+html[data-fmt="9x16"][data-caps="pop"] #cap .pill{font-size:calc(var(--t-cap)*1.3);padding:16px 34px 20px;border-radius:22px}
+html[data-theme="contrast"][data-caps="pop"] #cap .pill{box-shadow:0 14px 40px color-mix(in srgb,color-mix(in srgb,var(--primary) 25%,#000) 45%,transparent)}
+html[data-caps="pop"] #cap .w.em{color:var(--secondary)}
+#cap .w.past,#cap .w.now{color:inherit}
+/* outro: loop (shorts) - the hook line again so the last frame matches frame 0, small wordmark under it */
+.vcard.o-loop{align-items:center;text-align:center;background:var(--bg-light);--title:var(--ink);--em:var(--primary);--logo:var(--logo-color)}
+.vcard.o-loop.dark{background:var(--card-dark,var(--ink));--title:#fff;--em:var(--secondary);--logo:var(--logo-inverse)}
+.vcard.o-loop .foot{color:var(--muted)}
+.vcard.i-gradient em{color:#fff;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.12em}
+html[data-fmt="9x16"] .vcard.o-loop{padding-top:300px;padding-bottom:620px}
+
+/* ---- design pass (2026-10-17): icons, scene templates, held-screenshot drift ---- */
+/* icons: <i class="ic" data-i="db"></i> (engine.js draws them; names in engine.md). Size follows font-size. */
+.ic{display:inline-grid;place-items:center;width:1em;height:1em;vertical-align:-.14em;color:var(--accent);flex:none}
+.ic svg{width:100%;height:100%;display:block}
+.icon-tile{display:grid;place-items:center;width:calc(var(--t-title)*1.5);height:calc(var(--t-title)*1.5);border-radius:28%;background:var(--tint);border:1.5px solid color-mix(in srgb,var(--accent) 30%,transparent);font-size:calc(var(--t-title)*.72);color:var(--accent)}
+.kbw{width:100%;height:100%;position:relative}
+/* (1) big-number reveal: <div class="bn"><div class="bn-n" data-count=.. data-v="3">3</div><div class="bn-side"><div class="bn-l">label</div><div class="bn-s">sub</div></div></div>
+   .bn.vs holds two numbers with an arrow between (3 -> 1). The number is the focal element; the label names its unit. */
+.bn{display:flex;align-items:center;gap:calc(var(--t-title)*.6)}
+.bn-n{font:600 var(--t-kpi)/.82 var(--display);   /* the brand KPI size (was 1.45x: restraint pass) */letter-spacing:-.05em;color:var(--title);font-variant-numeric:tabular-nums}
+.bn-n.focal{color:var(--focal)}.bn-n.em{color:var(--em)}
+.bn-side{display:flex;flex-direction:column;gap:18px;border-left:8px solid var(--accent);padding-left:44px;max-width:62%}
+.bn-l{font:600 var(--t-title)/1.02 var(--display);color:var(--title);letter-spacing:-.02em;text-wrap:balance}
+.bn-s{font:500 var(--t-body)/1.25 var(--body);color:var(--muted);text-wrap:balance}
+.bn.vs{justify-content:center;gap:calc(var(--t-title)*.7)}
+.bn.vs .ic{font-size:calc(var(--t-kpi)*.4)}
+.bn.vs .bn-col{display:flex;flex-direction:column;align-items:center;gap:20px}
+.bn.vs .bn-col .bn-s{text-align:center}
+html[data-fmt="9x16"] .bn:not(.vs){flex-direction:column;align-items:center;text-align:center}
+html[data-fmt="9x16"] .bn-side{border-left:0;padding-left:0;border-top:8px solid var(--accent);padding-top:36px;max-width:100%;align-items:center}
+/* (2) before / after: <div class="ba"><div class="ba-c before">...</div><div class="ba-mid"><i class="ic" data-i="arrow"></i></div><div class="ba-c after">...</div></div>
+   each card: .ba-h (icon + label), .ba-v (the value or state, big), optional .ba-list li (icon + text). Same framing both sides. */
+.ba{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:40px;width:100%}
+.ba-c{background:var(--panel);border:2px solid var(--line);border-radius:32px;padding:56px 60px;display:flex;flex-direction:column;gap:28px;box-shadow:var(--shadow)}
+.ba-c.after{border:3px solid var(--accent);background:color-mix(in srgb,var(--tint) 70%,var(--panel))}
+.ba-h{display:flex;align-items:center;gap:16px;font:500 var(--t-eyebrow)/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.ba-h .ic{font-size:1.5em;color:var(--muted)}
+.ba-c.after .ba-h,.ba-c.after .ba-h .ic{color:var(--accent)}
+.ba-v{font:600 calc(var(--t-title)*.86)/1.02 var(--display);color:var(--title);letter-spacing:-.02em;text-wrap:balance}
+.ba-c.before .ba-v{color:var(--text)}
+.ba-list{list-style:none;display:grid;gap:18px}
+.ba-list li{display:flex;align-items:center;gap:18px;font:500 calc(var(--t-body)*.86)/1.2 var(--body);color:var(--text)}
+.ba-list li .ic{font-size:1.15em}
+.ba-mid{display:grid;place-items:center;font-size:calc(var(--t-title)*.9);color:var(--accent)}
+html[data-fmt="9x16"] .ba{grid-template-columns:1fr;gap:28px}
+html[data-fmt="9x16"] .ba-mid .ic{transform:rotate(90deg)}
+html[data-fmt="9x16"] .ba-c{padding:44px 48px}
+/* (3) step flow with icons: <div class="flowx"><div class="fx-s"><div class="fx-i"><i class="ic" data-i="search"></i></div><div class="fx-l">Mine</div><div class="fx-d">real queries</div></div><div class="fx-c" data-fill=".."></div>...</div>
+   add data-on to a step (class hot) to light it; connectors fill on --p (data-fill). Columns on 16:9 / 1:1, a list on 9:16. */
+.flowx{display:flex;align-items:flex-start;width:100%;--d:calc(var(--t-title)*1.4)}
+.fx-s{flex:1 1 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px;min-width:0}
+.fx-i{width:var(--d);height:var(--d);border-radius:50%;display:grid;place-items:center;background:var(--tint);border:3px solid color-mix(in srgb,var(--accent) 40%,transparent);font-size:calc(var(--d)*.5);
+  color:var(--accent)}
+.fx-s.hot .fx-i{background:color-mix(in srgb,var(--accent) calc(var(--on,0)*100%),var(--tint));border-color:var(--accent)}
+.fx-s.hot .fx-i .ic{color:color-mix(in srgb,#fff calc(var(--on,0)*100%),var(--accent))}
+html[data-theme="dark"] .fx-s.hot .fx-i .ic,html[data-theme="contrast"] .fx-s.hot .fx-i .ic{color:color-mix(in srgb,var(--ink) calc(var(--on,0)*100%),var(--accent))}
+.fx-s .ic{color:inherit}
+.fx-l{font:600 calc(var(--t-title)*.56)/1.05 var(--display);color:var(--title);letter-spacing:-.01em;text-wrap:balance}
+.fx-d{font:500 calc(var(--t-body)*.8)/1.25 var(--body);color:var(--muted);text-wrap:balance;max-width:92%}
+.fx-c{flex:0 0 calc(var(--d)*.5);height:6px;margin-top:calc(var(--d)/2 - 3px);background:var(--line);border-radius:3px;position:relative;overflow:hidden}
+.fx-c::after{content:"";position:absolute;inset:0;background:var(--accent);transform-origin:left;transform:scaleX(var(--p,0))}
+html[data-fmt="9x16"] .flowx{flex-direction:column;align-items:stretch;--d:150px}
+html[data-fmt="9x16"] .fx-s{display:grid;grid-template-columns:var(--d) 1fr;column-gap:40px;row-gap:6px;text-align:left;align-items:center;flex:none}
+html[data-fmt="9x16"] .fx-i{grid-row:span 2}
+html[data-fmt="9x16"] .fx-l{align-self:end}html[data-fmt="9x16"] .fx-d{align-self:start;max-width:100%}
+html[data-fmt="9x16"] .fx-c{flex:0 0 56px;width:6px;height:auto;margin:6px 0 6px calc(var(--d)/2 - 3px)}
+html[data-fmt="9x16"] .fx-c::after{transform-origin:top;transform:scaleY(var(--p,0))}
+/* statement + icon (one idea, one picture): <div class="stmt"><div class="icon-tile"><i class="ic" data-i="warn"></i></div><h2>...</h2></div> */
+.stmt{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:calc(var(--t-title)*.7)}
+.stmt h2{font-size:var(--t-hero);line-height:1.02}
+.stmt .icon-tile{width:calc(var(--t-hero)*1.25);height:calc(var(--t-hero)*1.25);font-size:calc(var(--t-hero)*.6)}
+html[data-layout="center"] .stmt{grid-template-columns:auto auto;justify-content:center;text-align:left}
+html[data-fmt="9x16"] .stmt{grid-template-columns:1fr;justify-items:center;text-align:center}
+
+/* wordmark outro layouts (seeded, so siblings never share an outro): wm-center (default), wm-split (closing line left,
+   wordmark + tagline + CTA right of a rule), wm-button (CTA in an outlined button). Background follows the theme:
+   light -> paper, dark -> ink, contrast -> primary. */
+html[data-theme="contrast"] .vcard.o-wordmark:not(.light){background:var(--primary)}
+.vcard.o-wordmark.wm-button .url{display:inline-block;border:3px solid var(--em);border-radius:999px;padding:22px 48px;margin-top:48px}
+.vcard.o-wordmark.wm-split{display:grid;grid-template-columns:1fr auto 1.1fr;grid-template-rows:auto auto auto;align-items:center;align-content:center;text-align:left;column-gap:80px}
+.vcard.o-wordmark.wm-split .pre{grid-column:1;grid-row:1/4;margin:0;font-size:calc(var(--t-title)*.95)}
+.vcard.o-wordmark.wm-split::after{content:"";grid-column:2;grid-row:1/4;width:4px;align-self:stretch;background:var(--em);border-radius:2px}
+.vcard.o-wordmark.wm-split .logo,.vcard.o-wordmark.wm-split .tag,.vcard.o-wordmark.wm-split .url{grid-column:3;margin-left:0;margin-right:0}
+.vcard.o-wordmark.wm-split .logo{margin:0 0 30px;background-position:left center}
+.vcard.o-wordmark.wm-split .url{margin-top:24px}
+html[data-fmt="9x16"] .vcard.o-wordmark.wm-split,html[data-fmt="1x1"] .vcard.o-wordmark.wm-split,html[data-fmt="4x5"] .vcard.o-wordmark.wm-split{display:flex;text-align:center}
+html[data-fmt="9x16"] .vcard.o-wordmark.wm-split::after,html[data-fmt="1x1"] .vcard.o-wordmark.wm-split::after,html[data-fmt="4x5"] .vcard.o-wordmark.wm-split::after{display:none}
+html[data-fmt="9x16"] .vcard.o-wordmark.wm-split .logo,html[data-fmt="1x1"] .vcard.o-wordmark.wm-split .logo,html[data-fmt="4x5"] .vcard.o-wordmark.wm-split .logo{margin:0 auto 36px;background-position:center}
+/* ending templates (scripts/endings.py; cards.py outro madewith / try / recap; loop and wordmark above) */
+.vcard.o-wordmark.wm-made .logo{margin-bottom:44px}
+.vcard.o-wordmark.wm-made .made{display:inline-flex;align-items:center;gap:20px;border:3px solid var(--em);border-radius:999px;padding:20px 44px;font:600 calc(var(--t-body)*.9)/1.1 var(--body);color:var(--title)}
+.vcard.o-wordmark.wm-made .made .mk{font:500 calc(var(--t-body)*.6)/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--em)}
+.vcard.o-try{align-items:center;text-align:center;background:var(--bg-light);--title:var(--ink);--em:var(--primary);--logo:var(--logo-color);--box:#fff;--boxline:color-mix(in srgb,var(--ink) 14%,transparent)}
+.vcard.o-try.dark{background:var(--card-dark,var(--ink));--title:#fff;--em:var(--secondary);--logo:var(--logo-inverse);--box:rgba(255,255,255,.08);--boxline:rgba(255,255,255,.3)}
+.vcard.o-try .trybox{display:flex;align-items:baseline;gap:28px;margin-top:60px;max-width:1440px;text-align:left;background:var(--box);border:2px solid var(--boxline);border-radius:22px;padding:30px 46px;box-shadow:0 18px 50px color-mix(in srgb,color-mix(in srgb,var(--primary) 25%,#000) 16%,transparent)}
+.vcard.o-try .trybox .tk{font:500 calc(var(--t-body)*.6)/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--em);flex:none}
+.vcard.o-try .trybox .tq{font:500 var(--t-body)/1.3 var(--body);color:var(--title);text-wrap:balance}
+html[data-fmt="9x16"] .vcard.o-try{padding-top:300px;padding-bottom:620px}
+html[data-fmt="9x16"] .vcard.o-try .trybox{flex-direction:column;align-items:flex-start;gap:16px}
+.vcard.o-wordmark.wm-recap .rwall{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:56px 72px;align-content:center;z-index:0}
+html[data-fmt="9x16"] .vcard.o-wordmark.wm-recap .rwall,html[data-fmt="4x5"] .vcard.o-wordmark.wm-recap .rwall{grid-template-columns:repeat(2,1fr)}
+.vcard.o-wordmark.wm-recap .rt{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--title) 9%,transparent);display:grid;place-items:center}
+.vcard.o-wordmark.wm-recap .rt img,.vcard.o-wordmark.wm-recap .rt video{width:100%;height:100%;object-fit:contain;display:block}
+.vcard.o-wordmark.wm-recap .rt.txt span{font:600 calc(var(--t-body)*.8)/1.15 var(--display);color:var(--title);padding:0 28px;text-wrap:balance;text-align:center}
+.vcard.o-wordmark.wm-recap .rscrim{position:absolute;inset:0;z-index:1;background:color-mix(in srgb,var(--card-dark,var(--ink)) 93%,transparent)}
+html[data-theme="contrast"] .vcard.o-wordmark.wm-recap:not(.light) .rscrim{background:color-mix(in srgb,var(--primary) 93%,transparent)}
+.vcard.o-wordmark.wm-recap.light .rscrim{background:color-mix(in srgb,var(--bg-light) 93%,transparent)}
+.vcard.o-wordmark.wm-recap .rblk{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+/* stacked wm-split (a review found the closing line sat on the wordmark and the stack filled ~40% of the square): restore the gap,
+   a larger wordmark and CTA on 1:1 / 4:5 */
+html[data-fmt="9x16"] .vcard.o-wordmark.wm-split .pre,html[data-fmt="1x1"] .vcard.o-wordmark.wm-split .pre,html[data-fmt="4x5"] .vcard.o-wordmark.wm-split .pre{margin:0 0 60px;font-size:calc(var(--t-title)*.95)}
+html[data-fmt="1x1"] .vcard.o-wordmark.wm-split .logo,html[data-fmt="4x5"] .vcard.o-wordmark.wm-split .logo{--logo-h:170px}
+html[data-fmt="1x1"] .vcard.o-wordmark .tag,html[data-fmt="4x5"] .vcard.o-wordmark .tag{font-size:62px}
+html[data-fmt="1x1"] .vcard.o-wordmark .url,html[data-fmt="4x5"] .vcard.o-wordmark .url{font-size:56px;margin-top:30px}
+
+/* characters + props (engine.js CHARS / PROPS; assets/characters/README.md). One pose group shows at a time; the engine
+   sets data-pose from data-poses on the narration clock. Size with --cw (width); the figure is 240x300. */
+.char{position:relative;width:var(--cw,300px);aspect-ratio:240/300;flex:none}
+.char .ch-svg{width:100%;height:100%;display:block;overflow:visible}
+.char .pz{display:none}
+.char[data-pose="confident"] .p-confident,.char[data-pose="sweat"] .p-sweat,.char[data-pose="read"] .p-read,.char[data-pose="cheer"] .p-cheer,.char[data-pose="shrug"] .p-shrug{display:inline}
+/* the scripted character (window.Mascot: assets/characters/buddy/ or the brand kit's own, copied as engine/character.js):
+   a square artboard; engine.js adds .m-char to it. Effects that reach past the figure stay inside the box, faded at the
+   sides, so nothing spills onto a card */
+.char.m-char,.char[data-char="buddy"]{aspect-ratio:1/1}
+.char.m-char .m-host,.char[data-char="buddy"] .m-host{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.prop{display:inline-block;width:var(--pw,160px);flex:none;line-height:0}
+.prop svg{width:100%;height:auto;overflow:visible;display:block}
+.prop svg *{vector-effect:non-scaling-stroke}   /* props keep a 3 px line at any --pw (Chip's weight at scene size) */
+
+/* ---- composed layouts (design pass; assets/layouts/compose/, engine.md "Composition"). Reviewers on an early draft:
+   "there is a lot of blank space"; the fix is COMPOSITION at the baseline type scale, never bigger fonts. Every content scene is one
+   of these: eyebrow + title on the same top-left grid line in every scene, and the rest of the frame (y ~300..900 on 16:9)
+   owned by one visual. The COMPOSE lint measures it. Classes carry a c- prefix: generic names (.term, .split) collide with
+   base components (a .term once rendered as a black terminal box). */
+.scene.c-stage:not(.vcard),.scene.c-split:not(.vcard),.scene.c-diagram:not(.vcard){justify-content:flex-start;padding-bottom:176px}
+.c-stage>.kb,.c-split>.kb,.c-diagram>.kb{width:100%;flex:1;display:flex;flex-direction:column;min-height:0}
+.c-stage h2,.c-split h2,.c-diagram h2{margin:0}
+/* stage: headline over a full-width set (character + prop + one visual, spread edge to edge) */
+.c-stage .c-set{flex:1;display:flex;align-items:center;justify-content:space-between;gap:80px;margin-top:36px;min-height:0}
+.c-stage .c-who{flex:none;display:flex;flex-direction:column;align-items:center}
+.c-stage .c-main{flex:1;min-width:0}
+/* split: a text column (eyebrow, title, one body line, source at the foot) beside a visual that fills the rest */
+.c-split>.kb{flex-direction:row;gap:80px}
+.c-split .c-txt{width:560px;flex:none;display:flex;flex-direction:column}
+.c-split .c-txt .body{margin-top:auto;max-width:520px;font-size:var(--t-body);color:var(--text)}   /* body + source sit on the chart's baseline */
+.c-src{font:500 var(--t-eyebrow)/1.45 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.c-split .c-txt .c-src{margin-top:24px;margin-bottom:126px}
+.c-split>.kb{background:linear-gradient(var(--line-2),var(--line-2)) left calc(100% - 96px)/100% 2px no-repeat}   /* one baseline across both columns */
+.c-split .c-vis{flex:1;display:flex;align-items:center;justify-content:center;min-width:0}
+/* diagram: one SVG (1728 user units wide = the 16:9 safe width) under the title, like the liked concept explainers */
+.c-diagram svg.c-d{flex:1;width:100%;min-height:0;margin-top:36px;overflow:visible}
+/* chart: columns on a baseline drawn as a background (no border box, so PAD/OVERLAP stay quiet), a character beside them */
+.c-chart{flex:1;align-self:stretch;display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:96px}
+.c-col{width:320px;display:flex;flex-direction:column;align-items:center;position:relative}
+.c-col .c-n{font:600 88px/1 var(--display);letter-spacing:-.04em;color:var(--title);margin-bottom:22px}
+.c-col.win .c-n{color:var(--accent)}
+.c-col .tr{width:100%;background:var(--tint-primary);border-radius:12px 12px 0 0}
+.c-col .fl{width:100%;height:100%;background:var(--line-2);border-radius:12px 12px 0 0;transform-origin:bottom}
+.c-col.win .fl{background:var(--accent)}
+.c-col .c-l{position:absolute;top:100%;margin-top:22px;width:300px;text-align:center;font:500 var(--t-label)/1.3 var(--body);color:var(--text)}
+.c-chart>.char{margin-bottom:-26px}   /* Chip's feet on the baseline (the artboard keeps a shadow below them) */
+html[data-fmt="9x16"] .c-stage .c-set,html[data-fmt="9x16"] .c-split>.kb{flex-direction:column;gap:48px}
+html[data-fmt="9x16"] .c-split .c-txt{width:auto}
+
+/* ---- motion-graphics features (reel style study, 2026-10-19; references/engine.md "Motion graphics") ----
+   grounds: engine.js draws .g-mosaic (a canvas, a pure function of t) and .g-glow under a scene with data-ground="mosaic glow"
+   (or html data-bgx="mosaic"); the scene paints its own ground so a .dark / .contrast scene works inside a light video */
+:where(.scene.has-ground){background:var(--bg)}
+.scene>.g-mosaic{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.scene>.g-glow{position:absolute;left:-10%;right:-10%;bottom:-38%;height:70%;z-index:-1;pointer-events:none;
+  background:radial-gradient(40% 55% at 38% 60%,color-mix(in srgb,var(--primary) 13%,transparent),transparent 70%),radial-gradient(38% 50% at 64% 62%,color-mix(in srgb,var(--secondary) 22%,transparent),transparent 72%)}
+.scene.dark>.g-glow,.scene.contrast>.g-glow,html[data-theme="dark"] .scene>.g-glow,html[data-theme="contrast"] .scene>.g-glow{
+  background:radial-gradient(45% 60% at 50% 70%,color-mix(in srgb,var(--secondary) 20%,transparent),transparent 70%)}
+/* brand shimmer grids (references/brand-motion.md "Dynamic backgrounds"): data-ground="grid-dark |
+   grid-light | ambient" on a scene; engine.js draws .g-grid (a canvas, a pure function of t) at <= 50% opacity, 1x-4x speed
+   (data-ground-opacity, data-ground-speed). grid-dark and ambient paint their own primary field and set the scene to
+   contrast type (white, secondary emphasis); grid-light keeps the scene's own ground */
+.scene>.g-grid{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+/* the primary fields carry their own type tokens, so any card design (paper, ink, sting) reads on them; !important beats the
+   card designs' own grounds (html[data-look] .vcard.i-paper is more specific than a scene class) */
+.scene.g-deep{background:color-mix(in srgb,var(--primary) 55%,#000)!important}
+.scene.g-ambient{background:radial-gradient(55% 75% at 0% 100%,color-mix(in srgb,var(--secondary) 50%,transparent),transparent 62%),radial-gradient(50% 65% at 100% 0%,color-mix(in srgb,var(--secondary) 40%,transparent),transparent 60%),var(--primary)!important}
+.scene.g-deep,.scene.g-ambient{--title:#fff;--text:rgba(255,255,255,.9);--muted:rgba(255,255,255,.72);--accent:var(--secondary);--em:var(--secondary);--logo:var(--logo-inverse)}
+.scene.g-deep .big,.scene.g-ambient .big{color:rgba(255,255,255,.06)}
+/* brand perspective tilt (products as physical objects, angled in space and lit from the side; <= 4 deg, lint TILT): on a
+   WRAPPER around a product frame, never on the element carrying data-at (an entrance rewrites its transform); footage only,
+   never a text card (tilted type rasterises soft) */
+.tilt-l{transform:perspective(1800px) rotateY(3deg) rotateX(1.5deg);box-shadow:-26px 30px 70px color-mix(in srgb,var(--ink) 18%,transparent)}
+.tilt-r{transform:perspective(1800px) rotateY(-3deg) rotateX(1.5deg);box-shadow:26px 30px 70px color-mix(in srgb,var(--ink) 18%,transparent)}
+/* the scene is a stacking context (z-index 1), so the ground layers at z-index -1 paint over its background, under its content */
+/* stage cursor: engine.js builds the arrow (and the name pill of an agent cursor) from data-path / data-name / data-color */
+.s-cursor{position:absolute!important;left:0;top:0;z-index:8;pointer-events:none;width:0;height:0}
+/* the stage dart (cursor.md; real-screen takes use the normal cursor): engine.js sets size, tip offset and path; shadow as in the take paths (scaled to stage px) */
+.s-cursor .s-arrow{position:absolute;overflow:visible;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
+.s-cursor .s-pill{position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font:700 18px/1 var(--body);
+  padding:6px 11px;border-radius:9px;box-shadow:0 4px 12px color-mix(in srgb,var(--ink) 16%,transparent)}
+.s-cursor .s-av{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.28);font:800 13px/1 var(--body)}
+/* the click pulse (cursor.md): size and border width set by engine.js (10 x 2 take px at the 1.375 inset), colour --c */
+.s-ripple{position:absolute!important;left:0;top:0;box-sizing:border-box;border-radius:50%;border:2.75px solid color-mix(in srgb,var(--c,var(--primary)) 55%,transparent);
+  background:color-mix(in srgb,var(--c,var(--primary)) 18%,transparent);transform-origin:50% 50%;opacity:0;z-index:7;pointer-events:none}
+/* UI-kit behaviours: status icon (data-spin / data-done) and a caret after a typed field (data-caret) */
+.k-st{display:inline-block;width:30px;height:30px;flex:none}
+.k-st svg{display:block;width:100%;height:100%}
+.k-st .k-ring{stroke:var(--tint-primary)} .k-st .k-arc{stroke:var(--primary)} .k-st .k-dot{fill:var(--primary);opacity:0} .k-st .k-tick{stroke:#fff;opacity:0}
+.k-caret{display:inline-block;width:2px;height:1.1em;background:var(--primary);vertical-align:-.18em;margin-left:2px;opacity:0}
+
+/* ghosts reserve shape, never words: text inside an element waiting for its trigger is transparent (engine.js "ghosting");
+   a ghosted picture or clip stays at the ghost opacity, so the frame keeps its composition (lint EARLY) */
+.ghosting, .ghosting * { color: transparent !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; caret-color: transparent !important; }
+.ghosting svg text, .ghosting svg tspan { fill: transparent !important; stroke: none !important; }

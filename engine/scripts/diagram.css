@@ -1,0 +1,155 @@
+/* Diagram look (html[data-look="diagram"]): the components of the liked concept explainers, lifted from their stage.css.
+   Build scenes with scripts/diagram.py; tokens (white ground, grey panels,
+   dark-green ok, 72 px title) are in base.css under html[data-look="diagram"]. Scale at 1080p: node labels display face
+   600 30 px (big 38, sm 24), sub-labels / pills / tags mono face 18-22 px, edges 3 px (heads 18 px, 12 px air), box strokes 2-3 px, radius 18.
+   Selectors are :where(svg.d)-scoped (zero added specificity) so a project's own stage.css overrides them as before.
+   Every scene = eyebrow + optional formula / chips row + ONE svg.d 1728 units wide (the safe width between 96 px margins). */
+html[data-look="diagram"] .scene:not(.vcard){padding:118px 96px 150px}
+svg.d{width:1728px;height:auto;overflow:visible;font-family:var(--body)}
+:where(svg.d) [data-at]{transform-box:fill-box;transform-origin:center}
+:where(svg.d) text{dominant-baseline:central;text-anchor:middle}
+/* nodes */
+:where(svg.d) .node rect{fill:var(--bg);stroke:var(--line-2);stroke-width:2.5}
+:where(svg.d) .node text{font:600 30px var(--display);fill:var(--ink)}
+:where(svg.d) .node .sub,:where(svg.d) .cyl .sub{font:500 18px var(--mono);fill:color-mix(in srgb,var(--muted) 78%,var(--title));letter-spacing:.06em}
+:where(svg.d) .node.big rect{stroke-width:3;stroke:var(--ink)}
+:where(svg.d) .node.big text{font-size:38px;font-weight:700}
+:where(svg.d) .node.c rect{fill:var(--tint);stroke:var(--accent)}
+:where(svg.d) .node.sm text{font-size:24px}
+:where(svg.d) .node.sm rect{stroke-width:2}
+:where(svg.d) .node.dat rect{fill:rgba(31,122,77,.09);stroke:var(--ok)}
+:where(svg.d) .node.dat text{fill:var(--ok)}
+:where(svg.d) .node.ghost rect{fill:none;stroke-dasharray:8 7;stroke:var(--line-2)}
+:where(svg.d) .node.ghost text{fill:var(--muted);font-size:24px;font-weight:500}
+:where(svg.d) .node.g rect{fill:var(--panel);stroke:var(--line-2)}
+:where(svg.d) .node.tbl rect{fill:var(--code-bg);stroke:var(--line-2)}
+:where(svg.d) .node.tbl text{font:500 28px var(--mono)}
+:where(svg.d) .node.stopn rect{fill:rgba(180,55,31,.07);stroke:var(--stop)} :where(svg.d) .node.stopn text{fill:var(--stop)}
+/* design system (engine.md "Diagram look > Design system"): one focus per settled frame, the rest quiet */
+:where(svg.d) .node.focus rect{fill:var(--tint);stroke:var(--accent);stroke-width:3}
+:where(svg.d) .node.focus text{fill:var(--ink)}
+:where(svg.d) .node.quiet rect{fill:var(--bg);stroke:var(--line-2);stroke-width:2}
+:where(svg.d) .node.quiet text{fill:var(--text,var(--ink))}
+:where(svg.d) .node.hot rect{stroke:color-mix(in srgb,var(--accent) calc(var(--on,0)*100%),var(--line-2));stroke-width:calc(2.5px + var(--on,0)*2px)}
+:where(svg.d) .node.quiet.hot rect{stroke-width:calc(2px + var(--on,0)*1px)}   /* lit by colour, not weight: a lit row stays calm */
+/* stores */
+:where(svg.d) .cyl path,:where(svg.d) .cyl ellipse{fill:var(--panel);stroke:var(--line-2);stroke-width:2.5}
+:where(svg.d) .cyl ellipse{fill:var(--bg)}
+:where(svg.d) .cyl text{font:600 28px var(--display);fill:var(--ink)}
+:where(svg.d) .cyl.gr path{fill:rgba(180,55,31,.06);stroke:var(--stop)}
+:where(svg.d) .cyl.gr ellipse{stroke:var(--stop)}
+/* edges (the arrow spec, references/engine.md "Diagram look > Arrows"; lint EDGE): 3 px lines (ghost 2.5, dashed), a
+   notched head 6 x the stroke that engine.js carries on the tip of the line while it draws on (--on = the edge's own
+   ref), 12 px of air at both ends. Colour = the class token, never a raw hex. */
+:where(svg.d) .edge path{fill:none;stroke:var(--line-2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+:where(svg.d) .edge .draw{stroke-dasharray:1 1;stroke-dashoffset:calc(1 - var(--on,0))}
+:where(svg.d) .edge .dash{stroke-dasharray:10 9}
+:where(svg.d) .edge .ah{fill:var(--line-2);stroke:none}
+:where(svg.d) .edge.acc path{stroke:var(--accent)} :where(svg.d) .edge.acc .ah{fill:var(--accent)}
+:where(svg.d) .edge.ok path{stroke:var(--ok)} :where(svg.d) .edge.ok .ah{fill:var(--ok)}
+:where(svg.d) .edge.stop path{stroke:var(--stop)} :where(svg.d) .edge.stop .ah{fill:var(--stop)}
+:where(svg.d) .edge.ink path{stroke:var(--d-ink,var(--ink))} :where(svg.d) .edge.ink .ah{fill:var(--d-ink,var(--ink))}
+/* ghost ("not yet" / the alternatives): dashed like a ghost node, in --line-2 (never the near-white --line), still legible */
+:where(svg.d) .edge.ghost path{stroke:var(--line-2);stroke-width:2.5}
+:where(svg.d) .edge.ghost .dash{stroke-dasharray:8 7}
+:where(svg.d) .edge.ghost .ah{fill:var(--line-2)}
+:where(svg.d) .edge.hot path{stroke-width:calc(3px + var(--on,0)*1.5px)}
+/* pills (edge labels, verdicts) and tags (small mono labels) */
+:where(svg.d) .pill rect{fill:var(--bg);stroke:var(--line-2);stroke-width:2}
+:where(svg.d) .pill text{font:500 22px var(--mono);fill:var(--ink)}
+:where(svg.d) .pill.lbl rect{fill:var(--bg);stroke:none}
+:where(svg.d) .pill.lbl text{fill:var(--muted)}
+:where(svg.d) .pill.lbl.t-acc text{fill:var(--accent)} :where(svg.d) .pill.lbl.t-ok text{fill:var(--ok)} :where(svg.d) .pill.lbl.t-stop text{fill:var(--stop)} :where(svg.d) .pill.lbl.t-ink text{fill:var(--ink)}
+:where(svg.d) .pill.acc rect{fill:var(--accent);stroke:var(--accent)} :where(svg.d) .pill.acc text{fill:#fff}
+:where(svg.d) .pill.ok rect{fill:var(--ok);stroke:var(--ok)} :where(svg.d) .pill.ok text{fill:#fff}
+:where(svg.d) .pill.stop rect{fill:var(--stop);stroke:var(--stop)} :where(svg.d) .pill.stop text{fill:#fff}
+:where(svg.d) .pill.warn rect{fill:rgba(163,95,0,.10);stroke:var(--warn)} :where(svg.d) .pill.warn text{fill:var(--warn)}
+:where(svg.d) .pill.ink rect{fill:var(--ink);stroke:var(--ink)} :where(svg.d) .pill.ink text{fill:#fff}
+:where(svg.d) .pill.tint rect{fill:var(--tint);stroke:none} :where(svg.d) .pill.tint text{fill:var(--accent)}
+:where(svg.d) .pill.line rect{fill:var(--bg);stroke:var(--line-2);stroke-width:1.5} :where(svg.d) .pill.line text{fill:var(--muted)}
+:where(svg.d) .pill.okt rect{fill:rgba(31,122,77,.10);stroke:none} :where(svg.d) .pill.okt text{fill:var(--ok)}
+:where(svg.d) .pill.stopt rect{fill:rgba(180,55,31,.09);stroke:none} :where(svg.d) .pill.stopt text{fill:var(--stop)}
+:where(svg.d) .tag{font:500 18px var(--mono);letter-spacing:.12em;fill:var(--muted)}
+:where(svg.d) .tag.trip{fill:var(--accent);font-size:20px}
+:where(svg.d) .tag.big{font:700 64px var(--display);letter-spacing:0;fill:color-mix(in srgb,var(--muted) 65%,var(--line-2))}
+:where(svg.d) .tag.stop{fill:var(--stop)} :where(svg.d) .tag.ok{fill:var(--ok)}
+/* groups */
+:where(svg.d) .frame{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:14 10}
+:where(svg.d) .panel rect{fill:color-mix(in srgb,var(--primary) 3%,transparent);stroke:var(--line-2);stroke-width:2;stroke-dasharray:10 8}
+:where(svg.d) .panel .ptitle{text-anchor:start;font:500 20px var(--mono);letter-spacing:.12em;fill:var(--muted);text-transform:uppercase}
+:where(svg.d) .panel.zone rect{fill:color-mix(in srgb,var(--primary) 3.5%,transparent);stroke:none}
+:where(svg.d) .panel.zone.warn rect{fill:rgba(163,95,0,.06)} :where(svg.d) .panel.warn .ptitle{fill:var(--warn)}
+:where(svg.d) .panel.zone.ok rect{fill:rgba(31,122,77,.05)} :where(svg.d) .panel.ok .ptitle{fill:var(--ok)}
+:where(svg.d) .panel.framed rect{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:12 9}
+:where(svg.d) .inst{stroke:var(--line-2);stroke-width:2;stroke-dasharray:4 6}
+:where(svg.d) .slash{stroke:var(--stop);stroke-width:6;stroke-linecap:round}
+:where(svg.d) .eqs{font:600 64px var(--display);fill:var(--muted)}
+/* tables (diagram.py table()) */
+:where(svg.d) .tbl2 .tt{text-anchor:start;font:500 22px var(--mono);fill:var(--muted)}
+:where(svg.d) .tbl2 .tb{fill:var(--code-bg);stroke:var(--line-2);stroke-width:2}
+:where(svg.d) .tbl2 .th{text-anchor:start;font:600 20px var(--mono);fill:var(--muted);letter-spacing:.06em}
+:where(svg.d) .tbl2 .td{text-anchor:start;font:500 24px var(--mono);fill:var(--ink)}
+:where(svg.d) .tbl2 .td.fa{fill:var(--muted)}
+:where(svg.d) .tbl2 .tl{stroke:var(--line);stroke-width:1.5}
+:where(svg.d) .hirow{fill:color-mix(in srgb,var(--accent) calc(var(--on,0)*14%),transparent);stroke:color-mix(in srgb,var(--accent) calc(var(--on,0)*100%),transparent);stroke-width:2.5}
+/* questions, callouts, quote bubbles, bars */
+:where(svg.d) .q rect{fill:var(--bg);stroke:var(--line-2);stroke-width:2.5}
+:where(svg.d) .q text{font:500 27px var(--body);fill:var(--ink);text-anchor:start}
+:where(svg.d) .bubble rect{fill:rgba(163,95,0,.08);stroke:var(--warn);stroke-width:2}
+:where(svg.d) .bubble text{font:italic 500 26px var(--body);fill:var(--warn)}
+:where(svg.d) .callout rect{fill:var(--bg);stroke:var(--ok);stroke-width:3;filter:drop-shadow(0 18px 40px rgba(20,21,23,.16))}
+:where(svg.d) .callout text{font:700 44px var(--display);fill:var(--ok)}
+:where(svg.d) .callout .sub{font:500 26px var(--body);fill:var(--ink)}
+:where(svg.d) .barbg{fill:var(--panel)}
+:where(svg.d) .bar{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0)}
+:where(svg.d) .bar.sq{fill:var(--accent)} :where(svg.d) .bar.gr{fill:var(--stop)}
+:where(svg.d) .barl{font:600 28px var(--display);fill:var(--ink);text-anchor:end}
+:where(svg.d) .barv{font:700 40px var(--display);text-anchor:start}
+/* formula row (diagram.py eq()) and chips row (chips()) above the diagram */
+.eq{display:flex;align-items:center;gap:18px;margin:-6px 0 18px;min-height:64px}
+.eq span{font:600 34px/1 var(--display);color:var(--ink);padding:12px 20px;border-radius:12px}
+.eq .k{background:var(--ink);color:#fff}
+.eq .c{background:var(--tint);color:var(--accent)}
+.eq .g{background:rgba(31,122,77,.10);color:var(--ok)}
+.eq .op{padding:0;color:var(--muted);font-weight:500}
+.eq .note{margin-left:auto;font:500 22px/1 var(--mono);color:var(--muted);background:var(--panel);display:flex;align-items:center;gap:14px}
+.chips{display:flex;align-items:center;flex-wrap:wrap;margin:22px 0 30px}
+.chips .arr{font:600 40px/1 var(--display);color:var(--line-2)}
+/* code panels (SPARQL -> SQL): two .cpan around a centre column */
+.codegrid{display:grid;grid-template-columns:1fr 330px 1fr;gap:34px;align-items:center;margin-top:16px}
+.cpan{background:var(--code-bg);border:1.5px solid var(--line-2);border-radius:20px;padding:28px 32px;min-height:330px}
+.cpan .ch{font:500 18px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:20px}
+.cpan pre{font:400 28px/1.65 var(--mono);color:var(--ink);white-space:pre}
+.cpan pre .ln{display:block}
+.cpan .hl{border-radius:6px;padding:0 6px;background:color-mix(in srgb,var(--accent) calc(var(--on,0)*16%),transparent);color:color-mix(in srgb,var(--accent) calc(var(--on,0)*100%),var(--ink))}
+/* ---- diagram looks (engine.md "Diagram looks"; diagram.py TYPE / T / bignum / look A). Shared by the annotated,
+   product and shapes looks: the fixed type scale, tone classes and the big-number treatment, all on tokens so the light
+   ground and the primary contrast ground both work. Product cards (diagram-product.css) reset the tokens to light inside. */
+:where(svg.d){--d-ink:var(--title,var(--ink));--d-stop:var(--stop);--d-warn:var(--warn)}
+html[data-theme="contrast"] svg.d,html[data-theme="dark"] svg.d{--d-stop:color-mix(in srgb,var(--stop) 30%,#fff);--d-warn:color-mix(in srgb,var(--warn) 35%,#fff)}
+:where(svg.d) .hb,:where(svg.d) .hbz{fill:none;stroke:none;pointer-events:none}
+:where(svg.d) .tx{font-variant-numeric:tabular-nums}
+:where(svg.d) .t-q{font:600 64px var(--display);letter-spacing:-.005em}
+:where(svg.d) .t-q2,:where(svg.d) .t-hl{font:600 38px var(--display)}
+:where(svg.d) .t-h{font:600 30px var(--display)}
+:where(svg.d) .t-hs{font:600 24px var(--display)}
+:where(svg.d) .t-b{font:500 24px var(--body)} :where(svg.d) .t-bs{font:500 22px var(--body)}
+:where(svg.d) .t-bb{font:700 24px var(--body)} :where(svg.d) .t-bbs{font:700 22px var(--body)} :where(svg.d) .t-e{font:600 24px var(--body)}
+:where(svg.d) .t-m{font:500 22px var(--mono)} :where(svg.d) .t-ms{font:500 20px var(--mono)}
+:where(svg.d) .t-n1{font:700 150px var(--display);letter-spacing:-.02em} :where(svg.d) .t-n2{font:700 110px var(--display);letter-spacing:-.02em}
+:where(svg.d) .t-n3{font:700 96px var(--display);letter-spacing:-.02em} :where(svg.d) .t-n4{font:700 60px var(--display)} :where(svg.d) .t-n5{font:700 40px var(--display)}
+:where(svg.d) .tx.ink{fill:var(--d-ink)} :where(svg.d) .tx.txt{fill:var(--text)} :where(svg.d) .tx.mut{fill:var(--muted)}
+:where(svg.d) .tx.acc{fill:var(--accent)} :where(svg.d) .tx.ok{fill:var(--ok)} :where(svg.d) .tx.stop{fill:var(--d-stop)}
+:where(svg.d) .tx.warn{fill:var(--d-warn)} :where(svg.d) .tx.highlight{fill:var(--highlight)} :where(svg.d) .tx.wht{fill:#fff}
+:where(svg.d) .tx.lit{fill:color-mix(in srgb,var(--accent) calc(var(--on,0)*100%),var(--muted))}
+:where(svg.d) .tx.litk{fill:color-mix(in srgb,var(--accent) calc(var(--on,0)*100%),var(--d-ink))}
+:where(svg.d) .ck{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+:where(svg.d) .ck.ok{stroke:var(--ok)} :where(svg.d) .ck.stop{stroke:var(--d-stop)} :where(svg.d) .ck.wht{stroke:#fff} :where(svg.d) .ck.acc{stroke:var(--accent)}
+:where(svg.d) .cbad{fill:var(--ok)} :where(svg.d) .cbad.acc{fill:var(--accent)} :where(svg.d) .cbad.stop{fill:var(--d-stop)}
+/* look A · annotated: hairline leaders (2 px --line-2, primary when lit), 3 px primary brackets, rules over each step */
+:where(svg.d) .hair{stroke:var(--line-2);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+:where(svg.d) .hair.lit{stroke:color-mix(in srgb,var(--accent) calc(var(--on,0)*100%),var(--line-2))}
+:where(svg.d) .lead{stroke:var(--line-2);stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round;fill:none}
+:where(svg.d) .brk{stroke:var(--accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+:where(svg.d) .rule{fill:var(--line-2)} :where(svg.d) .rule.ink{fill:var(--d-ink)} :where(svg.d) .rule.ok{fill:var(--ok)} :where(svg.d) .rule.acc{fill:var(--accent)}
+:where(svg.d) .rule.lit{fill:color-mix(in srgb,var(--accent) calc(var(--on,0)*100%),var(--line-2))}

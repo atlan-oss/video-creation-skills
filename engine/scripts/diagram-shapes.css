@@ -1,0 +1,29 @@
+/* Look C · shapes that are the thing (engine.md "Diagram looks"; diagram.py tree / disc / tile / slot / doc_page /
+   scale_dots / unit_stack / unit_field / cylinder / ring): bold solid shapes, few words, the count visible rather than
+   written. Tokens only, so the same drawing works on the light ground and the primary contrast ground (--accent turns
+   secondary there). Linked by diagram.py page() only when a scene uses it. */
+:where(svg.d) .br{fill:none;stroke:color-mix(in srgb,var(--line-2) 75%,transparent);stroke-width:2;stroke-linecap:round}
+:where(svg.d) .br.on{stroke:var(--accent);stroke-width:5}
+:where(svg.d) .lf{fill:var(--line-2)} :where(svg.d) .lf.on{fill:var(--ok)}
+:where(svg.d) .troot{fill:var(--accent)}
+:where(svg.d) .lring{fill:none;stroke:var(--ok);stroke-width:3}
+:where(svg.d) .sdisc.highlight{fill:var(--highlight)} :where(svg.d) .sdisc.acc{fill:var(--accent)} :where(svg.d) .sdisc.ok{fill:var(--ok)} :where(svg.d) .sdisc.ink{fill:var(--ink)}
+:where(svg.d) .stile{fill:var(--tint)} :where(svg.d) .stile.ok{fill:color-mix(in srgb,var(--ok) 14%,transparent)}
+:where(svg.d) .sslot{fill:color-mix(in srgb,var(--d-stop) 5%,transparent);stroke:var(--d-stop);stroke-width:2.5;stroke-dasharray:9 7}
+:where(svg.d) .spage{fill:var(--bg);stroke:var(--line-2);stroke-width:2.5;stroke-dasharray:9 7;stroke-linejoin:round}
+:where(svg.d) .spage.solid{fill:var(--accent);stroke:var(--accent);stroke-dasharray:none}
+:where(svg.d) .pline{stroke:color-mix(in srgb,#fff 55%,transparent);stroke-width:5;stroke-linecap:round}
+:where(svg.d) .strack{stroke:var(--line);stroke-width:6;stroke-linecap:round}
+:where(svg.d) .stick{stroke:var(--line-2);stroke-width:2}
+:where(svg.d) .sdot{stroke:var(--bg);stroke-width:4} :where(svg.d) .sdot.ok{fill:var(--ok)} :where(svg.d) .sdot.stop{fill:var(--d-stop)} :where(svg.d) .sdot.acc{fill:var(--accent)}
+:where(svg.d) .ssame{stroke:var(--ok);stroke-width:2.5;stroke-dasharray:6 6}
+:where(svg.d) .sgap{stroke:var(--d-stop);stroke-width:3;fill:none;stroke-linecap:round}
+:where(svg.d) .u{fill:color-mix(in srgb,var(--line-2) 75%,var(--bg))} :where(svg.d) .u.acc{fill:var(--accent)} :where(svg.d) .u.ok{fill:var(--ok)}
+:where(svg.d) .u.lit{fill:color-mix(in srgb,var(--accent) calc(var(--on,0)*100%),color-mix(in srgb,var(--line-2) 75%,var(--bg)))}
+:where(svg.d) .scylb path,:where(svg.d) .scylb ellipse{fill:var(--tint);stroke:var(--d-ink);stroke-width:3.5}
+:where(svg.d) .scylb ellipse{fill:var(--bg)}
+:where(svg.d) .rtrack{fill:none;stroke:var(--line);stroke-width:2}
+:where(svg.d) .rarc{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:calc(1 - var(--on,0))}
+:where(svg.d) .rah{fill:var(--accent)}
+:where(svg.d) .rst{fill:var(--bg);stroke:var(--accent);stroke-width:4}
+:where(svg.d) .rst.lit{fill:color-mix(in srgb,var(--accent) calc(var(--on,0)*100%),var(--bg))}

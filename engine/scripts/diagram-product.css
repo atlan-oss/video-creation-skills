@@ -1,0 +1,28 @@
+/* Look B · product-native (engine.md "Diagram looks"; diagram.py pcard_*): the launch reel's material. White cards, 16 px
+   radius, a hairline and a soft primary-tinted shadow, on a faintly tinted ground with a 72 px grid; each card is a small
+   piece of real-looking product UI. Linked by diagram.py page() only when a scene uses it. On the primary contrast ground the
+   cards stay white (their tokens reset to light inside .pcard) and the ground stays primary. */
+html:not([data-theme="contrast"]):not([data-theme="dark"]) .scene[data-dlook="product"]{
+  background-color:color-mix(in srgb,var(--primary) 4.5%,#fff);
+  background-image:linear-gradient(color-mix(in srgb,var(--primary) 5%,transparent) 1.5px,transparent 1.5px),linear-gradient(90deg,color-mix(in srgb,var(--primary) 5%,transparent) 1.5px,transparent 1.5px);
+  background-size:72px 72px;background-position:-1px -1px}
+:where(svg.d) .pcard{--d-ink:var(--ink);--title:var(--ink);--text:var(--ink-2);--muted:#6E6E88;--accent:var(--primary);--ok:#1F7A4D;
+  --d-stop:var(--stop);--d-warn:var(--warn);--line-2:#C7C8DA;--tint:var(--tint-primary)}
+:where(svg.d) .pcard .bc{fill:#fff;stroke:var(--rule-c);stroke-width:1.5;
+  filter:drop-shadow(0 16px 22px color-mix(in srgb,var(--primary) 11%,transparent)) drop-shadow(0 1px .6px color-mix(in srgb,var(--ink) 7%,transparent))}
+:where(svg.d) .pcard .bc.lit{stroke:color-mix(in srgb,var(--primary) calc(var(--on,0)*100%),var(--rule-c));stroke-width:calc(1.5px + var(--on,0)*1px)}
+:where(svg.d) .pcard .div{fill:color-mix(in srgb,var(--rule-c) 70%,#fff)}
+:where(svg.d) .pcard .bub{fill:var(--tint-primary)}
+:where(svg.d) .pcard .bdg{fill:var(--tint-primary)}
+:where(svg.d) .pcard .bdg.ok{fill:color-mix(in srgb,var(--ok) 12%,transparent)} :where(svg.d) .pcard .bdg.stop{fill:color-mix(in srgb,var(--stop) 11%,transparent)}
+:where(svg.d) .pcard .bdg.warn{fill:color-mix(in srgb,var(--warn) 12%,transparent)} :where(svg.d) .pcard .bdg.ink{fill:var(--ink)} :where(svg.d) .pcard .bdg.acc{fill:var(--primary)}
+:where(svg.d) .pcard .ic{fill:none;stroke:var(--primary);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+:where(svg.d) .pcard .ic.mut{stroke:var(--muted)} :where(svg.d) .pcard .ic.ok{stroke:var(--ok)} :where(svg.d) .pcard .ic.wht{stroke:#fff}
+:where(svg.d) .pcard .icf{fill:var(--primary)}
+:where(svg.d) .pcard .av{fill:var(--tint-primary)}
+:where(svg.d) .pcard .ring{fill:#fff;stroke:var(--line-2);stroke-width:2}
+:where(svg.d) .pcard .ring.lit{fill:color-mix(in srgb,var(--primary) calc(var(--on,0)*100%),#fff);stroke:color-mix(in srgb,var(--primary) calc(var(--on,0)*100%),var(--line-2))}
+:where(svg.d) .pcard .tx.rn{fill:color-mix(in srgb,#fff calc(var(--on,0)*100%),var(--muted))}
+:where(svg.d) .pcard .empty{fill:color-mix(in srgb,var(--stop) 4%,transparent);stroke:var(--stop);stroke-width:1.8;stroke-dasharray:7 6}
+:where(svg.d) .pcard .ghostdoc{fill:color-mix(in srgb,var(--primary) 2%,#fff);stroke:var(--line-2);stroke-width:2.2;stroke-dasharray:8 7;stroke-linejoin:round}
+:where(svg.d) .pcard .send{fill:var(--primary)}
