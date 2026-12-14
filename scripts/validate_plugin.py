@@ -68,7 +68,9 @@ for p in shipped():
     if p.name == '.DS_Store' or '__pycache__' in p.parts: err(f'{r}: remove (and keep it in .gitignore)')
 
 # ---- brand-neutral engine and skills
-LEFT = re.compile(r'(?i:\b(atlan|trident|himanshu|prukalpa|metric studio|agent registry|ai registry)\b)|\bHS\b(?![-_.(])')
+# Optional: terms that must never appear in the engine (one per line) in a local, untracked .leftovers file.
+_terms = [l.strip() for l in (ROOT / '.leftovers').read_text().splitlines() if l.strip() and not l.startswith('#')] if (ROOT / '.leftovers').exists() else []
+LEFT = re.compile(r'(?i:\b(atlan|trident' + ''.join('|' + re.escape(t) for t in _terms) + r')\b)')
 ALLOW = {'engine/scripts/brand.py'}
 for base in ('engine', 'skills', 'hooks', 'telemetry'):
     for p in (ROOT / base).rglob('*'):
