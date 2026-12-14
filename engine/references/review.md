@@ -1,7 +1,7 @@
 # Review rubric: score every render before anyone sees it
 
 A video ships only when every **gate** passes. Scores (1-5) on the craft rows guide the next iteration. Run
-`$SK/review.py <dir>` for the automated checks (it reads the render, timeline.json and the take logs), then look at the
+`python3 $SK/review.py <dir>` for the automated checks (it reads the render, timeline.json and the take logs), then look at the
 frames it extracts for the rows marked *eyes*.
 
 | Project | Command | Gates that apply |
@@ -70,7 +70,7 @@ n/a for stage and EDL renders; a story merges its scenes' cursor metrics.
 `out/review_strip.png` (first and last frame and both sides of every transition: beat boundaries, stitch joins, intro /
 outro / section cards, before / during / after every camera move; at most 12) and `out/transcript.txt` (`[m:ss.s] line`, rewritten
 every run so the critic never reads a stale one; skipped with `--no-frames`). Give the critic both plus the brief and this rubric. Shorts also print static stretches
-(> 3 s without a visual change) under craft. A series: run `$SK/distinct.py` on the sibling folders.
+(> 3 s without a visual change) under craft. A series: run `python3 $SK/distinct.py` on the sibling folders.
 
 ## Craft (scored by the critic, ship at >= 4 on every applicable row)
 The rows (Hook, Story, Pacing, Camera, Cursor, Transitions, Brand, Legibility, Format fit, Distinctness), what a 2, 3, 4

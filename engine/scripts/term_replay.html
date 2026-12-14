@@ -19,8 +19,8 @@
      Crisp monospace: the font is snapped so a cell is a whole number of device pixels (every glyph on the same pixel
      phase), &weight= sets the font weight (default 500: light-on-dark Menlo at weight 400 thins out when scaled down).
      &footer=1 keeps Claude Code's footer. By default the rows UNDER the prompt box are covered with the
-     window colour on every render: the permission-mode / status line ("⏵⏵ don't ask on (shift+tab to cycle) · esc to
-     interrupt"), the effort and agents rows. Mode chrome the viewer doesn't need, not content: the transcript and the
+     window colour on every render: the status line ("esc to interrupt",
+     shortcuts), the effort and agents rows. Mode chrome the viewer doesn't need, not content: the transcript and the
      prompt box (rule, ❯ line, rule; or the older ╭ ╰ box) stay. The box is found as the LAST full-width rule with another
      rule above it whose next row starts with ❯ / >; no box on screen (a dialog) = nothing hidden. window.__footRow is
      the first hidden row (-1 none). Also hides what Claude Code draws below the box while typing (slash / @ menus). -->
@@ -58,7 +58,7 @@ document.getElementById('title').textContent = q.get('title') || 'claude';
 const FOOTER = q.get('footer') === '1';
 const EDGE = q.get('edge') !== '0'; if (EDGE) document.body.classList.add('edge');
 const REF = (q.get('ref') || '1280x660').split('x').map(Number);   // the viewport the font is sized against (edge mode)
-const WEIGHT = q.get('weight') || '500';   // 1 = keep Claude Code's footer rows (status / permission-mode line)
+const WEIGHT = q.get('weight') || '500';   // 1 = keep Claude Code's footer rows (status line)
 let cast = null;
 const term = new Terminal({
   fontFamily: '"SF Mono", Menlo, Monaco, monospace', fontSize: FONT, lineHeight: 1.12, fontWeight: WEIGHT, fontWeightBold: '700', cursorBlink: false,

@@ -58,7 +58,7 @@ reels).
   {"name":"drop","bars":6},{"name":"breakdown","bars":2},{"name":"outro","bars":3}],"bed":"music/arranged.m4a"}`.
   `python3 $SK/beatmap.py show <dir>` prints each section's bars and seconds.
 - `beats.json` with `"voice": false`: each beat has `"bars"` (or `"dur"` seconds) and `"lines": []`; the beats' bars add up
-  to the sections' bars. `$SK/build_video.sh <dir> video` (or `--no-voice` on any stage video) skips voice.py, writes the
+  to the sections' bars. `zsh $SK/build_video.sh <dir> video` (or `--no-voice` on any stage video) skips voice.py, writes the
   timeline from the bars (`timeline.py --no-voice`), renders, muxes a silent track and lays the arranged bed in as the only
   soundtrack at -16 LUFS (`music_bed.py`, which builds the bed on demand with `make_music.py --arrange`). No captions
   (`data-caps="none"`; G5 n/a). Card refs such as `close_0` resolve to the beat start.

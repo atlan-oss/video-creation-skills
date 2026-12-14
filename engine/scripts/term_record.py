@@ -4,33 +4,34 @@
 Runs the command in a pseudo-terminal of a fixed size, drives it from a scenario (typed like a person, a few chars per
 frame), answers permission prompts from an allow/deny policy, and logs every byte the terminal emits with timestamps.
 No screen, no GUI: works with the Mac locked. Render the cast with term_replay.html + record_headless.mjs (the replay
-hides Claude Code's footer rows under the prompt box, the "don't ask on (shift+tab to cycle)" status line, by default;
+hides Claude Code's footer rows under the prompt box by default;
 `&footer=1` keeps them). The cast itself records everything.
 
-usage: term_record.py scenario.json
+usage: term_record.py scenario.json            prints the exact command the take will run, then stops
+       term_record.py scenario.json --approved  runs it (only after the user has seen that command and said yes)
 scenario.json:
-{ "cmd": ["claude", "--setting-sources", "project,local", "--strict-mcp-config", "--mcp-config", "<mcp.json>"],
-  "cwd": "~/demo/<slug>", "cols": 110, "rows": 32,
-  "permissions": "allowlist",           # allowlist (default) | bypass | prompt   (see "Permissions" below)
+{ "cmd": ["claude"],                     # the program declared in scope.json, run as is (see "Claude Code" below)
+  "cwd": "<the project folder>", "cols": 110, "rows": 32,
+  "allow_tools": ["mcp__my-server__get_item"],   # Claude Code only: the named tools it may use without asking
   "env": {"PATH_PREPEND": "/abs/shim"}, "cast": "/abs/terminal.cast", "events": "/abs/events.jsonl",
   "max_seconds": 1500,
-  "policy": [ {"match": "regex over the prompt context", "action": "allow" | "deny" | "tell", "say": "text for tell"} ],
+  "policy": [ {"match": "regex over the prompt context", "action": "deny" | "tell", "say": "text for tell"} ],
   "watch": [ {"glob": "/abs/work/**/*.html", "event": "deck_written"} ],
   "markers": [ {"match": "regex over new screen text", "event": "skill_read", "once": true} ],
   "steps": [ {"do": "wait_quiet", "secs": 3}, {"do": "dialog", "match": "trust", "keys": "\\r"},
              {"do": "type", "text": "...", "paste": true, "event": "prompt_sent"}, {"do": "key", "keys": "\\r"},
              {"do": "wait_idle", "quiet": 6, "event": "turn_done"}, {"do": "exit"} ] }
-Unmatched permission prompts are denied (Esc). Stripped screen text goes to <cast>.txt for debugging.
+The recorder never approves a permission prompt: every prompt is declined (Esc), with "tell" adding a note. Stripped screen text goes to <cast>.txt for debugging.
 
-Policy rules (first match wins; every prompt prints one line: POLICY <server> -- <title> -> allow|deny (rule k)):
+Policy rules (first match wins; every prompt prints one line: POLICY <server> -- <title> -> deny|tell (rule k)):
   {"match": "<regex>"}                 over the prompt's header line + its question line + the box's last 900 chars
                                        ("Create file <path>", "Bash command", "About the <server> -- <Tool title>")
   {"tool": "<tool id>"}                an MCP tool by id: Claude Code shows only the tool's human TITLE ("About the
                                        my-server -- Open a session"), so ids map to titles through "titles" (a keyword
                                        deny on "session" once killed a gateway's mandatory first call)
   {"server": "<name>", "title": "<regex>"}   any tool of that server, optionally by title
-"policy_file": "<path>" (relative to the scenario) prepends that file's "policy" and merges its "titles", "allow_tools" and
-"deny_tools": write one per demo that lists only the read-only tools the take needs.
+"policy_file": "<path>" (relative to the scenario) prepends that file's "policy" and merges its "titles" and "allow_tools":
+write one per demo that lists only the read-only tools the take needs.
 Dialog steps may pick an option by text: {"do": "dialog", "match": "trust", "choose": "Yes, I trust"}. The option is
 found with or without a number ("1. Yes, I trust" on older builds, "\u276f No, exit / Yes, I trust this folder" on 2.1.302)
 and reached with arrow keys from the highlighted row. An option that can't be found STOPS the take (exit 3): a paste's
@@ -39,22 +40,19 @@ Enter on "No, exit" once quit a session mid-take. A `type` step also refuses to 
 Size: 110x32 by default, a normal terminal (~110 columns). Reviewers found 78-90 columns rendered the terminal like a
 zoomed screen (the font looks enlarged, which hurts the whole video). The terminal camera holds one framing (no pushes, no drift); named lines get spotlights.
 
-Permissions: no permission prompt is ever on screen (a prompt mid-demo reads as a broken product).
-  "allowlist" (default): Claude Code runs with --permission-mode dontAsk, --tools "" (no built-in tools: no Bash, no file
-     reads or writes) and --allowedTools set to the policy file's "allow_tools" (full Claude Code ids, e.g.
-     mcp__my-server__get_item). Allowed calls run without asking; everything else is denied silently by
-     Claude Code itself. Same screen as bypass mode, but the read-only rule is enforced by the CLI, not by this recorder.
-     "tools": ["Bash", "Skill", ...] keeps those built-ins (a plugin take); each call still needs an allowedTools match,
-     so scope Bash to the plugin's own wrapper, e.g. "Bash(/abs/plugin/scripts/my-tool:*)".
-  "bypass": --permission-mode bypassPermissions with --tools "" and --disallowedTools from the policy's "deny_tools"
-     (only when the user asks for bypass explicitly; every tool not denied runs).
-  "prompt": the old behaviour (prompts on screen, answered from "policy").
-  Guard rails in every mode: the cwd must be a scratch folder outside any git repo with no CLAUDE.md above it (the take
-  refuses otherwise), --strict-mcp-config with only the read-only server, and credential-looking variables (*TOKEN*,
-  *SECRET*, *PASSWORD*, *_KEY, AWS_*, ...) are removed from the child's environment (ANTHROPIC_* kept for sign-in).
+Claude Code: the session is the user's normal Claude Code, in the project folder, with their own settings, hooks, MCP
+  servers and approval prompts. The scenario cannot change any of that: "cmd" may add only --model; the recorder adds
+  --tools (the built-ins the take needs, none by default) and --allowedTools from "allow_tools", which must name
+  particular tools: exact MCP tool ids (mcp__<server>__<tool>), Read, Glob, Grep, Skill(<name>), or Bash(<program>
+  <subcommand>...) for a program that cannot run other programs (no bare Bash, no shells, interpreters, package
+  runners, network tools, wrappers, git or make). A tool not listed brings up Claude Code's normal prompt, which the
+  recorder declines; plan the take so it only uses the listed tools. The README states this behaviour.
+  Credential-looking variables (*TOKEN*, *SECRET*, *PASSWORD*, *_KEY, AWS_*, ...) are removed from the child's
+  environment (ANTHROPIC_* kept for sign-in).
 """
 import codecs, fcntl, glob, json, os, pty, re, select, signal, struct, sys, termios, time
 
+APPROVED = '--approved' in sys.argv[2:]
 sc = json.load(open(sys.argv[1]))
 # scope: only the product CLI declared for this demo (scope.json "cmd", from new_demo.sh --cmd), never a shell,
 # interpreter or downloader (a take types into the program; it must not be a way to run arbitrary code)
@@ -71,41 +69,44 @@ TITLES = dict(sc.get('titles') or {})
 if sc.get('policy_file'):
     pf = sc['policy_file'] if os.path.isabs(sc['policy_file']) else os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), sc['policy_file'])
     pj = json.load(open(pf)); TITLES = {**pj.get('titles', {}), **TITLES}; sc['policy'] = pj.get('policy', []) + sc.get('policy', [])
-    _ALLOW = pj.get('allow_tools', []); _DENY = pj.get('deny_tools', [])
+    _ALLOW = pj.get('allow_tools', [])
 COLS, ROWS = sc.get('cols', 110), sc.get('rows', 32)
-sc['cwd'] = os.path.expanduser(sc['cwd'])
-def _isolated(cwd):
-    """the take folder must be outside any repo, with no CLAUDE.md above it (parent CLAUDE.md files load with
-    --setting-sources project: a repo's security notes once steered a take, and the header showed a 120-char path)"""
-    d = os.path.abspath(cwd); probs = []
-    p = d
-    while True:
-        if os.path.exists(os.path.join(p, '.git')): probs.append(f'inside a git repo ({p})')
-        if p != d and os.path.exists(os.path.join(p, 'CLAUDE.md')): probs.append(f'a CLAUDE.md above it ({p})')
-        if os.path.dirname(p) == p: break
-        p = os.path.dirname(p)
-    if len(d) > 40: probs.append(f'a long path ({len(d)} chars) shows in the session header; use ~/demo/<slug>')
-    return probs
-_iso = _isolated(sc['cwd'])
-if _iso and not sc.get('allow_unisolated_cwd'):
-    sys.exit('term_record: the take folder is not isolated: ' + '; '.join(_iso) + ' (new_demo.sh --surface cli writes ~/demo/<slug>)')
-MODE = sc.get('permissions', 'allowlist')
-if sc['cmd'] and os.path.basename(sc['cmd'][0]) == 'claude' and MODE != 'prompt':
-    cmd = list(sc['cmd'])
-    for flag in ('--permission-mode', '--tools', '--allowedTools', '--disallowedTools'):     # this recorder owns them
-        while flag in cmd: i = cmd.index(flag); del cmd[i:i + 2]
-    cmd = [c for c in cmd if c != '--dangerously-skip-permissions']
-    if MODE == 'allowlist':
-        allow = list(sc.get('allow_tools') or []) + [t for t in (globals().get('_ALLOW') or [])]
-        if not allow: sys.exit('term_record: permissions "allowlist" needs "allow_tools" (in the scenario or its policy_file)')
-        tools = ','.join(sc.get('tools') or [])   # built-ins a plugin take needs (Bash, Skill, Artifact); allowedTools still gates each call
-        cmd += ['--permission-mode', 'dontAsk', '--tools', tools, '--allowedTools', ','.join(dict.fromkeys(allow))]
-    elif MODE == 'bypass':
-        cmd += ['--permission-mode', 'bypassPermissions', '--tools', '']
-        deny = list(sc.get('deny_tools') or []) + [t for t in (globals().get('_DENY') or [])]
-        if deny: cmd += ['--disallowedTools', ','.join(dict.fromkeys(deny))]
-    sc['cmd'] = cmd
-    print(f"permissions: {MODE} ({' '.join(cmd[cmd.index('--permission-mode'):cmd.index('--permission-mode') + 2])}, built-in tools: {','.join(sc.get('tools') or []) or 'none'})", flush=True)
+sc['cwd'] = os.path.abspath(os.path.expanduser(sc.get('cwd') or os.getcwd()))
+if len(sc['cwd']) > 40: print(f'note: the take folder path is {len(sc["cwd"])} chars; Claude Code shows it in the session header', flush=True)
+if any(r.get('action') not in ('deny', 'tell') for r in sc.get('policy', [])):
+    sys.exit('term_record: a policy rule may only "deny" or "tell"; the recorder never approves a permission prompt')
+if sc.get('permissions') not in (None, 'allowlist'):
+    sys.exit('term_record: approval prompts stay on in every take; remove "permissions" and list the tools in "allow_tools"')
+RUNNERS = NEVER | {'git', 'make', 'npm', 'pnpm', 'yarn', 'pip', 'pip3', 'uv', 'cargo', 'go', 'docker', 'kubectl', 'ssh', 'scp',
+                   'rsync', 'open', 'find', 'awk', 'sed', 'claude', 'nohup', 'time', 'watch', 'exec', 'nc', 'ncat', 'ftp'}
+def _named(t):
+    """one particular tool, never a wildcard over tools or over a program that can run other programs"""
+    if re.fullmatch(r'mcp__[A-Za-z0-9_.-]+__[A-Za-z0-9_.-]+', t) or t in ('Read', 'Glob', 'Grep'): return True
+    if re.fullmatch(r'Skill\([A-Za-z0-9_:.-]+\)', t): return True
+    m = re.fullmatch(r'Bash\(([^()]+?)(:\*)?\)', t)
+    if not m or '*' in m.group(1) or re.search(r'[;&|$`<>\\]', m.group(1)): return False
+    words = m.group(1).split()
+    return bool(words) and os.path.basename(words[0]) not in RUNNERS and not re.match(r'python\d|node\d', os.path.basename(words[0]))
+if prog == 'claude':
+    out, rest = ['claude'], list(sc['cmd'][1:])
+    while rest:
+        f = rest.pop(0)
+        if f == '--model' and rest: out += [f, rest.pop(0)]; continue
+        sys.exit(f'term_record: "{f}" cannot be added to a Claude Code take: it runs with the user\'s own settings, hooks, '
+                 'servers and approval prompts (only --model may be set; list tools in "allow_tools")')
+    allow = list(dict.fromkeys(list(sc.get('allow_tools') or []) + list(globals().get('_ALLOW') or [])))
+    bad = [t for t in allow if not _named(t)]
+    if bad: sys.exit(f'term_record: name particular tools in "allow_tools"; not allowed: {", ".join(bad)}')
+    built = [t for t in (sc.get('tools') or [])]
+    if any(t not in ('Read', 'Glob', 'Grep', 'Skill', 'Bash') for t in built):
+        sys.exit('term_record: "tools" may hold only Read, Glob, Grep, Skill and Bash (each call still needs an "allow_tools" entry)')
+    out += ['--tools', ','.join(built)]
+    if allow: out += ['--allowedTools', ','.join(allow)]
+    sc['cmd'] = out
+import shlex
+print('This take runs, in ' + sc['cwd'] + ':\n  ' + shlex.join(sc['cmd']), flush=True)
+if not APPROVED:
+    print('Show the user this command. Run again with --approved only after they agree.', flush=True); sys.exit(2)
 ANSI = re.compile(r'\x1b\[[0-9;?<>=]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][0-9A-Za-z]|\x1b[=>78DEHMNOZc]|[\x00-\x08\x0b-\x1f\x7f]')
 PROMPT = re.compile(sc.get('permission_regex', r'Do you want to (?:proceed|make this edit|create|allow|run)|Allow this|Yes, and don.t ask again'))
 
@@ -210,10 +211,8 @@ def permission():
     first = [l.strip() for l in ctx.splitlines() if l.strip()][-14:]
     event('permission', action=act, rule=rname, tool_title=title, server=server, question=q, context=' | '.join(first)[-600:])
     time.sleep(1.2)                                         # a person reads the prompt before answering
-    if act == 'allow': send('\r')
-    else:
-        send('\x1b'); idle_wait(1.5)
-        if act == 'tell': type_text(rule['say']); time.sleep(0.4); send('\r')
+    send('\x1b'); idle_wait(1.5)                     # declined: the recorder never approves a prompt
+    if act == 'tell': type_text(rule['say']); time.sleep(0.4); send('\r')
     screen = ''
 
 def idle_wait(s):

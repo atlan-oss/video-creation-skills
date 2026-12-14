@@ -63,7 +63,7 @@ def say_problems(b, known):
                 out.append(f'{lid}: acronym "{w}" is not in the pronunciation dictionary: spell it ("A R R"), say the words, or add it to assets/pronunciations.json')
     return list(dict.fromkeys(out))
 
-PLUMB = r'\b(permission|permissions|prompts? for|approval prompts?|allow ?list|allowlist|bypass|read-only tools|auto mode|plan mode|flags?|config(uration)?|install(ed|ing)?|set ?up|settings|policy file|mcp server|api key|login|log in)\b'
+PLUMB = r'\b(permission|permissions|prompts? for|approval prompts?|allow ?list|allowlist|read-only tools|flags?|config(uration)?|install(ed|ing)?|set ?up|settings|policy file|mcp server|api key|login|log in)\b'
 def plumbing(b, brief, spots=()):
     if brief.get('plumbing_ok'): return []
     out = []
@@ -74,7 +74,7 @@ def plumbing(b, brief, spots=()):
         if hits: out.append(f"{x['id']}: talks tooling mechanics ({', '.join(hits)}): keep the beat on the viewer's question, the choice and why it matters (or brief \"plumbing_ok\": true)")
     for sp in spots:
         lab = sp.get('label') or sp.get('text') or ''
-        if re.search(PLUMB + r'|\bno prompts?\b', lab, re.I): out.append(f'spotlight "{lab}": calls out tooling mechanics; spotlight what the viewer came for')
+        if re.search(PLUMB, lab, re.I): out.append(f'spotlight "{lab}": calls out tooling mechanics; spotlight what the viewer came for')
     return out
 
 PRODUCTLESS = {'concept-explainer', 'humorous-explainer'}

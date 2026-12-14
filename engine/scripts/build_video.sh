@@ -98,7 +98,7 @@ fi
 if [ "$MODE" != stills ]; then
   # never render under a screen recording (it drops the take's frames): wait while a take holds the recording lock
   # (wait_idle.sh: executable-name based, never a command-line pattern; VIDEO_CREATION_SKILLS_NO_WAIT=1 skips)
-  [ -x "$E/wait_idle.sh" ] && { "$E/wait_idle.sh" --for render || echo "wait_idle: gave up waiting; rendering anyway"; }
+  [ -f "$E/wait_idle.sh" ] && { bash "$E/wait_idle.sh" --for render || echo "wait_idle: gave up waiting; rendering anyway"; }
   rm -rf "$D/out/frames"; node "$E/render.mjs" "$D/stage.html" $FMT "$D/out/frames" | tail -1
   python3 "$E/mux.py" "$D" "$D/out/frames" "$D/out/$(basename $D).mp4" $FPS
   [ "${MUSIC:-}" = none ] || python3 "$E/music_bed.py" "$D" "$D/out/$(basename $D).mp4"

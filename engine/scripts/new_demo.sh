@@ -14,7 +14,7 @@
 #                the narrator never changes at the handoff. Without it a brief.json is written here (every surface).
 #   web      beats.json, intro/beats.json, choreo.py (top + optional iframe script), live.json
 #   desktop  beats.json, intro/beats.json, steps.py (deskdrive plan), live.json (cursor drawn in post, crop)
-#   cli      beats.json, scenario.json (term_record; for Claude Code an allowlist of read-only tools), edl.json (narration-anchored), live.json
+#   cli      beats.json, scenario.json (term_record; for Claude Code the named read-only tools it may use), edl.json (narration-anchored), live.json
 #   story    story.json + one sub-folder per surface (scaffold each with this script)
 # Defaults: free Kokoro voice at tts_speed 1.0 (pace from pause and gap), gap 1.2 s, no redaction, prewarm, soft transitions, limiter auto,
 # spotlights on text-heavy screens. Next steps print at the end. Safety (review.md G6): record a demo/sandbox account with
@@ -207,30 +207,21 @@ EOF
  "sfx": true
 }
 EOF
-  NEXT="python3 $SK/voice.py $D && (cd $D && python3 steps.py > steps.json) && $SK/deskdrive.sh rehearse $D/steps.json --press && $SK/deskdrive.sh take $D/steps.json $D/raw/take1.mp4 | tee $D/raw/take1.stdout && python3 $SK/assemble_live.py $D && python3 $SK/review.py $D" ;;
+  NEXT="python3 $SK/voice.py $D && (cd $D && python3 steps.py > steps.json) && bash $SK/deskdrive.sh rehearse $D/steps.json --press && bash $SK/deskdrive.sh take $D/steps.json $D/raw/take1.mp4 | tee $D/raw/take1.stdout && python3 $SK/assemble_live.py $D && python3 $SK/review.py $D" ;;
 cli)
   beats "$D/beats.json" b; intro; mkdir -p "$D/src"
   brief_json tutorial
-  # the take folder: a short scratch path OUTSIDE any repo (no parent CLAUDE.md loads; the header shows ~/demo/<slug>)
-  WORK="$HOME/demo/$SLUG"; mkdir -p "$WORK"
+  # the take runs in the project folder (where this scaffold was made), with the user's own settings and hooks
+  WORK="$PWD"
   CMD="${CMD:-claude}"; CASTP="$(cd "$D" && pwd)/src"
   if [ "${CMD%% *}" = claude ]; then
-    # Claude Code (a good example, not a requirement): the take folder's CLAUDE.md says what the session may use
-    [ -e "$WORK/CLAUDE.md" ] || cat > "$WORK/CLAUDE.md" <<'EOM'
-# <Project>
-
-<What the assistant needs for this demo: where the sample data lives, which read-only tools to use, the exact item to open.>
-Use the synthetic sample data only. Never print secrets, tokens, credentials or real people's or customers' names.
-Never change anything from here: read and explain only.
-Keep answers short: at most 12 lines of about 80 characters, no tables (the terminal is 110 columns).
-EOM
+    # Claude Code (a good example, not a requirement): the user's normal session; it may use only the tools listed
     cat > "$D/scenario.json" <<EOM
 {
- "_note": "Recorded in $WORK (outside any repo; its CLAUDE.md scopes the session). permissions allowlist: Claude Code runs with --permission-mode dontAsk and only allow_tools (full Claude Code ids of READ-ONLY tools, e.g. mcp__<server>__<read_tool>), so no permission prompt is ever on screen and nothing else can run. A reusable allow/deny list can live in a policy_file next to this scenario (term_record.py docs). 110x32 so the text reads with no push.",
- "cmd": ["claude", "--setting-sources", "project,local", "--strict-mcp-config", "--mcp-config", "<mcp.json with only the read-only server>", "--settings", "{\"disableAllHooks\": true, \"promptSuggestionEnabled\": false}"],
+ "_note": "Runs the user's normal Claude Code in $WORK, with their own settings, hooks, servers and approval prompts. allow_tools names the particular read-only tools the take uses (full ids, e.g. mcp__<server>__<read_tool>); any other tool brings up Claude Code's prompt, which the recorder declines. term_record.py prints the exact command first: show it to the user and run with --approved only after they agree. Say what to open in the typed prompt (the item, short answers of at most 12 lines) and use sample data only. 110x32 so the text reads with no push.",
+ "cmd": ["claude"],
  "cwd": "$WORK",
  "cols": 110, "rows": 32,
- "permissions": "allowlist",
  "cast": "$CASTP/terminal.cast", "events": "$CASTP/events.jsonl",
  "max_seconds": 900, "cps": 40,
  "allow_tools": ["<mcp__server__read_only_tool>"],
@@ -239,7 +230,7 @@ EOM
   {"do": "wait_quiet", "secs": 3, "limit": 40},
   {"do": "dialog", "match": "trust\\\\s*this\\\\s*folder", "choose": "Yes, I trust"},
   {"do": "wait_quiet", "secs": 3, "limit": 30},
-  {"do": "type", "text": "<the prompt, naming the exact item>", "paste": true, "event": "prompt_sent"},
+  {"do": "type", "text": "<the prompt, naming the exact item; answer in at most 12 short lines>", "paste": true, "event": "prompt_sent"},
   {"do": "key", "keys": "\\\\r"},
   {"do": "wait_idle", "quiet": 8, "limit": 600, "event": "turn_done"},
   {"do": "exit"}
@@ -248,22 +239,18 @@ EOM
 EOM
     TITLE=claude
   else
-    # any other command: a clean shell ($ prompt, no rc files) in the take folder; the command is typed like a person would
-    CMDJ=$(python3 -c "import json,sys; print(json.dumps(sys.argv[1]))" "$CMD")
+    # any other command: the declared program itself, run directly in the project folder (never through a shell)
+    CMDJ=$(python3 -c "import json,shlex,sys; print(json.dumps(shlex.split(sys.argv[1])))" "$CMD")
     cat > "$D/scenario.json" <<EOM
 {
- "_note": "Recorded in $WORK (outside any repo) in a clean bash with a plain prompt. Use sample data and a throwaway config: no secrets, tokens or real customer names on screen (G6). Add type/key/wait_idle steps for an interactive tool.",
- "cmd": ["bash", "--norc", "--noprofile"],
- "env": {"PS1": "\$ "},
+ "_note": "Runs the declared program in $WORK. Use sample data and a throwaway config: no secrets, tokens or real customer names on screen (G6). Add type/key/wait_idle steps for an interactive tool. term_record.py prints the exact command first: show it to the user and run with --approved only after they agree.",
+ "cmd": $CMDJ,
  "cwd": "$WORK",
  "cols": 110, "rows": 32,
  "cast": "$CASTP/terminal.cast", "events": "$CASTP/events.jsonl",
  "max_seconds": 900, "cps": 40,
  "policy": [],
  "steps": [
-  {"do": "wait_quiet", "secs": 1, "limit": 20},
-  {"do": "type", "text": $CMDJ, "event": "prompt_sent"},
-  {"do": "key", "keys": "\\\\r"},
   {"do": "wait_idle", "quiet": 4, "limit": 600, "event": "turn_done"},
   {"do": "exit"}
  ]
@@ -297,7 +284,7 @@ EOM
 EOM
   printf 'window.__choreo=[[<last cast ms + 1500>, () => {}]]; window.__go(9000);\n' > "$D/src/term_choreo.js"
   cp "$SK/term_replay.html" "$D/src/"
-  NEXT="python3 $SK/term_record.py $D/scenario.json | tee $D/src/record.log; node $SK/record_headless.mjs 'term_replay.html?cast=terminal.cast&title=$TITLE%20%C2%B7%20$SLUG' $D/src/term_choreo.js $D/src/terminal.mp4 --serve $D/src --profile \$(mktemp -d) --w 1280 --h 660 --scale 2; then write the narration to events.jsonl, python3 $SK/voice.py $D, python3 $SK/edl_cut.py $D/edl.json, python3 $SK/assemble_live.py $D, python3 $SK/review.py $D" ;;
+  NEXT="python3 $SK/term_record.py $D/scenario.json (prints the command: show it to the user), then after their yes python3 $SK/term_record.py $D/scenario.json --approved | tee $D/src/record.log; node $SK/record_headless.mjs 'term_replay.html?cast=terminal.cast&title=$TITLE%20%C2%B7%20$SLUG' $D/src/term_choreo.js $D/src/terminal.mp4 --serve $D/src --profile \$(mktemp -d) --w 1280 --h 660 --scale 2; then write the narration to events.jsonl, python3 $SK/voice.py $D, python3 $SK/edl_cut.py $D/edl.json, python3 $SK/assemble_live.py $D, python3 $SK/review.py $D" ;;
 story)
   cat > "$D/story.json" <<'EOF'
 {

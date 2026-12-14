@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.3 (2026-12-14)
+- Terminal takes keep the user's approvals. A Claude Code take is the user's own session, in the project folder, with
+  their settings, hooks, servers and approval prompts; it may use only the particular read-only tools named in
+  `allow_tools` (no bare Bash, shells, interpreters, git or make). The recorder prints the exact command and runs it only
+  with `--approved`, after the user's yes; it never approves a permission prompt. README documents the command.
+- Removed the take modes that turned approval prompts off, and every reference to them.
+- Non-Claude terminal takes run the declared program directly instead of through a shell.
+- Every documented command names its interpreter (`python3`, `zsh`, `bash`), so scripts run without the executable bit
+  (a web upload drops it).
+- README and PRIVACY list `cdn.jsdelivr.net`, which serves the terminal renderer when a recording is rendered.
+
 ## 1.0.2 (2026-12-14)
 - Every demo is locked to the product declared for it (`scope.json`, written by `new_demo.sh`): web takes refuse to
   start or navigate outside its origins (enforced in the browser), terminal takes run only the declared CLI and never a

@@ -13,6 +13,8 @@ The plugin contacts other services only when you use the feature that needs them
   font family name.
 - **ElevenLabs** (`api.elevenlabs.io`; paid voices, only after you approve the cost): the narration text of that video,
   with your own ElevenLabs key, under ElevenLabs' terms and privacy policy.
+- **jsDelivr** (`cdn.jsdelivr.net`; terminal demos, when a recording is rendered): a request for the xterm.js terminal
+  renderer. No video content is sent.
 - **Tools you already connected to Claude** (brand kit search and sharing, only after your yes): searches for brand
   documents, and the kit itself only if you ask to share it there.
 

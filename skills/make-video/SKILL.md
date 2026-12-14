@@ -88,44 +88,44 @@ ask at most 3 questions (source, type, audience, platform), each with a default;
 they asked for in any words wins, else the viewer's goal. Record it in brief `intent`; `brief.py infer` / `route` are hints.
 
 **2. Scaffold** ([styles.md](../../engine/references/styles.md)). Recording the real product is a demo path (product-demo
-skill); everything animated is a stage path. Stage, short, slides then demo: `$SK/new_video.sh <dir> --from draft.json
+skill); everything animated is a stage path. Stage, short, slides then demo: `zsh $SK/new_video.sh <dir> --from draft.json
 --type <type> [--look diagram|scenes] --title "Ship the *report* once" --hook-stake "3 hours a week" [--cta "..."]`
 (the CTA defaults to the brand kit's). Set brief `subject`.
 
 **3. Script, then a story review** ([craft.md](../../engine/references/craft.md)). Every beat in `beats.json` gets `q`,
-`value`, `next` (`$SK/check_story.py <dir>`); write for the ear, in the kit's voice (`tone.md`, `voice.banned`). A fresh
+`value`, `next` (`python3 $SK/check_story.py <dir>`); write for the ear, in the kit's voice (`tone.md`, `voice.banned`). A fresh
 subagent that has not seen the source reads the `say` lines and each `q`; fix until clean, then show the user the script.
 No voice yet.
 
-**4. Voice** ([voice.md](../../engine/references/voice.md)). Default: `$SK/voice.py <dir>` (Kokoro, free, local; pace from
+**4. Voice** ([voice.md](../../engine/references/voice.md)). Default: `python3 $SK/voice.py <dir>` (Kokoro, free, local; pace from
 `pause` and `gap`, never speed). Paid voices (ElevenLabs) only when the user wants them: 3-4 candidate stock voices, then
-`$SK/voice.py <dir> --engine eleven --voice <id>` prints the cost and a hash; `--approve <hash>` only after the user agrees
+`python3 $SK/voice.py <dir> --engine eleven --voice <id>` prints the cost and a hash; `--approve <hash>` only after the user agrees
 to that cost. Ask once whether their ElevenLabs plan is free or paid: free plans carry no commercial licence and require
 crediting ElevenLabs, so say so before a free-plan voice goes into anything public. Stock voices only: a cloned or custom
 voice of a real person needs that person's consent, confirmed by the user. Reels skip this (music sets the clock).
 
 **5. Build** ([engine.md](../../engine/references/engine.md), [cursor.md](../../engine/references/cursor.md)).
-`$SK/build_video.sh <dir> stills` (look at `out/sheet.png`, `$SK/final_sheet.sh <dir>`), `$SK/build_video.sh <dir> lint`,
-then `$SK/build_video.sh <dir> video` in the background. Before heavy work outside the scripts:
-`$SK/wait_idle.sh --for render|take`. Recordings: see the product-demo skill.
+`zsh $SK/build_video.sh <dir> stills` (look at `out/sheet.png`, `zsh $SK/final_sheet.sh <dir>`), `zsh $SK/build_video.sh <dir> lint`,
+then `zsh $SK/build_video.sh <dir> video` in the background. Before heavy work outside the scripts:
+`bash $SK/wait_idle.sh --for render|take`. Recordings: see the product-demo skill.
 
 **6. Review** ([review.md](../../engine/references/review.md), [critic.md](../../engine/references/critic.md),
-[fixing.md](../../engine/references/fixing.md)). `$SK/review.py <dir>` must exit 0 (gates G1-G13; fixes in fixing.md).
-Then a fresh critic subagent by the fixed protocol, its message the output of `$SK/review.py <dir> --critic-prompt` (the
-verbatim prompt, inputs bundled in `out/critic_inputs.md`), and `$SK/compare.py pair` against the nearest earlier video
+[fixing.md](../../engine/references/fixing.md)). `python3 $SK/review.py <dir>` must exit 0 (gates G1-G13; fixes in fixing.md).
+Then a fresh critic subagent by the fixed protocol, its message the output of `python3 $SK/review.py <dir> --critic-prompt` (the
+verbatim prompt, inputs bundled in `out/critic_inputs.md`), and `python3 $SK/compare.py pair` against the nearest earlier video
 the user liked, when there is one. A video ships only when every gate passes and every applicable critic row scores >= 4.
-Log every user note: `$SK/ledger.py <dir> add "<their words>" --units b3 --kind local|structural`; close it with
-`$SK/ledger.py <dir> set fb-001 verified --render out/x.mp4 --at 41.2`. Two structural notes mean re-plan the beats.
-- **Endings** (launch and reel by default, any type on request): `$SK/endings.py <dir> --sheet` renders the five ending
+Log every user note: `python3 $SK/ledger.py <dir> add "<their words>" --units b3 --kind local|structural`; close it with
+`python3 $SK/ledger.py <dir> set fb-001 verified --render out/x.mp4 --at 41.2`. Two structural notes mean re-plan the beats.
+- **Endings** (launch and reel by default, any type on request): `python3 $SK/endings.py <dir> --sheet` renders the five ending
   templates (wordmark, made-with, loop, try, recap) into `out/endings_sheet.png`; show it and ask which;
-  `$SK/endings.py <dir> --pick <name> --apply`, then rebuild (styles.md "Endings").
-- **Promote** (end of every review round): `$SK/ledger.py <dir> promote` lists the verified notes not yet decided, each
+  `python3 $SK/endings.py <dir> --pick <name> --apply`, then rebuild (styles.md "Endings").
+- **Promote** (end of every review round): `python3 $SK/ledger.py <dir> promote` lists the verified notes not yet decided, each
   with a suggested rule. Ask the user ONE question, "make these permanent for <brand> videos?", each note in their own
-  words with the suggested rule and a default. Never promote without their yes. Yes: `$SK/ledger.py <dir> promote fb-003
+  words with the suggested rule and a default. Never promote without their yes. Yes: `python3 $SK/ledger.py <dir> promote fb-003
   --rule "..."` (writes it into the brand kit's `house-rules.md` with their words and the date); no: `promote fb-004 --no`.
   If the kit is shared with a team, say that the new rule should be re-shared so everyone gets it.
 
-**7. Export.** `$SK/export.sh <dir> <out-folder> [--video out/final.mp4] [--platform linkedin]` writes the MP4, poster
+**7. Export.** `zsh $SK/export.sh <dir> <out-folder> [--video out/final.mp4] [--platform linkedin]` writes the MP4, poster
 and transcript; same name overwrites, and tags the MP4 metadata as AI-narrated. Give the user the MP4 path. For ads,
 testimonials and civic or political topics, also put a short "Voice: AI-generated" line on the closing card by default. Where the platform asks for it (YouTube, TikTok, Meta),
 remind the user once to tick its "AI-generated / altered content" label: the voice and visuals are synthetic.

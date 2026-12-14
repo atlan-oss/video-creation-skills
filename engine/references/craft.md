@@ -94,7 +94,7 @@ One section ≈ 60-140 s. Past ~2.5 min, split into two videos rather than speed
 A small set of liked videos (two calm concept explainers and a few product demos at normal desktop scale) set the minimum
 quality. A later round that enlarged the type and the screens was judged clearly worse: reviewers wanted the normal
 desktop screen, and bigger fonts and images hurt the experience. Those liked videos ARE the house style; the table records
-the regression so it is not repeated. Measured with `$SK/compare.py measure` (1080p-equivalent px; OCR box heights run ~0.85x the
+the regression so it is not repeated. Measured with `python3 $SK/compare.py measure` (1080p-equivalent px; OCR box heights run ~0.85x the
 CSS font size):
 
 | Parameter | Baseline (liked) | Round 2 (regressed) | Default now |

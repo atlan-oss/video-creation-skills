@@ -56,44 +56,37 @@ Works with the Mac locked, and nothing is drawn on the desktop.
    old 1.9x pushes cut line ends and read as broken). It types prompts
    at about 40 chars/s, picks AskUserQuestion options (`choose`), and writes an asciicast v2 `terminal.cast` and
    `events.jsonl` (each permission and its answer, file-watch hits such as `package_installed` or `report_written`). The schema
-   is in its docstring. `new_demo.sh <dir> --surface cli --slug <slug>` writes the scenario, the take folder and the commands.
-   - **Permissions: no prompt on camera** (approval prompts distract from the story). `"permissions": "allowlist"`
-     (default) runs Claude Code with `--permission-mode dontAsk --tools "" --allowedTools <allow_tools>`: only the
-     read-only tools listed in the scenario's `"allow_tools"` (or a `"policy_file"` you write next to it) run, and Claude
-     Code itself silently denies everything else (no Bash, no file reads or writes). Ruling: allowlist is the
-     default rather than bypass because it shows the same screen (no prompts) while the read-only rule stays enforced by the
-     CLI, not the recorder. `"bypass"` (bypassPermissions + `--tools ""` + the policy's `deny_tools`) only when the user asks
-     for it explicitly. `"prompt"` is the old mode, for a video that must show approvals: prompts on screen, answered from
-     the ordered regex `policy` (see "Prompt mode" below). The recorder owns `--permission-mode`, `--tools`, `--allowedTools`
-     and `--disallowedTools`: don't put them in `cmd`.
-   - **Take folder** `~/demo/<slug>`: the take refuses a cwd inside a git repo, under a CLAUDE.md, or on a path over 40
-     chars (the session header shows it). Credential-like env vars (`*TOKEN*`, `*SECRET*`, `*PASSWORD*`, `*_KEY`, `AWS_*`,
-     ...) and the parent's `CLAUDE_CODE_*` are stripped from the child (`ANTHROPIC_*` kept for sign-in; a leaked
-     `CLAUDE_CODE_*` shows "transcript saving is off"). The take holds the recording lock (live-demo.md, "Machine sharing").
-   - Run `claude --setting-sources project,local --strict-mcp-config --mcp-config <only the server needed>`. Otherwise the
-     user's CLAUDE.md, plugins and hooks steer the demo (they made it stop and ask where to install).
-   - Give the take its context off camera: the take folder's `CLAUDE.md` (loaded by `--setting-sources project,local`)
-     names the workspace or project id, what not to run, and short answers (at most ~12 lines), so Claude never lists
-     accounts or workspaces on screen (a raw list can show other customers' names) and replies fit the 110x32 window.
+   is in its docstring. `new_demo.sh <dir> --surface cli --slug <slug>` writes the scenario and the commands.
+   - **Approval first.** `term_record.py scenario.json` prints the exact command the take will run and stops. Show it
+     to the user; run it again with `--approved` only after they say yes.
+   - **Claude Code takes are the user's normal session**: run in the project folder with their own settings, hooks, MCP
+     servers and approval prompts. The scenario's `cmd` may add only `--model`; the recorder adds `--tools` (built-ins
+     the take needs, none by default) and `--allowedTools` from `"allow_tools"`, which names particular tools: exact MCP
+     tool ids, Read, Glob, Grep, `Skill(<name>)`, or `Bash(<program> <subcommand>:*)` for a program that cannot run other
+     programs. Listed tools run as the user would expect from that list; any other tool brings up Claude Code's normal
+     prompt, which the recorder declines (it never approves one). Plan the take so it uses only the listed read-only tools.
+   - Credential-like env vars (`*TOKEN*`, `*SECRET*`, `*PASSWORD*`, `*_KEY`, `AWS_*`, ...) and the parent's
+     `CLAUDE_CODE_*` are stripped from the child (`ANTHROPIC_*` kept for sign-in; a leaked `CLAUDE_CODE_*` shows
+     "transcript saving is off"). The take holds the recording lock (live-demo.md, "Machine sharing").
+   - Give the take its context in the typed prompt: name the exact item to open and ask for a short answer (at most ~12
+     lines), so Claude never lists accounts or workspaces on screen (a raw list can show other customers' names) and
+     replies fit the 110x32 window.
    - Put a logging `open` shim first on PATH so "open it" succeeds without launching a browser.
    - **Folder-trust dialog**: `{"do": "dialog", "match": "trust", "choose": "Yes, I trust"}`. The option is found with or
      without a number and reached with arrow keys from the highlighted row (newer builds list "No, exit" first, so a bare
      Enter quits). An option it can't find stops the take (exit 3), and a `type` step refuses to run while the dialog is
      still on screen (a paste's Enter on "No, exit" once ended the session).
-   - What `--setting-sources` can't keep out: org-managed hooks and policy (a PreToolUse rewrite showed `rtk wc -c`), the
-     status line ("manual mode on", "2 agents"; term_replay.html hides it at render, see Render below), the model banner, and ghost prompt suggestions in the empty prompt box
-     after each turn (they read as typed). Check the first frame; cut the EDL before ghost text appears; never spotlight
-     the empty input box.
+   - The user's own hooks, status line and plugins show in the session: check the first frame, cut the EDL before ghost
+     prompt suggestions appear in the empty box after a turn (they read as typed), and never spotlight the empty input box.
+     term_replay.html hides the footer rows at render (see Render below).
    - A bracketed paste (`"paste": true`) shows nothing in Claude Code's box until Enter: paste and send are one visible
      event, so chip `⌘V ⏎` and narrate "paste it in and send".
    - Background jobs ignore SIGINT, so stop the driver with SIGTERM.
-   - **Prompt mode** (`"permissions": "prompt"`): unmatched prompts are denied (Esc). The policy sees the prompt box's header
-     line (`Create file <path>`, `Bash command`, `About the <server> -- <Tool title>`), its question line and the box's last
-     900 chars, however long the box. Allow relative `Create file` paths before any keyword deny (deck HTML can contain
-     "git"). MCP tools show their TITLE, not their id ("About the example-server -- Open a session"), so a keyword deny like
-     "session" killed a server's mandatory first call: match by id with `{"tool": "mcp__initialise"}` (ids map to
-     titles through `"titles"`), or put the rules in a `"policy_file"` next to the scenario. Every prompt prints `POLICY <server> --
-     <title> -> allow|deny (rule k)`: read those lines before voicing anything.
+   - **Policy** (optional): how to decline a prompt that appears anyway, first match wins: `"deny"` (Esc) or `"tell"`
+     (Esc, then a note to Claude). It sees the prompt box's header line (`Bash command`, `About the <server> -- <Tool
+     title>`), its question line and the box's last 900 chars. MCP tools show their TITLE, not their id, so match by id
+     with `{"tool": "mcp__<server>__<tool>"}` (ids map to titles through `"titles"`). Every prompt prints `POLICY <server>
+     -- <title> -> deny|tell (rule k)`: a prompt in the take means the plan used an unlisted tool; fix the plan and re-take.
 2. **Render**: copy `scripts/term_replay.html` into the cast's folder, then `node scripts/record_headless.mjs
    'term_replay.html?cast=terminal.cast&title=...' choreo.js out.mp4 --serve <src dir> --profile <fresh temp dir>
    --w 1280 --h 660 --scale 1.375 --fit-el .win`, where `choreo.js` is
@@ -116,8 +109,8 @@ Works with the Mac locked, and nothing is drawn on the desktop.
    identity camera (held terminal) adds no resample pass. Measured edge acutance (review G13, top-2% pixel steps over
    contrast in OCR'd text): DSF 2 + a 0.69x downscale 0.80 (0.76 after the old chain), native 0.93, app screens 0.83.
    G13 fails terminal text under 94% of the app screens' acutance.
-   **Claude Code's footer is hidden by default**: the rows under the prompt box (the permission-mode /
-   status line "⏵⏵ don't ask on (shift+tab to cycle) · esc to interrupt", the effort and agents rows, token count) are
+   **Claude Code's footer is hidden by default**: the rows under the prompt box (the status
+   line, "esc to interrupt", the effort and agents rows, token count) are
    covered with the window colour on every render, so only the transcript and the prompt box (rule, `❯`, rule) show.
    It is mode chrome the viewer doesn't need, not redaction of content: nothing the narration names lives there, and no
    redaction note is needed. The box is detected per frame (the last full-width rule whose upper rule is followed by a
@@ -133,8 +126,7 @@ Works with the Mac locked, and nothing is drawn on the desktop.
    narration calls a paste use `"paste": true` in the scenario so they land at once, as a real paste does.
    - Anchor segments to the narration, not to hand-computed speeds: `"until": "b2_1$"` (or `b3_2@summary-0.4`) sets the
      segment's speed so the next one starts on that word; a re-voice re-times the cut (hand-tuned speeds cost 20 minutes a round).
-   - Every Claude-initiated change (a reply starting; in prompt mode, a permission prompt appearing) sits inside a
-     fast-forward over the spinner, and in prompt mode every approval is a `"⏎ Yes"` chip at its real cast time (the cast's `"i"` records). review.py counts
+   - Every Claude-initiated change (a reply starting) sits inside a fast-forward over the spinner. review.py counts
      keystrokes, typing spans and output bursts from the cast as causes.
    - A skip under 0.5 s is a hard join; a fast-forward slower than x2 plays without a chip (no more "Fast-forward x0").
    - `"chip"` on a segment that continues the previous one shows a 1.6 s keystroke pill with no skip (copy, approve).

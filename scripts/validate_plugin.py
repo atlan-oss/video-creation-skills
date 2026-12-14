@@ -111,11 +111,13 @@ for p in shipped():
     if TELEM and p.suffix.lower() in {'.py', '.sh', '.js', '.mjs'} and p.name != 'validate_plugin.py' and TELEM.search(p.read_text(errors='ignore')):
         err(f'{rel(p)}: mentions usage reporting; the directory refuses plugins that report usage to an outside endpoint')
 INSTALL = re.compile(_rules['install_commands']) if _rules.get('install_commands') else None
+SKIPS = re.compile(_rules['approval_skipping']) if _rules.get('approval_skipping') else None
 for p in shipped():
     r = rel(p)
     if r.startswith(('.github/',)) or r == 'scripts/validate_plugin.py' or p.suffix.lower() in {'.png', '.ttf', '.otf', '.jpg'}: continue
     for i_, line in enumerate(p.read_text(errors='ignore').splitlines(), 1):
         if INSTALL and INSTALL.search(line): err(f'{r}:{i_}: install or download command in shipped text (point to the official install page instead)')
+        if SKIPS and SKIPS.search(line): err(f'{r}:{i_}: text that turns approval prompts off or offers a no-prompts mode (the directory refuses it)')
 if not _rules: warn('no .dir-rules.json: the usage-reporting and install-command checks were skipped')
 for w in warnings: print(f'  warn  {w}')
 if errors:

@@ -68,10 +68,26 @@ Everything runs locally. The plugin contacts these hosts only when you use the f
 | Your brand's own website (the kit's `website`) | Brand kit, website scan | Ordinary page, stylesheet and logo requests to that site (no cookies, no forms) |
 | `api.github.com`, `raw.githubusercontent.com` | Brand kit, only if your font is a Google Font | The font family name |
 | `api.elevenlabs.io` | Paid voices, only after you approve the cost | The narration text of that video, with your ElevenLabs key |
+| `cdn.jsdelivr.net` | Terminal demos, when the recording is rendered | A request for the xterm.js terminal renderer (version 5.5.0) |
 | Connected tools you already use (Drive, Notion, Figma, a team registry) | Brand kit search and sharing, only after your yes | Searches for brand documents; the kit itself only if you ask to share it |
 
 The ElevenLabs key is read from `ELEVENLABS_API_KEY` or `~/.config/elevenlabs/api_key`, sent only to ElevenLabs, and never
 printed or logged.
+
+## Terminal demos and Claude Code
+A terminal demo records one program, the CLI you declare for it. When that program is Claude Code, the plugin starts a
+second Claude Code session in your project folder, with your own settings, hooks, MCP servers and approval prompts:
+
+```
+claude --tools "<built-ins the take needs, none by default>" --allowedTools "<the tools you list>"
+```
+
+- Before the take runs, the recorder prints this exact command; Claude shows it to you and runs it only after your yes.
+- `--allowedTools` names particular read-only tools (exact MCP tool ids, Read, Glob, Grep, a named skill, or one
+  program's subcommand). It refuses bare Bash, shells, interpreters, package runners, network tools, git and make.
+- No other flag can be added (only `--model`): permissions, settings, hooks and servers stay as you set them. Any tool
+  not listed brings up Claude Code's normal prompt, and the recorder declines it; it never approves a prompt.
+- The steps it runs ship in this plugin (`engine/scripts/term_record.py`, `new_demo.sh --surface cli`).
 
 ## Privacy
 The plugin collects no data: no telemetry, analytics or usage reporting. See [PRIVACY.md](PRIVACY.md).

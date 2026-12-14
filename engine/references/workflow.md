@@ -26,8 +26,8 @@ type; the viewer's goal does not). You decide, from the request, the conversatio
    before-after; follow one thing across tools = multi-surface-story (full table and tie-breaks in intent.md).
 Record it in brief `intent` and scaffold with `--type`. `brief.py infer`'s type and `brief.py route` (route.py content
 signals) are hints that can be wrong: keyword matching scored 13/24 on the intent cases. Ask about the type only when two
-goals are genuinely plausible. After editing intent.md, re-run the blind eval (`$SK/intent_eval.py`, intent.md
-section 5); `$SK/test_intake.py` covers the hint functions only.
+goals are genuinely plausible. After editing intent.md, re-run the blind eval (`python3 $SK/intent_eval.py`, intent.md
+section 5); `python3 $SK/test_intake.py` covers the hint functions only.
 
 ### 2. Pick the path and scaffold ([styles.md](styles.md))
 Pick the type with [styles.md "Types at a glance"](styles.md); its "Built as" column names the path. Rule of thumb: recording
@@ -35,13 +35,13 @@ the real product means a demo path; everything animated is a stage path.
 
 | Path | Scaffold | Read next |
 |---|---|---|
-| Stage | `$SK/new_video.sh <dir> --from draft.json [--look diagram\|scenes] --title "Split the *bill* in one tap" --hook-stake "31.8% right" [--cta "..."]` | [engine.md](engine.md), [craft.md](craft.md) |
-| Short | `$SK/new_video.sh <dir> --from draft.json --type short-vertical` (`--format 4x5` or `1x1` for the LinkedIn feed) | engine.md, "Product footage" |
-| Slides then demo | `$SK/new_video.sh <dir> --type slides-then-demo --surface web`: one `brief.json` at `<dir>`, `slides/` (stage), `demo/` (no intro, same voice), `story.json` for `stitch.py` | styles.md, type 2 |
-| Web demo | `$SK/new_demo.sh <dir> --surface web` (the user's own product at `--url`; its origin becomes `scope.json`; also an app inside an iframe) | [live-demo.md](live-demo.md), [cursor.md](cursor.md) |
-| Desktop demo | `$SK/new_demo.sh <dir> --surface desktop` (the user's own macOS app, by name or bundle id; system apps refused) | live-demo.md, "Desktop app demo" |
-| Terminal | `$SK/new_demo.sh <dir> --surface cli` (the user's own CLI via `--cmd`, never a shell; a real Claude Code session is a good example) | [story-demo.md](story-demo.md), "Terminal takes" |
-| Story | `$SK/new_demo.sh <dir> --surface story`, then one sub-folder per surface | story-demo.md |
+| Stage | `zsh $SK/new_video.sh <dir> --from draft.json [--look diagram\|scenes] --title "Split the *bill* in one tap" --hook-stake "31.8% right" [--cta "..."]` | [engine.md](engine.md), [craft.md](craft.md) |
+| Short | `zsh $SK/new_video.sh <dir> --from draft.json --type short-vertical` (`--format 4x5` or `1x1` for the LinkedIn feed) | engine.md, "Product footage" |
+| Slides then demo | `zsh $SK/new_video.sh <dir> --type slides-then-demo --surface web`: one `brief.json` at `<dir>`, `slides/` (stage), `demo/` (no intro, same voice), `story.json` for `stitch.py` | styles.md, type 2 |
+| Web demo | `bash $SK/new_demo.sh <dir> --surface web` (the user's own product at `--url`; its origin becomes `scope.json`; also an app inside an iframe) | [live-demo.md](live-demo.md), [cursor.md](cursor.md) |
+| Desktop demo | `bash $SK/new_demo.sh <dir> --surface desktop` (the user's own macOS app, by name or bundle id; system apps refused) | live-demo.md, "Desktop app demo" |
+| Terminal | `bash $SK/new_demo.sh <dir> --surface cli` (the user's own CLI via `--cmd`, never a shell; a real Claude Code session is a good example) | [story-demo.md](story-demo.md), "Terminal takes" |
+| Story | `bash $SK/new_demo.sh <dir> --surface story`, then one sub-folder per surface | story-demo.md |
 
 - A concept explainer scaffolds the `diagram` look: `gen_stage.py` (edit it, then `python3 gen_stage.py`; never hand-edit its
   `stage.html`), `cards.json` and `engine/diagram.py` + `diagram.css`. `--look scenes` gives the composed-scene stage instead.
@@ -53,7 +53,7 @@ the real product means a demo path; everything animated is a stage path.
   look. The kicker defaults to empty (never the style's name on screen).
 - `new_video.sh` writes `brief.json`, the type's `beats.json` skeleton, `stage.html` with the intro and outro cards, and
   a private engine copy in `<dir>/engine/` (the brand kit bundled by `brand.py bundle`: bundle.css, brand.css, brand.json, fonts;
-  refresh it from `$SK` to pick up engine fixes). No brand kit yet: run the brand-kit skill first (`$SK/brand.py resolve`
+  refresh it from `$SK` to pick up engine fixes). No brand kit yet: run the brand-kit skill first (`python3 $SK/brand.py resolve`
   exits 3 when there is none); without one the video renders in neutral defaults.
   `new_demo.sh` writes the script, the demo plan and `live.json` with current defaults and prints the next commands
   (`--no-intro --brief ../brief.json` for the demo half of slides-then-demo).
@@ -62,7 +62,7 @@ the real product means a demo path; everything animated is a stage path.
 - `beats.json` holds beats of lines. `say` is spoken, `cap` is the caption, `gap` is the hold after the beat.
 - Story contract first: every beat gets `q` (the one question it answers for the viewer), `value` (why the answer matters
   to them) and `next` (why the next beat follows). A beat that can't fill all three has no job: cut it. Technical terms
-  get a `plain` translation. `$SK/check_story.py <dir>` lints this (every build runs it).
+  get a `plain` translation. `python3 $SK/check_story.py <dir>` lints this (every build runs it).
 - Diagram look: each diagram beat also records `dlook` (annotated | product | shapes | boxes) and `dlook_why` (the scenario
   that picks it), written with the beats, before any stage work; the stage scene uses the same look (`scene(..., look=)`).
   engine.md "Choosing a diagram look"; check_story DLOOK warns on a beat without one.
@@ -88,7 +88,7 @@ say what it is, or add the term to the dictionary.
 Anything an outside viewer sees, social posts included, uses ElevenLabs on a paid plan, with the user's OK on cost. For
 ElevenLabs (`eleven_v4` by default), voice 3-4 candidate voices on one short line and let the user pick by ear (you can't
 hear audio); the pick gives `<id>`, and the first `--engine eleven` run prints the cost and the `<hash>` to approve.
-Mark approved beats `"locked": true`. `$SK/build_video.sh <dir> video` voices stage videos itself (Kokoro by default;
+Mark approved beats `"locked": true`. `zsh $SK/build_video.sh <dir> video` voices stage videos itself (Kokoro by default;
 `TTS=eleven VOICE_ID=<id> APPROVE=<hash>` for ElevenLabs).
 No voice (a `reel`, beats.json `"voice": false`, or `build_video.sh <dir> video --no-voice`): skip this step. The music sets
 the clock: `music.json` (bpm, sections in bars), beats in bars, `bar:` / `beat:` / `sec:` refs in the stage, and the
@@ -97,11 +97,11 @@ arranged bed (`make_music.py --arrange`, built on demand) as the soundtrack (eng
 ### 5. Build or record
 Run the exact next commands `new_video.sh` / `new_demo.sh` print; the bullets below say what each path does. Machine
 sharing: takes hold a recording lock. Before a heavy render outside the scripts run
-`$SK/wait_idle.sh --for render`, before a take `--for take`; `--status` shows what holds the machine. Never `pgrep -f`.
-- **Stage** ([engine.md](engine.md)): `$SK/build_video.sh <dir> stills` renders one preview per beat into
-  `<dir>/out/sheet.png`; `$SK/final_sheet.sh <dir>` shows every scene in its finished state, where labels collide. Fix
-  the layout (`$SK/build_video.sh <dir> lint` prints every hard line), then `$SK/build_video.sh <dir> video` in the
-  background. Templates: `$SK/../assets/layouts/diagram/` (the diagram look: `gen_stage.py` on `$SK/diagram.py`), `$SK/../assets/layouts/compose/` (the scenes look: composed 16:9 frames: stage, split, diagram, product; lint COMPOSE), `$SK/../assets/scenes/` (one focal visual each), `$SK/../assets/characters/` (the character: buddy by default, or the brand kit's own, with props). Product
+`bash $SK/wait_idle.sh --for render`, before a take `--for take`; `--status` shows what holds the machine. Never `pgrep -f`.
+- **Stage** ([engine.md](engine.md)): `zsh $SK/build_video.sh <dir> stills` renders one preview per beat into
+  `<dir>/out/sheet.png`; `zsh $SK/final_sheet.sh <dir>` shows every scene in its finished state, where labels collide. Fix
+  the layout (`zsh $SK/build_video.sh <dir> lint` prints every hard line), then `zsh $SK/build_video.sh <dir> video` in the
+  background. Templates: `$SK/../assets/layouts/diagram/` (the diagram look: `gen_stage.py` on `python3 $SK/diagram.py`), `$SK/../assets/layouts/compose/` (the scenes look: composed 16:9 frames: stage, split, diagram, product; lint COMPOSE), `$SK/../assets/scenes/` (one focal visual each), `$SK/../assets/characters/` (the character: buddy by default, or the brand kit's own, with props). Product
   stills are OCR'd on every render: the camera frames between lines and held framings hold still; `NOTE CAM` prints push and text
   size. Crop stills with (s-1)/2 margin for a push of s, and with air for PAD (`textsafe.py cut --air 3`).
 - **Motion graphics** (engine.md "Motion graphics"; reels, or any stage that needs them): the stage cursor (`.s-cursor`,
@@ -109,15 +109,15 @@ sharing: takes hold a recording lock. Before a heavy render outside the scripts 
   the mosaic ground, and the product-UI kit (`$SK/../assets/ui-kit/README.md`: search with typing, reasoning steps, answer table,
   node graph, modal + dimmer, count-ups) drawn originally with synthetic data.
 - **Web / desktop** ([live-demo.md](live-demo.md)): explore, write the choreography (web) or steps (desktop)
-  keyed to spoken words, rehearse until no MISSING / OFFSCREEN / LATE, take, then `$SK/assemble_live.py <dir>`. Web takes:
+  keyed to spoken words, rehearse until no MISSING / OFFSCREEN / LATE, take, then `python3 $SK/assemble_live.py <dir>`. Web takes:
   `node $SK/record_headless.mjs <url> choreo.js raw/takeN.mp4 --w 1280 --h 660 --scale 2 --delay 9000` (the defaults;
   `--prewarm <url>`, `--frame <sub>`). `clickWhen` / `moveWhen` for late content; point beside a label (`fx 1.05`).
   `"camera": "auto"` makes <= 4 moves a minute, leads each line's word and holds between moves.
-- **Shorts and squares** (only when the short shows a product; a doc-based short is a plain stage): footage cut text-safe (`$SK/clip9x16.py <take|still> --out footage/x.mp4 --size 1840x1840 --must
-  "<named text>"`, stills with `$SK/textsafe.py cut`) in a `.shot` card; record narrow for 9:16 (UI ~520 CSS px x DSF 2,
+- **Shorts and squares** (only when the short shows a product; a doc-based short is a plain stage): footage cut text-safe (`python3 $SK/clip9x16.py <take|still> --out footage/x.mp4 --size 1840x1840 --must
+  "<named text>"`, stills with `python3 $SK/textsafe.py cut`) in a `.shot` card; record narrow for 9:16 (UI ~520 CSS px x DSF 2,
   Claude Code at 40 columns; styles.md); light lines with a `.mark` band (`textsafe.py mark`). Lints `STATIC`, `BAND`.
-- **Terminal and story** ([story-demo.md](story-demo.md)): `term_record.py` records in `~/demo/<slug>` at 110x32 (a normal terminal),
-  no prompts (`"permissions": "allowlist"`); render the cast with `record_headless.mjs 'term_replay.html?cast=terminal.cast'
+- **Terminal and story** ([story-demo.md](story-demo.md)): `term_record.py` records in the project folder at 110x32 (a normal terminal),
+  after the user approves the printed command, using only the tools in `"allow_tools"`; render the cast with `record_headless.mjs 'term_replay.html?cast=terminal.cast'
   ... --serve <src dir> --w 1280 --h 660 --scale 1.375 --fit-el .win` (the window is the card on the ground, two layers only, rendered at the final pixels for crisp text; G12/G13 check both; it hides Claude Code's footer / status line under the prompt box by default; `&footer=1` keeps it); assemble with `"camera": "terminal"`. `edl_cut.py` retimes it to the
   voice (fast-forwards <= x4, labelled jumps, chips where no text is); `stitch.py` joins scenes under one music bed.
 
@@ -148,24 +148,24 @@ Review also prints craft numbers (wpm, named-text height, camera moves and drift
 --critic-prompt`, which fills every path and bundles the text inputs in `out/critic_inputs.md`; don't read critic.md to copy it): a fresh
 `sonnet` subagent that did not build the video scores twelve rows and a PAIRWISE line from the strips, transcript, review.json and the pair sheet, Automatic
 caps first, citing a frame for every score under 5. **A video ships only when every gate passes, it is at least as good as its nearest baseline side by side
-(`$SK/compare.py pair`, review.md "Pairwise baseline"), and every applicable row
+(`python3 $SK/compare.py pair`, review.md "Pairwise baseline"), and every applicable row
 scores >= 4.** A cause seen in two videos is a house-rule candidate (promote it to the brand kit); otherwise fix by the smallest unit.
 
 On a failed gate or a row under 4: fix, re-render (or re-assemble), re-run `review.py`, then a NEW critic. Log every user
-note: `$SK/ledger.py <dir> add "<their words>" --units b3 --kind local` (`local` = one line, element or timing,
-`structural` = wrong order, unclear value, padded runtime); close it with `$SK/ledger.py <dir> set fb-001 verified
+note: `python3 $SK/ledger.py <dir> add "<their words>" --units b3 --kind local` (`local` = one line, element or timing,
+`structural` = wrong order, unclear value, padded runtime); close it with `python3 $SK/ledger.py <dir> set fb-001 verified
 --render out/x.mp4 --at 41.2` after checking that frame. Two structural notes mean stop patching and re-plan the beats.
 
-**Endings** (launch and reel by default; any type on request): `$SK/endings.py <dir> --sheet` renders the five ending
-templates for this video into `out/endings_sheet.png`; show the sheet, ask which one, then `$SK/endings.py <dir> --pick
+**Endings** (launch and reel by default; any type on request): `python3 $SK/endings.py <dir> --sheet` renders the five ending
+templates for this video into `out/endings_sheet.png`; show the sheet, ask which one, then `python3 $SK/endings.py <dir> --pick
 <name> --apply` and rebuild. Templates and the brief fields they read: styles.md "Endings".
 
 **Promote review notes to rules** (end of every review round: a note fixed once should not have to be given twice).
-`$SK/ledger.py <dir> promote` lists this video's verified notes with no decision yet, each with a suggested rule sentence.
+`python3 $SK/ledger.py <dir> promote` lists this video's verified notes with no decision yet, each with a suggested rule sentence.
 Show the list as ONE question, "make these permanent?": each note in the user's own words, the suggested rule, and a
-default. Never promote without their yes. Yes: `$SK/ledger.py <dir> promote fb-003 --rule "<rule>"` appends the rule
+default. Never promote without their yes. Yes: `python3 $SK/ledger.py <dir> promote fb-003 --rule "<rule>"` appends the rule
 to the active brand kit's `house-rules.md` (the kit `brand.py resolve` finds, or the video's `engine/brand.json` `kit`)
-and marks the note promoted; no: `$SK/ledger.py <dir> promote fb-004 --no` (local to this video). Promote never writes
+and marks the note promoted; no: `python3 $SK/ledger.py <dir> promote fb-004 --no` (local to this video). Promote never writes
 into the plugin's own files: they are read-only once installed. A kit's house rules win over
 [house-style.md](house-style.md) for every later video made with that kit.
 

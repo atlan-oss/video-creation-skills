@@ -4,7 +4,7 @@
 script default. Colours, fonts, logos, the CTA, banned words and pronunciations always come from the brand kit
 (`brand.json`, `tone.md`, `house-rules.md`); this file only says how they are used. Most rules are enforced by the
 scaffold and the checks; the code in brackets names the lint or review gate. New rules found in review go into the
-active brand kit's `house-rules.md` through the promote step (`$SK/ledger.py <dir> promote`), never into this file.
+active brand kit's `house-rules.md` through the promote step (`python3 $SK/ledger.py <dir> promote`), never into this file.
 
 ## Brand use
 `scripts/base.css`, `scripts/cards.py` and `scripts/check_brand.py` enforce these with the kit's tokens
@@ -36,9 +36,9 @@ active brand kit's `house-rules.md` through the promote step (`$SK/ledger.py <di
 ## Recording and safety
 - **No blur, hiding or redaction** unless the user asks for it. Keep sensitive things off screen by choosing what to
   visit; a blurred box tells the viewer something is being hidden.
-- **No permission prompts in terminal takes.** `term_record.py` defaults to `"permissions": "allowlist"`: only the tools
-  the scenario allows can run (read-only by default) and nothing asks. It shows the same prompt-free screen as a bypass
-  mode while the CLI still enforces the limits; `"bypass"` exists if the user asks for it.
+- **Terminal takes keep the user's approvals.** `term_record.py` shows the exact command first and runs only after the
+  user agrees. A Claude Code take uses the user's own settings and hooks and may use only the read-only tools named in
+  `"allow_tools"`; any other tool brings up the normal prompt, which the recorder declines. Plan takes so none appears.
 - **Safety** [G6]: never record or show secrets, tokens or keys, auth / identity / admin screens, real people's
   personal data, or an unfiltered list of customer or tenant names. Switch accounts or workspaces in the off-camera
   prep. Synthetic data only.
