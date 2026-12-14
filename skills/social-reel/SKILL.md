@@ -1,6 +1,6 @@
 ---
 name: social-reel
-description: Make short social videos in the brand's look: 9:16 TikTok / Reels / Shorts, 1:1 and 4:5 feed clips, LinkedIn shorts, music-only launch and teaser reels cut to the beat, and story-led launch films. Use when someone wants a reel, short, TikTok, teaser, sizzle, launch reel, "a vertical version", "something for LinkedIn/Instagram", or a no-voiceover clip set to music.
+description: "Make short social videos in the brand's look: 9:16 TikTok / Reels / Shorts, 1:1 and 4:5 feed clips, LinkedIn shorts, music-only launch and teaser reels cut to the beat, and story-led launch films. Use when someone wants a reel, short, TikTok, teaser, sizzle, launch reel, \"a vertical version\", \"something for LinkedIn/Instagram\", or a no-voiceover clip set to music."
 ---
 
 # Social reel
@@ -10,6 +10,8 @@ The short-form entry to the video pipeline.
 **Paths.** `SK="${CLAUDE_PLUGIN_ROOT}/engine/scripts"` (a literal path Claude Code fills in; not set in Bash).
 Read `${CLAUDE_PLUGIN_ROOT}/skills/make-video/SKILL.md` once: its brand gate, rules, review and export apply here. Then read
 `python3 $SK/ref.py styles "reel"` and `python3 $SK/ref.py styles "short"` for the type you pick.
+
+First: `zsh "$SK/doctor.sh" --quiet --skill social-reel` (any MISSING line -> its fix and `/video-creation-skills:setup`).
 
 ## Pick the type by intent
 - **Narrated short** (a voice explains one idea in 20-45 s): `--type short-vertical`, aspect 9:16 (or `--format 1x1|4x5`).

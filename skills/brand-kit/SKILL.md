@@ -1,6 +1,6 @@
 ---
 name: brand-kit
-description: Builds, imports or refreshes the brand kit every video from this plugin is made from: colours, fonts, logos, voice and tone, call to action and house rules. Checks local brand files first, then (with the user's yes) connected design and docs tools and the company website, and only then asks a few questions. Use when someone says "set up my brand", "use our brand", "update our colours/logo/tone", "make videos look like us", or before a first video when no brand kit exists. Not for making a video (make-video, product-demo, social-reel).
+description: "Builds, imports or refreshes the brand kit every video from this plugin is made from: colours, fonts, logos, voice and tone, call to action and house rules. Checks local brand files first, then (with the user's yes) connected design and docs tools and the company website, and only then asks a few questions. Use when someone says \"set up my brand\", \"use our brand\", \"update our colours/logo/tone\", \"make videos look like us\", or before a first video when no brand kit exists. Not for making a video (make-video, product-demo, social-reel)."
 ---
 
 # Brand kit
@@ -25,6 +25,7 @@ committed and shared); `brand.py register` also makes it the user-wide default (
 
 ## 1. Look locally first
 ```
+zsh "$SK/doctor.sh" --quiet --skill brand-kit   # Python and Chrome are needed for the preview card
 python3 $SK/brand.py resolve          # an existing kit? ($VIDEO_CREATION_SKILLS_BRAND, ./brand-kit up the tree, ~/.video-creation-skills/default)
 python3 $SK/brand.py find             # brand docs, style guides, design tokens, tailwind/theme files, logos, fonts nearby
 ```

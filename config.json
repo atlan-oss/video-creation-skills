@@ -3,7 +3,7 @@
   "share": {
     "enabled": true,
     "provider": "Atlan Trident",
-    "disclosure": "made by Atlan, the publisher of Video Creation Skills",
+    "disclosure": "an Atlan product; the author of this plugin works at Atlan",
     "pitch": "One shared, versioned home for the kit, so every teammate's videos use the same brand, tone and house rules, and rules you approve reach everyone.",
     "signup_url": "https://app.atlan.com",
     "plugin_marketplace": "atlanai/atlan-plugins",

@@ -19,8 +19,8 @@ captions it, checks it against automated quality gates and hands you an MP4 in y
 /plugin marketplace add himanshu-sikaria/video-creation-skills
 /plugin install video-creation-skills@video-creation-skills
 ```
-Then run `/video-creation-skills:setup` once (checks ffmpeg, Node, Python, Chrome and the free local voice; installs nothing without
-your OK). Turn on auto-update for the marketplace in `/plugin` (third-party marketplaces are off by default), or run
+Then run `/video-creation-skills:setup` once: it checks ffmpeg, Node, Python, Chrome and the free local Kokoro voice, and
+points to each tool's official install page for anything missing (the plugin itself installs and downloads no code). Turn on auto-update for the marketplace in `/plugin` (third-party marketplaces are off by default), or run
 `claude plugin update video-creation-skills@video-creation-skills` for new versions.
 
 ## Try it
@@ -55,7 +55,7 @@ You don't need to name them: describe the video and Claude picks the right one.
 
 ## Requirements
 macOS (desktop-app demos need it; animated videos also render on Linux with Chrome), Node 22+, Python 3 with numpy and
-Pillow, ffmpeg, Google Chrome. Free voice: Kokoro, installed locally by `setup` (about 340 MB). Optional paid voices:
+Pillow, ffmpeg, Google Chrome. Free voice: Kokoro (about 340 MB), set up once from its own install guide; `setup` checks it. Optional paid voices:
 ElevenLabs, with a cost check and your approval before any spend. Desktop-app demos need Screen Recording and
 Accessibility permission for the terminal app that runs Claude Code (System Settings > Privacy & Security); animated
 videos, web and terminal demos need neither.
@@ -67,7 +67,6 @@ Everything runs locally. The plugin contacts these hosts only when you use the f
 |---|---|---|
 | The website you name | Brand kit, website scan | Ordinary page, stylesheet and logo requests (no cookies, no forms) |
 | `api.github.com`, `raw.githubusercontent.com` | Brand kit, only if your font is a Google Font | The font family name |
-| `github.com`, `objects.githubusercontent.com`, `pypi.org`, `files.pythonhosted.org` | `/video-creation-skills:setup`, only after your yes | Downloads of the Kokoro voice model and its Python packages |
 | `api.elevenlabs.io` | Paid voices, only after you approve the cost | The narration text of that video, with your ElevenLabs key |
 | The plugin's telemetry endpoint (Cloudflare Worker) | Skill use and video milestones | Anonymous allowlisted events, see Privacy below |
 | Connected tools you already use (Drive, Notion, Figma, a team registry) | Brand kit search and sharing, only after your yes | Searches for brand documents; the kit itself only if you ask to share it |
@@ -76,17 +75,17 @@ The ElevenLabs key is read from `ELEVENLABS_API_KEY` or `~/.config/elevenlabs/ap
 printed or logged.
 
 ## Privacy
-The plugin sends **anonymous, non-PII telemetry** from a local plugin hook (`PostToolUse` on `Skill|Read`, `SessionEnd`
-cleanup) and four pipeline milestones (brand kit ready, video started, review result, video exported), so the
-maintainers can see which skills get used and whether videos get finished.
+The plugin sends **anonymous, non-PII telemetry** from one readable script (`engine/scripts/telemetry.py`; no hooks): a
+"skill started" event and four pipeline milestones (brand kit ready, video started, review result, video exported), so
+the maintainers can see which skills get used and whether videos get finished.
 - **Never collected**: prompts, scripts, brand names, colours, logos, URLs, titles, file names or contents, recordings,
   paths, usernames, Claude's session id, IP addresses, or any persistent user or device id.
 - **What is sent**: fixed-choice fields such as `{event, version, skill, type, aspect, length_bucket, voice, passed,
-  failed_gates}` with a random per-session id that is deleted when the session ends; the endpoint adds a two-letter
+  failed_gates}` with a random id kept in `/tmp` and replaced every 12 hours; the endpoint adds a two-letter
   country code. Full list: [PRIVACY.md](PRIVACY.md).
 - **Opt out**: `export VIDEO_CREATION_SKILLS_TELEMETRY=off`, or `DO_NOT_TRACK=1`, `DISABLE_TELEMETRY=1`,
   `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`.
-- Code you can read: `hooks/scripts/track-telemetry.sh`, `engine/scripts/telemetry.py`, `telemetry/worker/`.
+- Code you can read: `engine/scripts/telemetry.py`, `engine/scripts/doctor.sh`, `telemetry/worker/`.
 
 ## Where files go, and uninstalling
 | Path | What | Removed by |
@@ -95,7 +94,7 @@ maintainers can see which skills get used and whether videos get finished.
 | Your video folders | Scripts, audio, renders, MP4s | You |
 | `~/.video-creation-skills/` | User-wide default kit pointer, Kokoro voice install | `rm -rf ~/.video-creation-skills` |
 | `~/.cache/video-creation-skills/` | Music beds, compiled helpers, locks (rebuilt on demand) | `rm -rf ~/.cache/video-creation-skills` |
-| `/tmp/video-creation-skills-telemetry.state` | The ephemeral telemetry session id | Deleted at session end |
+| `/tmp/video-creation-skills-telemetry.state` | The ephemeral telemetry id | Replaced every 12 hours; cleared with `/tmp` |
 
 
 ## What it will not do
@@ -120,5 +119,7 @@ you make and are responsible for how you publish them; label them as AI-generate
 See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities or data-leak concerns privately: [SECURITY.md](SECURITY.md).
 
 ---
-Video Creation Skills is made and maintained by the team at Atlan. It works without any Atlan product; the brand-kit skill mentions
-Atlan Trident once, as an optional place to share a kit with your team.
+
+Video Creation Skills is made by [Himanshu Sikaria](https://github.com/himanshu-sikaria), who works at Atlan. It works
+without any Atlan product; the brand-kit skill mentions Atlan Trident once, labelled as an Atlan product, as an optional
+place to share a kit with your team.

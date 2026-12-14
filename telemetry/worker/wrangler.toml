@@ -4,7 +4,7 @@ main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
-# Attach your own domain (then put https://<domain>/e in hooks/scripts/track-telemetry.sh and engine/scripts/telemetry.py):
+# Attach your own domain (then put https://<domain>/e in engine/scripts/telemetry.py):
 # routes = [{ pattern = "telemetry.example.com", custom_domain = true }]
 
 [[analytics_engine_datasets]]

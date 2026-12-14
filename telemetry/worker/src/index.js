@@ -1,5 +1,5 @@
 // Video Creation Skills telemetry endpoint (Cloudflare Worker).
-//   POST /e        one anonymous event from hooks/scripts/track-telemetry.sh or engine/scripts/telemetry.py
+//   POST /e        one anonymous event from engine/scripts/telemetry.py
 //   GET  /privacy  the privacy policy (PRIVACY.md, synced into src/privacy.md at deploy)
 //   GET  /health   ok
 // Privacy invariants (PRIVACY.md):
@@ -12,16 +12,13 @@
 import privacyMd from './privacy.md';
 
 const MAX_BYTES = 2048;
-const SLUG = /^[a-z0-9-]{1,48}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const SEMVER = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 const GATE = /^G\d{1,2}$/;
 
 const ENUM = {
   plugin: ['video-creation-skills'],
-  doc: ['skill', 'reference'],
-  trigger: ['skill_tool', 'file_read'],
-  harness: ['claude-code', 'cowork', 'vscode', 'unknown'],
+  skill: ['brand-kit', 'make-video', 'product-demo', 'social-reel', 'fix-video', 'setup'],
   type: ['concept-explainer', 'product-demo', 'slides-then-demo', 'tutorial', 'launch', 'before-after', 'multi-surface-story',
          'short-vertical', 'humorous-explainer', 'reel', 'diagram', 'unknown'],
   aspect: ['16x9', '9x16', '1x1', '4x5', 'unknown'],
@@ -34,7 +31,7 @@ const SOURCES = ['local', 'connector', 'website', 'search', 'user'];
 
 // event -> its fields beyond the common ones (event, plugin, version, ephemeral_session_id)
 const EVENTS = {
-  skill_load: ['skill', 'doc', 'trigger', 'harness', 'step_index', 'prev_skill', 'is_repeat', 'secs_since_prev'],
+  skill_start: ['skill'],
   brand_kit_ready: ['sources', 'has_logo', 'has_custom_fonts'],
   video_scaffolded: ['type', 'aspect', 'surface'],
   review_result: ['type', 'passed', 'failed_gates'],
@@ -51,30 +48,27 @@ function clean(raw) {
     if (!(k in raw)) continue;
     const v = raw[k];
     if (k in ENUM) { if (ENUM[k].includes(v)) out[k] = v; }
-    else if (k === 'skill' || k === 'prev_skill') { if (v === null) out[k] = null; else if (typeof v === 'string' && SLUG.test(v)) out[k] = v; }
-    else if (k === 'step_index') { if (Number.isInteger(v) && v >= 0 && v < 10000) out[k] = v; }
-    else if (k === 'secs_since_prev') { if (v === null || (Number.isInteger(v) && v >= 0 && v < 86400 * 7)) out[k] = v; }
-    else if (k === 'is_repeat' || k === 'passed' || k === 'has_logo' || k === 'has_custom_fonts') { if (typeof v === 'boolean') out[k] = v; }
+    else if (k === 'passed' || k === 'has_logo' || k === 'has_custom_fonts') { if (typeof v === 'boolean') out[k] = v; }
     else if (k === 'sources') { if (Array.isArray(v)) out[k] = [...new Set(v.filter((s) => SOURCES.includes(s)))].sort(); }
     else if (k === 'failed_gates') { if (Array.isArray(v)) out[k] = [...new Set(v.filter((g) => typeof g === 'string' && GATE.test(g)))].sort().slice(0, 20); }
   }
-  if (ev === 'skill_load' && !out.skill) return null;
+  if (ev === 'skill_start' && !out.skill) return null;
   return out;
 }
 
 // One Analytics Engine row per event. blobs (strings) and doubles (numbers) are positional; keep this order stable.
-// blob1 event | blob2 version | blob3 skill or type | blob4 doc or aspect | blob5 trigger or surface/voice | blob6 harness or
-// platform/length | blob7 prev_skill or sources/failed_gates | blob8 country | blob9 session
-// double1 step_index | double2 secs_since_prev | double3 is_repeat/passed/has_logo (0/1) | double4 has_custom_fonts (0/1)
+// blob1 event | blob2 version | blob3 skill or type | blob4 aspect | blob5 surface or voice | blob6 platform or length
+// bucket | blob7 sources or failed_gates | blob8 country | blob9 session
+// double1 passed / has_logo (0/1, -1 when absent) | double2 has_custom_fonts (0/1, -1 when absent)
 function row(e, country) {
   const b = (x) => (x === undefined || x === null ? '' : Array.isArray(x) ? x.join(',') : String(x));
   const n = (x) => (typeof x === 'boolean' ? (x ? 1 : 0) : typeof x === 'number' ? x : -1);
-  const slot3 = e.skill ?? e.type, slot4 = e.doc ?? e.aspect, slot5 = e.trigger ?? e.surface ?? e.voice;
-  const slot6 = e.harness ?? e.platform ?? e.length_bucket, slot7 = e.prev_skill ?? e.sources ?? e.failed_gates;
+  const slot3 = e.skill ?? e.type, slot4 = e.aspect, slot5 = e.surface ?? e.voice;
+  const slot6 = e.platform ?? e.length_bucket, slot7 = e.sources ?? e.failed_gates;
   return {
     indexes: [e.event],
     blobs: [e.event, e.version, b(slot3), b(slot4), b(slot5), b(slot6), b(slot7), country, e.ephemeral_session_id],
-    doubles: [n(e.step_index), n(e.secs_since_prev), n(e.is_repeat ?? e.passed ?? e.has_logo), n(e.has_custom_fonts)],
+    doubles: [n(e.passed ?? e.has_logo), n(e.has_custom_fonts)],
   };
 }
 

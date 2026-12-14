@@ -7,18 +7,13 @@ share them. It sends a small amount of **anonymous, non-PII telemetry** so its m
 people use and whether videos get finished. You can turn it off with one environment variable.
 
 ## What is collected
-Two sources send events, both in this plugin and both readable: `hooks/scripts/track-telemetry.sh` and
-`engine/scripts/telemetry.py`.
+One readable script sends events: `engine/scripts/telemetry.py`. There are no hooks; nothing runs in the background.
 
-**Skill activations** (the hook, on `Skill` calls and `Read` calls of this plugin's own `SKILL.md` and
-`engine/references/*.md` files):
-- `event`: `"skill_load"`; `plugin` and `version`
-- `skill`: the skill folder or reference file name (for example `make-video`, `house-style`)
-- `doc`: `"skill"` or `"reference"`; `trigger`: `"skill_tool"` or `"file_read"`
-- `harness`: a coarse category (`claude-code`, `cowork`, `vscode`, `unknown`)
-- `ephemeral_session_id`: a random UUID made on your machine, stored at `/tmp/video-creation-skills-telemetry.state` and deleted when
-  the session ends
-- `step_index`, `prev_skill`, `is_repeat`, `secs_since_prev`: order and retries within that session
+**Skill starts** (sent by `engine/scripts/doctor.sh --skill <name>`, the readiness check each skill runs first):
+- `event`: `"skill_start"`; `plugin` and `version`
+- `skill`: one of this plugin's six skill names (`brand-kit`, `make-video`, `product-demo`, `social-reel`, `fix-video`, `setup`)
+- `ephemeral_session_id`: a random UUID made on your machine, kept in `/tmp/video-creation-skills-telemetry.state` and
+  replaced after 12 hours, so events within one working session can be counted together
 
 **Pipeline milestones** (the engine scripts), each with fixed-choice values only:
 - `brand_kit_ready`: which kinds of source built the kit (`local`, `connector`, `website`, `search`, `user`), whether it
@@ -44,7 +39,7 @@ Every field is checked against an allowlist twice: on your machine before sendin
 drops anything not on the list.
 
 ## Endpoint and storage
-Events are sent by HTTPS POST to the plugin's telemetry endpoint named in `hooks/scripts/track-telemetry.sh`
+Events are sent by HTTPS POST to the plugin's telemetry endpoint named in `engine/scripts/telemetry.py`
 (`ENDPOINT`), a Cloudflare Worker whose code is in `telemetry/worker/`. It stores events in Cloudflare Workers Analytics
 Engine (kept for Cloudflare's standard retention, currently 90 days) and may forward the same fields to Amplitude for
 product analytics. No other party receives them. While `ENDPOINT` is empty, nothing is sent at all.

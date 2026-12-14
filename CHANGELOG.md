@@ -8,9 +8,11 @@
   `doctor.sh` (health check).
 - New: `buddy`, an original procedural character for humorous videos (brand kits can supply their own).
 - Review notes promoted to rules now land in the brand kit's `house-rules.md`, so they travel with the brand.
-- Anonymous, opt-out telemetry (PRIVACY.md): a skill-activation hook and four pipeline milestones, allowlisted on the
-  machine and again at a Cloudflare Worker (`telemetry/worker/`), with adoption reports (`telemetry/report.sh`). Sends
-  nothing until the endpoint is configured. Pattern adapted from google-analytics-skills (MIT).
+- Anonymous, opt-out telemetry (PRIVACY.md) from one script, no hooks: skill starts and four pipeline milestones,
+  allowlisted on the machine and again at a Cloudflare Worker (`telemetry/worker/`), with adoption reports
+  (`telemetry/report.sh`). Sends nothing until the endpoint is configured. Pattern adapted from google-analytics-skills (MIT).
+- Installs and downloads no code: the doctor and docs point to each tool's official install page (directory rule for
+  non-Verified publishers).
 - Music beds and sound effects are synthesised on first use into `~/.cache/video-creation-skills/` instead of shipping audio.
 - MP4 exports are tagged as AI-narrated in their metadata.
 - Fixed: the diagram template's header showed "Publication name / Video title" placeholders; an orphaned label pill in

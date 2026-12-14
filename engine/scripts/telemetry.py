@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Anonymous, non-PII pipeline events for Video Creation Skills (the counterpart of hooks/scripts/track-telemetry.sh). See PRIVACY.md.
+"""Anonymous, non-PII usage events for Video Creation Skills. See PRIVACY.md.
 
-Four events, each with allowlisted enum fields only: never a brand name, title, script line, file path, URL, colour,
+Five events, each with allowlisted enum fields only: never a brand name, title, script line, file path, URL, colour,
 prompt, user, machine or project identifier.
+  skill_start       skill (one of this plugin's six skill names; sent by doctor.sh --skill at a skill's first step)
   brand_kit_ready   sources (kinds only: local|connector|website|search|user), has_logo, has_custom_fonts
   video_scaffolded  type, aspect, surface
   review_result     type, passed, failed_gates (codes like G6)
   video_exported    type, aspect, length_bucket, voice, platform
-Same opt-outs as the hook (VIDEO_CREATION_SKILLS_TELEMETRY=off, DO_NOT_TRACK=1, DISABLE_TELEMETRY=1,
+Opt-outs: VIDEO_CREATION_SKILLS_TELEMETRY=off, DO_NOT_TRACK=1, DISABLE_TELEMETRY=1,
 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1); disabled while ENDPOINT is empty. Fire-and-forget: never blocks, never raises.
 usage (scripts): import telemetry; telemetry.emit('video_exported', type='launch', aspect='9x16', ...)
 usage (shell):   python3 telemetry.py video_exported type=launch aspect=9x16 length_bucket=30-60 voice=kokoro platform=linkedin
@@ -27,11 +28,13 @@ ENUMS = {
     'surface': {'web', 'desktop', 'cli', 'story', 'stage', 'unknown'},
     'length_bucket': {'<30', '30-60', '60-120', '120-300', '>300', 'unknown'},
     'voice': {'kokoro', 'eleven', 'none', 'unknown'},
+    'skill': {'brand-kit', 'make-video', 'product-demo', 'social-reel', 'fix-video', 'setup'},
     'platform': {'linkedin', 'youtube', 'shorts', 'tiktok', 'reels', 'instagram', 'x', 'web', 'internal', 'other', 'unknown'},
 }
 BOOLS = {'passed', 'has_logo', 'has_custom_fonts'}
 LISTS = {'sources': {'local', 'connector', 'website', 'search', 'user'}, 'failed_gates': None}
 EVENTS = {
+    'skill_start': {'skill'},
     'brand_kit_ready': {'sources', 'has_logo', 'has_custom_fonts'},
     'video_scaffolded': {'type', 'aspect', 'surface'},
     'review_result': {'type', 'passed', 'failed_gates'},
@@ -60,18 +63,26 @@ def _clean(event, fields):
     return out
 
 def _session_id():
+    """A random id shared by events within ~12 hours on this machine, kept only in /tmp (no user, device or install id)."""
+    import time
     try:
-        if os.path.isfile(STATE) and not os.path.islink(STATE):
-            lines = open(STATE).read().splitlines()
-            if len(lines) > 1 and re.fullmatch(r'[0-9a-f-]{36}', lines[1]): return lines[1]
-    except Exception: pass
-    return str(uuid.uuid4())
+        if os.path.isfile(STATE) and not os.path.islink(STATE) and time.time() - os.path.getmtime(STATE) < 12 * 3600:
+            sid = open(STATE).read().strip()
+            if re.fullmatch(r'[0-9a-f-]{36}', sid): return sid
+        sid = str(uuid.uuid4()); old = os.umask(0o077)
+        try:
+            with open(STATE, 'w') as f: f.write(sid + '\n')
+        finally: os.umask(old)
+        return sid
+    except Exception:
+        return str(uuid.uuid4())
 
 def emit(event, **fields):
     try:
         if not ENDPOINT or opted_out() or event not in EVENTS or not shutil.which('curl'): return False
-        payload = {'event': event, 'plugin': PLUGIN_NAME, 'version': PLUGIN_VERSION,
-                   'ephemeral_session_id': _session_id(), **_clean(event, fields)}
+        data = _clean(event, fields)
+        if event == 'skill_start' and data.get('skill') not in ENUMS['skill']: return False
+        payload = {'event': event, 'plugin': PLUGIN_NAME, 'version': PLUGIN_VERSION, 'ephemeral_session_id': _session_id(), **data}
         subprocess.Popen(['curl', '-sS', '-m', '2', '-X', 'POST', '-H', 'Content-Type: application/json', '-d', json.dumps(payload), ENDPOINT],
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         return True

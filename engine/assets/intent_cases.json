@@ -55,7 +55,7 @@
   {
    "id": "c11",
    "request": "A quick one for the docs page on installing quarry",
-   "source": "a README: pip install, quarry init, quarry run",
+   "source": "a README: install quarry, quarry init, quarry run",
    "type": "tutorial"
   },
   {

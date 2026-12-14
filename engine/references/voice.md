@@ -15,8 +15,7 @@ gate: `voice.py <dir> --engine eleven --voice <id>` prints the bill, then `--app
 ## Kokoro (free, local)
 - **Where it lives**: `KOKORO_DIR` holds `.tts-venv/` (Python 3.12, kokoro-onnx 0.6.1 + pins) and `models/`
   (`kokoro-v1.0.onnx`, `voices-v1.0.bin`, `espeak/`). No default location: set `KOKORO_DIR` (setup.md step 1).
-  `scripts/setup_kokoro.sh` finds a working one (`--check`) or builds one with the pinned versions (`--install <dir>`,
-  asks before installing anything). The synthesis script is vendored: `scripts/tts_kokoro.py`.
+  references/setup.md "Kokoro" describes the folder layout and tested versions (the plugin installs nothing itself;   asks before installing anything). The synthesis script is vendored: `scripts/tts_kokoro.py`.
 - **Speed**: synthesis at 1.0, always (slowed synthesis was heard as off-sounding pronunciation and pace). Measured on
   one 19-word line: af_heart 150 wpm, am_puck 147, af_bella 143, am_michael 139 at 1.0; at 0.85-0.88 Kokoro stretches
   vowels and sounds slowed down. Pace comes from `"pause"` (silence after each line; top level or per beat; per type in

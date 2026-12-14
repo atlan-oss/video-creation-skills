@@ -1,6 +1,6 @@
 ---
 name: fix-video
-description: Fix, re-voice or revise a video this plugin already made, from feedback in the user's own words: echo or muffled voice, pacing, a wrong word, cut-off text, jumpy zoom, captions, too quiet, off-brand colours, a new logo, "make it shorter", "all our videos look the same". Use whenever someone gives notes on a Video Creation Skills video, wants a new aspect ratio or language version, or wants to pick up an unfinished video.
+description: "Fix, re-voice or revise a video this plugin already made, from feedback in the user's own words: echo or muffled voice, pacing, a wrong word, cut-off text, jumpy zoom, captions, too quiet, off-brand colours, a new logo, \"make it shorter\", \"all our videos look the same\". Use whenever someone gives notes on a Video Creation Skills video, wants a new aspect ratio or language version, or wants to pick up an unfinished video."
 ---
 
 # Fix a video
@@ -8,6 +8,7 @@ description: Fix, re-voice or revise a video this plugin already made, from feed
 **Paths.** `SK="${CLAUDE_PLUGIN_ROOT}/engine/scripts"` (a literal path Claude Code fills in; not set in Bash).
 Read `${CLAUDE_PLUGIN_ROOT}/skills/make-video/SKILL.md` once (rules and review steps).
 
+0. **Ready check**: `zsh "$SK/doctor.sh" --quiet --skill fix-video`.
 1. **Find where it stands**: `python3 $SK/where.py <dir>`; open the reply with its YOU ARE AT line. No folder given: look
    for folders with a `brief.json` near the working directory and ask which, with the newest as the default.
 2. **Log every note in the user's words** before fixing it: `$SK/ledger.py <dir> add "<their words>" --units b3 --kind

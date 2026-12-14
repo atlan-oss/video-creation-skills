@@ -36,7 +36,7 @@ SOURCES = [  # (label, text, type)
                 "is that context is a layer, which is why the same model scores differently. The point is the mechanism.\n" * 6, 'concept-explainer'),
     ('tutorial', "# Set up the connector\n1. Open the Settings page.\n2. Click Connections.\n3. Select Postgres.\n4. Paste the host URL.\n"
                  "5. Run the test.\n", 'tutorial'),
-    ('cli', "# Install\n```bash\npip install quarry\n```\nThen:\n```bash\nquarry init\n```\n", 'tutorial'),
+    ('cli', "# Install\n```bash\nquarry setup\n```\nThen:\n```bash\nquarry init\n```\n", 'tutorial'),
     ('launch', "# Introducing Budget Planner\nBudget Planner is now available to every team. What's new: one place for budget "
                "rules.\n", 'launch'),
     ('before-after', "# The old way and the new way\nThe old way: three expense sheets. Teams used to guess. **Before:** a wiki page.\n"

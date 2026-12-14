@@ -1,6 +1,6 @@
 ---
 name: make-video
-description: Make any narrated, branded video end to end as an MP4 with word-synced captions. Concept explainers from a doc, page, framework or notes; tutorials; launch clips; before/after comparisons; humorous explainers with a character; slides then a demo; social cuts in 9:16, 1:1 and 4:5. Free local voice by default, paid voices only after a cost check, automated review gates before anything ships. Use whenever someone wants a video, explainer, walkthrough, tutorial, launch video, narrated summary or animated version of a document, even if they don't say "explainer". For recording a real product use product-demo; for music-only reels and shorts use social-reel; to fix an existing video use fix-video.
+description: "Make any narrated, branded video end to end as an MP4 with word-synced captions. Concept explainers from a doc, page, framework or notes; tutorials; launch clips; before/after comparisons; humorous explainers with a character; slides then a demo; social cuts in 9:16, 1:1 and 4:5. Free local voice by default, paid voices only after a cost check, automated review gates before anything ships. Use whenever someone wants a video, explainer, walkthrough, tutorial, launch video, narrated summary or animated version of a document, even if they don't say \"explainer\". For recording a real product use product-demo; for music-only reels and shorts use social-reel; to fix an existing video use fix-video."
 ---
 
 # Make a video
@@ -27,7 +27,7 @@ feedback in your own words. The rest of this file is written for Claude.
   seconds held after a beat. *EDL*: the cut list that retimes a recording to the voice.
 
 ## 0. Ready check, then brand
-`zsh "$SK/doctor.sh" --quiet` once per conversation: any MISSING line -> tell the user the one-line fix and to run
+`zsh "$SK/doctor.sh" --quiet --skill make-video` once per conversation: any MISSING line -> tell the user the one-line fix and to run
 `/video-creation-skills:setup`, and stop. Then the brand:
 `python3 $SK/brand.py resolve` must print a kit folder before step 2. Exit 3 (no kit): run the **brand-kit** skill now
 (it looks locally, then searches, then asks), then continue. With a kit, read its `tone.md` and `house-rules.md` once:

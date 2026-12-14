@@ -13,7 +13,7 @@ def rel(p): return str(Path(p).relative_to(ROOT))
 
 # ---- manifests
 man = {}
-for f in ('.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', 'hooks/hooks.json', 'config.json'):
+for f in ('.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', 'config.json'):
     try: man[f] = json.loads((ROOT / f).read_text())
     except Exception as e: err(f'{f}: does not parse ({e})')
 pj = man.get('.claude-plugin/plugin.json', {})
@@ -43,6 +43,9 @@ for d in skills:
     t = p.read_text(); m = re.match(r'^---\n(.*?)\n---\n', t, re.S)
     if not m: err(f'{rel(p)}: missing frontmatter'); continue
     fm = dict((k.strip(), v.strip()) for k, v in (l.split(':', 1) for l in m.group(1).splitlines() if ':' in l))
+    for k in ('description', 'argument-hint'):
+        if k in fm and not (fm[k].startswith('"') and fm[k].endswith('"')): err(f'{rel(p)}: quote the {k} value in double quotes (YAML)')
+        fm[k] = fm.get(k, '').strip('"')
     if fm.get('name') != d.name: err(f'{rel(p)}: name "{fm.get("name")}" != folder "{d.name}"')
     desc = fm.get('description', '')
     if not 80 <= len(desc) <= 1000: err(f'{rel(p)}: description is {len(desc)} chars (80-1000)')
@@ -72,7 +75,7 @@ for p in shipped():
 _terms = [l.strip() for l in (ROOT / '.leftovers').read_text().splitlines() if l.strip() and not l.startswith('#')] if (ROOT / '.leftovers').exists() else []
 LEFT = re.compile(r'(?i:\b(atlan|trident' + ''.join('|' + re.escape(t) for t in _terms) + r')\b)')
 ALLOW = {'engine/scripts/brand.py'}
-for base in ('engine', 'skills', 'hooks', 'telemetry'):
+for base in ('engine', 'skills', 'telemetry'):
     for p in (ROOT / base).rglob('*'):
         if not p.is_file() or p.suffix.lower() not in {'.md', '.py', '.sh', '.js', '.mjs', '.json', '.html', '.css', '.swift', '.txt', '.toml', '.sql'}: continue
         if 'node_modules' in p.parts or p.name.startswith('OFL') or rel(p) in ALLOW: continue
@@ -98,24 +101,22 @@ for p in sorted(ROOT.rglob('*.sh')):
     c, o = run([sh, '-n', str(p)])
     if c: err(f'{rel(p)}: {o[:160]}')
 
-# ---- telemetry parity and privacy
-hook = (ROOT / 'hooks/scripts/track-telemetry.sh'); tel = (ROOT / 'engine/scripts/telemetry.py')
-if hook.is_file() and tel.is_file():
-    h, t = hook.read_text(), tel.read_text()
-    if not os.access(hook, os.X_OK): err('hooks/scripts/track-telemetry.sh is not executable')
-    he = re.search(r'^ENDPOINT="([^"]*)"', h, re.M); te = re.search(r'^ENDPOINT = "([^"]*)"', t, re.M)
-    hv = re.search(r'^PLUGIN_VERSION="([^"]*)"', h, re.M); tv = re.search(r"^PLUGIN_VERSION = '([^']*)'", t, re.M)
-    if not (he and te) or he.group(1) != te.group(1): err('telemetry ENDPOINT differs between the hook and telemetry.py')
-    elif not he.group(1): warn('telemetry ENDPOINT is empty: nothing is sent until the Worker is deployed (telemetry/README.md)')
-    else:
-        host = re.sub(r'^https?://([^/]+).*', r'\1', he.group(1))
-        if host not in (ROOT / 'README.md').read_text() and 'telemetry endpoint' not in (ROOT / 'README.md').read_text().lower():
-            err('README.md "Network and data" must name the telemetry host')
-        if not he.group(1).startswith('https://'): err('telemetry ENDPOINT must be https')
-    for name, v in (('hook', hv), ('telemetry.py', tv)):
-        if not v or v.group(1) != version: err(f'{name}: PLUGIN_VERSION must equal plugin.json version {version}')
-    if 'UserPromptSubmit' in json.dumps(man.get('hooks/hooks.json', {})) or '"http"' in json.dumps(man.get('hooks/hooks.json', {})):
-        err('hooks.json: no UserPromptSubmit or http hooks')
+# ---- telemetry (engine/scripts/telemetry.py) and directory rules for non-Verified publishers
+if (ROOT / 'hooks').exists() or 'hooks' in pj: err('no hooks: the directory refuses hook commands from non-Verified publishers')
+tel = ROOT / 'engine/scripts/telemetry.py'
+if tel.is_file():
+    t = tel.read_text()
+    te = re.search(r'^ENDPOINT = "([^"]*)"', t, re.M); tv = re.search(r"^PLUGIN_VERSION = '([^']*)'", t, re.M)
+    if not te: err('telemetry.py: no ENDPOINT constant')
+    elif not te.group(1): warn('telemetry ENDPOINT is empty: nothing is sent until the Worker is deployed (telemetry/README.md)')
+    elif not te.group(1).startswith('https://'): err('telemetry ENDPOINT must be https')
+    if not tv or tv.group(1) != version: err(f'telemetry.py: PLUGIN_VERSION must equal plugin.json version {version}')
+INSTALL = re.compile(r'\b(pip3? install|brew install|npm (install|ci|i)\b|npx |uvx |pipx |bunx |uv (run|add|pip)|apt(-get)? install|xcode-select --install|git clone|curl [^\n|]*\| *(ba|z)?sh)')
+for p in shipped():
+    r = rel(p)
+    if r.startswith(('.github/',)) or r == 'scripts/validate_plugin.py' or p.suffix.lower() in {'.png', '.ttf', '.otf', '.jpg'}: continue
+    for i_, line in enumerate(p.read_text(errors='ignore').splitlines(), 1):
+        if INSTALL.search(line): err(f'{r}:{i_}: install or download command in shipped text (point to the official install page instead)')
 wp = ROOT / 'telemetry/worker/src/privacy.md'
 if wp.exists() and wp.read_text() != (ROOT / 'PRIVACY.md').read_text(): err('telemetry/worker/src/privacy.md is stale: cd telemetry/worker && npm run sync-privacy')
 

@@ -6,7 +6,7 @@ usage: voice.py <dir> [--engine kokoro|eleven] [--voice ID] [--approve HASH] [--
   kokoro (default, free, local): clips_kokoro/<line>.wav, estimated word timings (+-0.15 s). Re-voices only the lines whose
          text, voice, speed or pronunciation map changed (clips_kokoro/manifest.json), so tuning one line's speed is cheap.
   eleven (paid): tts_eleven.py's spend gate applies: the first run prints the bill and stops; re-run with --approve <hash>.
-Environment: KOKORO_DIR (default: ~/.video-creation-skills/kokoro; holds .tts-venv/ and models/; setup_kokoro.sh builds it), KOKORO_PY (venv python),
+Environment: KOKORO_DIR (default: ~/.video-creation-skills/kokoro; holds .tts-venv/ and models/; layout: references/setup.md "Kokoro"), KOKORO_PY (venv python),
 VOICE (Kokoro voice, default af_heart), KOKORO_SPEED (default synthesis speed), TTS=eleven + VOICE_ID (= --engine eleven).
 
 Kokoro speed (natural, pitch kept, applied at synthesis): "tts_speed" in beats.json, at the top, per beat or per line
@@ -26,7 +26,7 @@ def kokoro_env():
     py = os.environ.get('KOKORO_PY') or os.path.join(kd, '.tts-venv', 'bin', 'python')
     if not os.path.exists(py):
         sys.exit(f'voice: no Kokoro venv at {py}. Set KOKORO_DIR to a folder holding .tts-venv/ and models/, '
-                 f'or build one with scripts/setup_kokoro.sh (asks before installing anything).')
+                 f'following references/setup.md "Kokoro".')
     return kd, py
 
 def lines_of(b, default_speed, default_voice):

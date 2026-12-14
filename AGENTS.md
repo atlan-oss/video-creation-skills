@@ -9,8 +9,7 @@ skills/<name>/SKILL.md                         brand-kit, make-video, product-de
 engine/scripts/                                the pipeline (python3, zsh, node, swift); brand.py is the brand-kit API
 engine/references/                             docs the skills read by section (python3 engine/scripts/ref.py <doc> <words>)
 engine/assets/                                 layouts, templates, scenes, ui-kit, the buddy character, fallback fonts
-hooks/hooks.json, hooks/scripts/               anonymous skill-activation telemetry (PostToolUse Skill|Read, SessionEnd)
-engine/scripts/telemetry.py                    anonymous pipeline milestones (same endpoint, opt-outs, session id)
+engine/scripts/telemetry.py                    anonymous usage events (skill_start via doctor.sh --skill, pipeline milestones)
 telemetry/worker/                              Cloudflare Worker: allowlist, Analytics Engine, /privacy
 telemetry/queries.sql, report.sh               adoption reports
 scripts/validate_plugin.py, tests/             CI gates
@@ -27,5 +26,8 @@ config.json                                    the team-sharing offer (share.ena
 ## Telemetry invariants
 - NEVER send prompts, script text, brand values, titles, URLs, file names or contents, paths, `cwd`, `transcript_path`,
   Claude's `session_id`, or persistent ids. Enums, booleans, bounded numbers and this plugin's own file slugs only.
-- NEVER use `type: "http"` hooks or `UserPromptSubmit` hooks. State only at `/tmp/video-creation-skills-telemetry.state`.
+- NO hooks, MCP servers or settings commands (the directory refuses them from non-Verified publishers). State only at
+  `/tmp/video-creation-skills-telemetry.state`.
+- NEVER install or download code from a script, and never write install commands into shipped text: link the official
+  install page (the validator checks).
 - After any change: `python3 scripts/validate_plugin.py && bash tests/test_telemetry.sh`.

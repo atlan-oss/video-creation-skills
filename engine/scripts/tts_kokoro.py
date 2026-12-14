@@ -31,7 +31,7 @@ KD = os.environ.get('KOKORO_DIR', '')
 MODELS = a.models or os.environ.get('KOKORO_MODELS') or (os.path.join(KD, 'models') if KD else os.path.join(HERE, 'models'))
 for f in ('kokoro-v1.0.onnx', 'voices-v1.0.bin'):
     if not os.path.exists(os.path.join(MODELS, f)):
-        sys.exit(f'tts_kokoro: {f} not found in {MODELS} (set KOKORO_DIR, or run scripts/setup_kokoro.sh)')
+        sys.exit(f'tts_kokoro: {f} not found in {MODELS} (set KOKORO_DIR; references/setup.md "Kokoro")')
 PRON = {}
 if not a.raw:
     # the shared dictionary (assets/pronunciations.json), the brand kit's, $KOKORO_DIR's, then the project's (project wins)
