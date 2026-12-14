@@ -40,7 +40,7 @@ the real product means a demo path; everything animated is a stage path.
 | Slides then demo | `zsh $SK/new_video.sh <dir> --type slides-then-demo --surface web`: one `brief.json` at `<dir>`, `slides/` (stage), `demo/` (no intro, same voice), `story.json` for `stitch.py` | styles.md, type 2 |
 | Web demo | `bash $SK/new_demo.sh <dir> --surface web` (the user's own product at `--url`; its origin becomes `scope.json`; also an app inside an iframe) | [live-demo.md](live-demo.md), [cursor.md](cursor.md) |
 | Desktop demo | `bash $SK/new_demo.sh <dir> --surface desktop` (the user's own macOS app, by name or bundle id; system apps refused) | live-demo.md, "Desktop app demo" |
-| Terminal | `bash $SK/new_demo.sh <dir> --surface cli` (the user's own CLI via `--cmd`, never a shell; a real Claude Code session is a good example) | [story-demo.md](story-demo.md), "Terminal takes" |
+| Terminal | `bash $SK/new_demo.sh <dir> --surface cli` (the user's own CLI via `--cmd`; never a shell, interpreter or AI agent CLI) | [story-demo.md](story-demo.md), "Terminal takes" |
 | Story | `bash $SK/new_demo.sh <dir> --surface story`, then one sub-folder per surface | story-demo.md |
 
 - A concept explainer scaffolds the `diagram` look: `gen_stage.py` (edit it, then `python3 gen_stage.py`; never hand-edit its
@@ -115,10 +115,10 @@ sharing: takes hold a recording lock. Before a heavy render outside the scripts 
   `"camera": "auto"` makes <= 4 moves a minute, leads each line's word and holds between moves.
 - **Shorts and squares** (only when the short shows a product; a doc-based short is a plain stage): footage cut text-safe (`python3 $SK/clip9x16.py <take|still> --out footage/x.mp4 --size 1840x1840 --must
   "<named text>"`, stills with `python3 $SK/textsafe.py cut`) in a `.shot` card; record narrow for 9:16 (UI ~520 CSS px x DSF 2,
-  Claude Code at 40 columns; styles.md); light lines with a `.mark` band (`textsafe.py mark`). Lints `STATIC`, `BAND`.
+  a terminal at 40 columns; styles.md); light lines with a `.mark` band (`textsafe.py mark`). Lints `STATIC`, `BAND`.
 - **Terminal and story** ([story-demo.md](story-demo.md)): `term_record.py` records in the project folder at 110x32 (a normal terminal),
-  after the user approves the printed command, using only the tools in `"allow_tools"`; render the cast with `record_headless.mjs 'term_replay.html?cast=terminal.cast'
-  ... --serve <src dir> --w 1280 --h 660 --scale 1.375 --fit-el .win` (the window is the card on the ground, two layers only, rendered at the final pixels for crisp text; G12/G13 check both; it hides Claude Code's footer / status line under the prompt box by default; `&footer=1` keeps it); assemble with `"camera": "terminal"`. `edl_cut.py` retimes it to the
+  after the user approves the printed command; render the cast with `record_headless.mjs 'term_replay.html?cast=terminal.cast'
+  ... --serve <src dir> --w 1280 --h 660 --scale 1.375 --fit-el .win` (the window is the card on the ground, two layers only, rendered at the final pixels for crisp text; G12/G13 check both; it can hide a TUI's footer / status line under the prompt box by default; `&footer=1` keeps it); assemble with `"camera": "terminal"`. `edl_cut.py` retimes it to the
   voice (fast-forwards <= x4, labelled jumps, chips where no text is); `stitch.py` joins scenes under one music bed.
 
 ### 6. Review: gates, then an independent critic ([review.md](review.md))

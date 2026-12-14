@@ -19,14 +19,14 @@ edl.json:
   "switch": 0.5,                        # slide length for a declared app switch
   "segments": [
     {"src": "bridge.mp4", "in": 14.5, "out": 20.1},
-    {"src": "terminal.mp4", "in": 9.0, "out": 20.6, "crop": [282, 90, 1356, 900], "transition": "app-switch", "app": "Claude Code"},
+    {"src": "terminal.mp4", "in": 9.0, "out": 20.6, "crop": [282, 90, 1356, 900], "transition": "app-switch", "app": "Terminal"},
     {"src": "terminal.mp4", "in": 162.5, "out": 170.5, "crop": [282, 90, 1356, 900]},      # 20.6-162.5 fast-forwards
     {"src": "deck.mp4", "in": 0, "out": 12, "speed": 1.33, "pad": "#0f172a", "transition": "app-switch", "app": "Browser"}
   ]
 }
 Segment times are source seconds; "speed" > 1 plays faster (only for silent, non-speech footage such as a slideshow);
 "action": "\u2318V" on a segment marks a jump forward that IS a keystroke (a paste lands at once): no fast-forward, the key
-shows as a chip, and the narration must say it ("paste it into Claude Code").
+shows as a chip, and the narration must say it ("paste it into the terminal").
 "chip" overrides the pill text (default "Fast-forward xN" on a skip, the app name on a switch). On a segment that simply
 continues the previous one (same src, "in" == previous "out") a chip is a 1.6 s keystroke pill with no skip: use it for an
 action that changes nothing on screen by itself ("\u2318C" after selecting text, "\u23ce Yes" on an approval).

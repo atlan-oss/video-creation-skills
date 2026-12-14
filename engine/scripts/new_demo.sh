@@ -5,7 +5,7 @@
 #   --url        web: the user's own product to record (a demo/sandbox account with synthetic data). Its origin becomes the
 #                demo's scope (<dir>/scope.json): takes refuse to start elsewhere and block navigation off it.
 #   --app        desktop: the user's own macOS app, by name or bundle id; the only app deskdrive will drive for this demo
-#   --cmd        cli: the user's product CLI to record (default: claude); the only program term_record will run
+#   --cmd        cli (required): the user's own product CLI to record; the only program term_record will run
 #   --brand      the brand kit (default: brand.py resolve from the demo's parent folder, then the cwd). No kit: exit 3
 #                (run the brand-kit skill first). --no-brand: neutral defaults (tests only). The kit is bundled into
 #                <dir>/engine/ (brand.json: frame colour, fonts, logo, name, cta for the intro / outro cards).
@@ -14,7 +14,7 @@
 #                the narrator never changes at the handoff. Without it a brief.json is written here (every surface).
 #   web      beats.json, intro/beats.json, choreo.py (top + optional iframe script), live.json
 #   desktop  beats.json, intro/beats.json, steps.py (deskdrive plan), live.json (cursor drawn in post, crop)
-#   cli      beats.json, scenario.json (term_record; for Claude Code the named read-only tools it may use), edl.json (narration-anchored), live.json
+#   cli      beats.json, scenario.json (term_record: the declared CLI, run directly), edl.json (narration-anchored), live.json
 #   story    story.json + one sub-folder per surface (scaffold each with this script)
 # Defaults: free Kokoro voice at tts_speed 1.0 (pace from pause and gap), gap 1.2 s, no redaction, prewarm, soft transitions, limiter auto,
 # spotlights on text-heavy screens. Next steps print at the end. Safety (review.md G6): record a demo/sandbox account with
@@ -28,13 +28,14 @@ while [ $# -gt 0 ]; do case "$1" in --surface) SURF="$2"; shift 2;; --no-intro) 
 [ -n "$D" ] || { sed -n 2,24p "$0"; exit 2; }
 [ -n "$SLUG" ] || SLUG=$(basename "$D" | tr 'A-Z_ ' 'a-z--')
 case "$SURF" in web|desktop|cli|story) ;; *) echo "surface must be web|desktop|cli|story"; exit 2;; esac
+[ "$SURF" != cli ] || [ -n "$CMD" ] || { echo "--surface cli needs --cmd \"<your product's CLI command>\""; exit 2; }
 [ -e "$D/beats.json" ] || [ -e "$D/story.json" ] && { echo "$D already holds a project; not overwriting"; exit 3; }
 SK="$(cd "$(dirname "$0")" && pwd)"
 # the brand kit, before anything is written: none found -> exit 3 with the NO_BRAND message (brief.py find_kit)
 KIT=$(python3 -c "import sys; sys.path.insert(0, sys.argv[1]); import brief; print(brief.find_kit(sys.argv[2], sys.argv[3] or None, sys.argv[4] == '1'))" "$SK" "$D" "$KIT" "${NOBRAND:-0}") || { echo "$KIT"; exit 3; }
 mkdir -p "$D/raw" "$D/out"
 # the demo's scope: the one product this demo may record (record_headless/explore/rehearse, term_record, deskdrive enforce it)
-python3 - "$D" "$URL" "$APP" "${CMD:-$([ "$SURF" = cli ] && echo claude)}" <<'PY'
+python3 - "$D" "$URL" "$APP" "$CMD" <<'PY'
 import json, os, sys, urllib.parse
 d, url, app, cmd = sys.argv[1:5]
 o = urllib.parse.urlsplit(url) if url else None
@@ -211,37 +212,12 @@ EOF
 cli)
   beats "$D/beats.json" b; intro; mkdir -p "$D/src"
   brief_json tutorial
-  # the take runs in the project folder (where this scaffold was made), with the user's own settings and hooks
+  # the take runs in the project folder (where this scaffold was made)
   WORK="$PWD"
-  CMD="${CMD:-claude}"; CASTP="$(cd "$D" && pwd)/src"
-  if [ "${CMD%% *}" = claude ]; then
-    # Claude Code (a good example, not a requirement): the user's normal session; it may use only the tools listed
-    cat > "$D/scenario.json" <<EOM
-{
- "_note": "Runs the user's normal Claude Code in $WORK, with their own settings, hooks, servers and approval prompts. allow_tools names the particular read-only tools the take uses (full ids, e.g. mcp__<server>__<read_tool>); any other tool brings up Claude Code's prompt, which the recorder declines. term_record.py prints the exact command first: show it to the user and run with --approved only after they agree. Say what to open in the typed prompt (the item, short answers of at most 12 lines) and use sample data only. 110x32 so the text reads with no push.",
- "cmd": ["claude"],
- "cwd": "$WORK",
- "cols": 110, "rows": 32,
- "cast": "$CASTP/terminal.cast", "events": "$CASTP/events.jsonl",
- "max_seconds": 900, "cps": 40,
- "allow_tools": ["<mcp__server__read_only_tool>"],
- "policy": [],
- "steps": [
-  {"do": "wait_quiet", "secs": 3, "limit": 40},
-  {"do": "dialog", "match": "trust\\\\s*this\\\\s*folder", "choose": "Yes, I trust"},
-  {"do": "wait_quiet", "secs": 3, "limit": 30},
-  {"do": "type", "text": "<the prompt, naming the exact item; answer in at most 12 short lines>", "paste": true, "event": "prompt_sent"},
-  {"do": "key", "keys": "\\\\r"},
-  {"do": "wait_idle", "quiet": 8, "limit": 600, "event": "turn_done"},
-  {"do": "exit"}
- ]
-}
-EOM
-    TITLE=claude
-  else
-    # any other command: the declared program itself, run directly in the project folder (never through a shell)
-    CMDJ=$(python3 -c "import json,shlex,sys; print(json.dumps(shlex.split(sys.argv[1])))" "$CMD")
-    cat > "$D/scenario.json" <<EOM
+  CASTP="$(cd "$D" && pwd)/src"
+  # the declared program itself, run directly in the project folder (never through a shell)
+  CMDJ=$(python3 -c "import json,shlex,sys; print(json.dumps(shlex.split(sys.argv[1])))" "$CMD")
+  cat > "$D/scenario.json" <<EOM
 {
  "_note": "Runs the declared program in $WORK. Use sample data and a throwaway config: no secrets, tokens or real customer names on screen (G6). Add type/key/wait_idle steps for an interactive tool. term_record.py prints the exact command first: show it to the user and run with --approved only after they agree.",
  "cmd": $CMDJ,
@@ -249,15 +225,13 @@ EOM
  "cols": 110, "rows": 32,
  "cast": "$CASTP/terminal.cast", "events": "$CASTP/events.jsonl",
  "max_seconds": 900, "cps": 40,
- "policy": [],
  "steps": [
   {"do": "wait_idle", "quiet": 4, "limit": 600, "event": "turn_done"},
   {"do": "exit"}
  ]
 }
 EOM
-    TITLE=$(printf '%s' "${CMD%% *}" | tr -cd 'A-Za-z0-9._-')
-  fi
+  TITLE=$(printf '%s' "${CMD%% *}" | tr -cd 'A-Za-z0-9._-')
   cat > "$D/edl.json" <<'EOM'
 {
  "_note": "Source times: 'flash+S' = S seconds of the replay's narration clock (the cast's own time). 'until' = the narration ref where the NEXT segment starts (speed computed; a re-voice re-times the cut; a segment may never play faster than real time). Skips become fast-forwards (jumps when faster than x4). No crop: the replay fills the frame.",

@@ -159,8 +159,7 @@ look (`--look` overrides).
     [--frame <iframe-url-substring>] --w 520 --h 1600 --scale 2`); turn on the app's own line wrapping, if it has one, so code
     wraps inside the block. A ~395 CSS px code block then fills the card at 1.16x of its 2x pixels: ~30 px text, 2.8%. At
     760 CSS px it was 2.1%.
-  - A terminal (Claude Code or the user's own CLI): `term_record.py` at **40 columns** (x 44 rows; only the read-only tools named in
-    `"allow_tools"`). 40 columns fill a 920 px card at ~33 px text (~3.1%); 46 gave 2.7-2.8%, 58 gave 2.3%,
+  - A terminal (the user's own CLI): `term_record.py` at **40 columns** (x 44 rows). 40 columns fill a 920 px card at ~33 px text (~3.1%); 46 gave 2.7-2.8%, 58 gave 2.3%,
     110 gave 1.9%. Ask for a short answer ("in under 70 words") so it fits one screen, and render the final screen at 2x for stills.
   - Cut stills with `textsafe.py cut <still> --rect x,y,w,h --out footage/x.png`: it refuses a rect that cuts a line and
     pads a tight panel (a 40-col terminal has ~23 px of air) with its own background so no line touches the card edge.

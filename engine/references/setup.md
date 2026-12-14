@@ -32,6 +32,5 @@ Claude. Claude asks before installing anything new.
    (the profile folder is `PROFILE_DEFAULT` in `$SK/cdp_lib.mjs`). Use a demo or sandbox account with synthetic data.
 5. **Desktop demos only.** Accessibility and Screen Recording permission for your terminal app; during a take the Mac is
    unlocked, the app frontmost, nobody touching it.
-6. **Terminal demos only** (the user's own CLI, declared with `--cmd`; Claude Code is a good example). For Claude Code takes, the MCP server you want to show
-   already set up in your own Claude Code; the scaffold's `scenario.json` lists the read-only tools the take may use in
-   `"allow_tools"`, and the recorder shows you the exact command before it runs. Point it at read-only, synthetic data. These takes run with the Mac locked.
+6. **Terminal demos only** (your own product's CLI, declared with `--cmd`). The recorder shows you the exact
+   command before it runs. Point it at read-only, synthetic data. These takes run with the Mac locked.

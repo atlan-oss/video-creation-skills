@@ -30,7 +30,7 @@ LAUNCH = r"\b(now available|generally available|introducing|we(?:'ve| have)? (?:
 CONTRAST = r"(\bold way\b|\bnew way\b|\bused to\b|\bno longer\b|^\s*[*_|]*\s*(?:before|after)\s*[*_]*\s*[:|]|\bbefore\s*(?:/|vs\.?|versus)\s*after\b|\bwithout \w+[^.]{0,60}\. with \w+)"
 UI = r"\b(click|clicks|open the|opens the|tab|tabs|button|sidebar|screen|panel|navigate|dropdown|search bar|the page shows|select the|toggle|dashboard|in the app|on the page)\b"
 WHY = r"\b(why|because|means|matters|concept|framework|principle|idea|the difference|trade-?off|mental model|so that|which is why|the point)\b"
-SURF = {'terminal': r'\b(claude code|terminal|cli|command line)\b', 'web app': r'\b(web app|browser|in the app|web page|website)\b',
+SURF = {'terminal': r'\b(terminal|cli|command line)\b', 'web app': r'\b(web app|browser|in the app|web page|website)\b',
         'desktop': r'\bdesktop app\b', 'deck': r'\b(deck|slides?)\b', 'chat': r'\b(slack|teams|chat window)\b', 'editor': r'\b(vs ?code|ide|editor)\b'}
 
 

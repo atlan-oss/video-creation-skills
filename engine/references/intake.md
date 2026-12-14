@@ -12,7 +12,7 @@ python3 $SK/brief.py infer "<the user's request, verbatim>" --out /tmp/draft.jso
 It first checks whether the user named a type (styles.json `names`: "slides first, then the real product" =
 slides-then-demo, "a how-to" = tutorial, "TikTok" = short-vertical; "a short video" is not a short), then routes on the
 source when the request carries a readable path (1b), else scores the request against each style's trigger words) and reads aspect (or the platform's: LinkedIn feed 1:1, TikTok / Reels / Shorts 9:16), platform, audience ("leaders",
-"head of", "VP" = exec, before any "team"), surface ("Claude Code", "terminal" = a recorded CLI tutorial), humour, length
+"head of", "VP" = exec, before any "team"), surface ("terminal", "CLI" = a recorded CLI tutorial), humour, length
 and a source path. Soft words (the brand kit's `voice.soft`) come back as notes, not errors.
 Treat its output as a draft: you read the request better than a keyword match. Fill or overrule from context:
 

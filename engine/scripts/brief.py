@@ -44,7 +44,7 @@ AUD = {'exec': ['exec', 'executive', 'cxo', 'cdo', 'cio', 'board', 'leadership',
        'internal': ['internal', 'all-hands', 'all hands', 'our team', 'enablement', 'csm', 'onboarding', 'sales team', 'new hire', 'teammate']}
 PLAT = {'tiktok': ['tiktok'], 'reels': ['reel', 'instagram'], 'shorts': ['youtube shorts', 'shorts'], 'linkedin': ['linkedin'], 'youtube': ['youtube'],
         'docs': ['docs', 'documentation', 'help center'], 'slack': ['slack'], 'web': ['website', 'landing page']}
-SURF = {'cli': ['claude code', 'terminal', 'cli', 'command line'], 'desktop': ['desktop app'], 'web': []}
+SURF = {'cli': ['terminal', 'cli', 'command line'], 'desktop': ['desktop app'], 'web': []}
 VOICE_RATE = {}   # Kokoro synthesises at 1.0 for every voice (per-voice rates made speech sound off); pace comes from "pause" and "gap"
 
 

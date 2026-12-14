@@ -48,45 +48,31 @@ with no new question is cut.
 - The published description carries a disclosure: "Demo data is used throughout. Some capabilities shown are in
   development." (when true) plus section bullets and the chapter list from stitch.py.
 
-## Terminal takes without a screen (the user's own CLI or TUI; Claude Code is the worked example)
+## Terminal takes without a screen (the user's own CLI or TUI)
 Works with the Mac locked, and nothing is drawn on the desktop.
 1. **Record**: `scripts/term_record.py scenario.json` runs the real CLI in a pty at a fixed size: 110x32 by default (a normal terminal;
    78-90 column terminals read as zoomed in), 40
    columns for 9:16 deliverables (styles.md). The camera holds one framing; named lines get spotlights, never pushes (the
    old 1.9x pushes cut line ends and read as broken). It types prompts
-   at about 40 chars/s, picks AskUserQuestion options (`choose`), and writes an asciicast v2 `terminal.cast` and
-   `events.jsonl` (each permission and its answer, file-watch hits such as `package_installed` or `report_written`). The schema
+   at about 40 chars/s, picks menu options by their text (`choose`), and writes an asciicast v2 `terminal.cast` and
+   `events.jsonl` (each declined confirmation, file-watch hits such as `package_installed` or `report_written`). The schema
    is in its docstring. `new_demo.sh <dir> --surface cli --slug <slug>` writes the scenario and the commands.
    - **Approval first.** `term_record.py scenario.json` prints the exact command the take will run and stops. Show it
      to the user; run it again with `--approved` only after they say yes.
-   - **Claude Code takes are the user's normal session**: run in the project folder with their own settings, hooks, MCP
-     servers and approval prompts. The scenario's `cmd` may add only `--model`; the recorder adds `--tools` (built-ins
-     the take needs, none by default) and `--allowedTools` from `"allow_tools"`, which names particular tools: exact MCP
-     tool ids, Read, Glob, Grep, `Skill(<name>)`, or `Bash(<program> <subcommand>:*)` for a program that cannot run other
-     programs. Listed tools run as the user would expect from that list; any other tool brings up Claude Code's normal
-     prompt, which the recorder declines (it never approves one). Plan the take so it uses only the listed read-only tools.
-   - Credential-like env vars (`*TOKEN*`, `*SECRET*`, `*PASSWORD*`, `*_KEY`, `AWS_*`, ...) and the parent's
-     `CLAUDE_CODE_*` are stripped from the child (`ANTHROPIC_*` kept for sign-in; a leaked `CLAUDE_CODE_*` shows
-     "transcript saving is off"). The take holds the recording lock (live-demo.md, "Machine sharing").
-   - Give the take its context in the typed prompt: name the exact item to open and ask for a short answer (at most ~12
-     lines), so Claude never lists accounts or workspaces on screen (a raw list can show other customers' names) and
-     replies fit the 110x32 window.
+   - **Only the declared CLI** runs, directly (never through a shell). Shells, interpreters, package runners,
+     downloaders and AI agent CLIs are refused. A confirmation the tool asks for ("Do you want to ...?", `[y/N]`) is
+     answered No: plan the take so it never needs one.
+   - Credential-like env vars (`*TOKEN*`, `*SECRET*`, `*PASSWORD*`, `*_KEY`, `AWS_*`, ...) are stripped from the
+     child. The take holds the recording lock (live-demo.md, "Machine sharing").
+   - Point the tool at sample data and ask for short output, so nothing lists accounts or customer names on screen and
+     the output fits the 110x32 window.
    - Put a logging `open` shim first on PATH so "open it" succeeds without launching a browser.
-   - **Folder-trust dialog**: `{"do": "dialog", "match": "trust", "choose": "Yes, I trust"}`. The option is found with or
-     without a number and reached with arrow keys from the highlighted row (newer builds list "No, exit" first, so a bare
-     Enter quits). An option it can't find stops the take (exit 3), and a `type` step refuses to run while the dialog is
-     still on screen (a paste's Enter on "No, exit" once ended the session).
-   - The user's own hooks, status line and plugins show in the session: check the first frame, cut the EDL before ghost
-     prompt suggestions appear in the empty box after a turn (they read as typed), and never spotlight the empty input box.
-     term_replay.html hides the footer rows at render (see Render below).
-   - A bracketed paste (`"paste": true`) shows nothing in Claude Code's box until Enter: paste and send are one visible
-     event, so chip `⌘V ⏎` and narrate "paste it in and send".
+   - **Menus**: `{"do": "dialog", "match": "<menu title>", "choose": "<option text>"}`. The option is found with or
+     without a number and reached with arrow keys from the highlighted row; an option it can't find stops the take (exit 3).
+   - Check the first frame, and never spotlight an empty input line. term_replay.html can hide a TUI's footer rows at
+     render (see Render below).
+   - A bracketed paste (`"paste": true`) lands at once: chip `⌘V ⏎` and narrate "paste it in and run it".
    - Background jobs ignore SIGINT, so stop the driver with SIGTERM.
-   - **Policy** (optional): how to decline a prompt that appears anyway, first match wins: `"deny"` (Esc) or `"tell"`
-     (Esc, then a note to Claude). It sees the prompt box's header line (`Bash command`, `About the <server> -- <Tool
-     title>`), its question line and the box's last 900 chars. MCP tools show their TITLE, not their id, so match by id
-     with `{"tool": "mcp__<server>__<tool>"}` (ids map to titles through `"titles"`). Every prompt prints `POLICY <server>
-     -- <title> -> deny|tell (rule k)`: a prompt in the take means the plan used an unlisted tool; fix the plan and re-take.
 2. **Render**: copy `scripts/term_replay.html` into the cast's folder, then `node scripts/record_headless.mjs
    'term_replay.html?cast=terminal.cast&title=...' choreo.js out.mp4 --serve <src dir> --profile <fresh temp dir>
    --w 1280 --h 660 --scale 1.375 --fit-el .win`, where `choreo.js` is
@@ -109,14 +95,10 @@ Works with the Mac locked, and nothing is drawn on the desktop.
    identity camera (held terminal) adds no resample pass. Measured edge acutance (review G13, top-2% pixel steps over
    contrast in OCR'd text): DSF 2 + a 0.69x downscale 0.80 (0.76 after the old chain), native 0.93, app screens 0.83.
    G13 fails terminal text under 94% of the app screens' acutance.
-   **Claude Code's footer is hidden by default**: the rows under the prompt box (the status
-   line, "esc to interrupt", the effort and agents rows, token count) are
-   covered with the window colour on every render, so only the transcript and the prompt box (rule, `❯`, rule) show.
-   It is mode chrome the viewer doesn't need, not redaction of content: nothing the narration names lives there, and no
-   redaction note is needed. The box is detected per frame (the last full-width rule whose upper rule is followed by a
-   `❯` row; the older `╰─╯` box too), so the cover moves with it; no box on screen (a dialog) = nothing hidden. Add
-   `&footer=1` to keep the footer (e.g. a tutorial that teaches shift+tab), and re-render old casts to drop it: the cast
-   and every event time are unchanged, so the EDL, spotlights and review logs stay valid.
+   **A TUI's footer can be hidden**: rows under the tool's input box (status lines, key hints) are covered with the
+   window colour on every render when the box is detected (the last full-width rule whose upper rule is followed by a
+   `❯` row); no box on screen = nothing hidden. It is chrome the viewer doesn't need, not redaction of content.
+   `&footer=1` keeps it. The cast and every event time are unchanged, so the EDL, spotlights and review logs stay valid.
    The page flashes magenta at D-0.5 s and replays at real speed from D (an earlier version started at once, so
    video time ran 9 s off the cast). Trim at flash + 0.5 s and video time equals cast time, so the events need no
    conversion. Self-check: the first frame after flash + 0.5 s is the cast's first screen, and a probe frame at an
@@ -212,7 +194,7 @@ sees: a click, a keypress, typing, a paste, a declared fast-forward or a declare
   Overview with the menu already open, which reads as a jump).
 - **Inside a cut take** (`edl_cut.py`): skipped time in the same source plays as a fast-forward (`ff` s, taken from the
   segment before so the narration clock holds) with a "Fast-forward xN" chip; a change of source needs
-  `"transition": "app-switch", "app": "Claude Code"` (slide + chip); going back in time is refused.
+  `"transition": "app-switch", "app": "Terminal"` (slide + chip); going back in time is refused.
 - **Edition parity**: a desktop edition's bridge is recorded in the desktop app, a web edition's in the web app; never join
   a desktop scene to a web recording of the same product.
 - Crossfades hide jumps from frame-difference checks (a 0.4 s dissolve between two screens of the same app scored only one

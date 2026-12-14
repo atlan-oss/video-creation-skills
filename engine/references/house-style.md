@@ -37,8 +37,8 @@ active brand kit's `house-rules.md` through the promote step (`python3 $SK/ledge
 - **No blur, hiding or redaction** unless the user asks for it. Keep sensitive things off screen by choosing what to
   visit; a blurred box tells the viewer something is being hidden.
 - **Terminal takes keep the user's approvals.** `term_record.py` shows the exact command first and runs only after the
-  user agrees. A Claude Code take uses the user's own settings and hooks and may use only the read-only tools named in
-  `"allow_tools"`; any other tool brings up the normal prompt, which the recorder declines. Plan takes so none appears.
+  user agrees. It runs only the user's own declared CLI (never a shell, interpreter or AI agent CLI) and answers No to any
+  confirmation, so plan takes that need none.
 - **Safety** [G6]: never record or show secrets, tokens or keys, auth / identity / admin screens, real people's
   personal data, or an unfiltered list of customer or tenant names. Switch accounts or workspaces in the off-camera
   prep. Synthetic data only.

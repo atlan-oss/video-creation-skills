@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4 (2026-12-14)
+- Terminal demos record only the user's own product CLI. Claude Code and other AI agent CLIs are no longer a recording
+  target, alongside shells, interpreters, package runners and downloaders: a take must not be a way to run arbitrary
+  instructions. `new_demo.sh --surface cli` now requires `--cmd`.
+- The recorder answers No to any confirmation a tool asks for; the allow-tools list, policy rules and their docs are gone.
+
 ## 1.0.3 (2026-12-14)
 - Terminal takes keep the user's approvals. A Claude Code take is the user's own session, in the project folder, with
   their settings, hooks, servers and approval prompts; it may use only the particular read-only tools named in

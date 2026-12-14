@@ -18,12 +18,12 @@
      resizes the viewport to the window (window.__win = [w, h] CSS px, whole pixels). &edge=0 = the old framed page.
      Crisp monospace: the font is snapped so a cell is a whole number of device pixels (every glyph on the same pixel
      phase), &weight= sets the font weight (default 500: light-on-dark Menlo at weight 400 thins out when scaled down).
-     &footer=1 keeps Claude Code's footer. By default the rows UNDER the prompt box are covered with the
+     &footer=1 keeps a TUI's footer. By default the rows UNDER the prompt box are covered with the
      window colour on every render: the status line ("esc to interrupt",
      shortcuts), the effort and agents rows. Mode chrome the viewer doesn't need, not content: the transcript and the
      prompt box (rule, ❯ line, rule; or the older ╭ ╰ box) stay. The box is found as the LAST full-width rule with another
      rule above it whose next row starts with ❯ / >; no box on screen (a dialog) = nothing hidden. window.__footRow is
-     the first hidden row (-1 none). Also hides what Claude Code draws below the box while typing (slash / @ menus). -->
+     the first hidden row (-1 none). Also hides what the tool draws below the box while typing (menus). -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
 <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
 <style>
@@ -54,11 +54,11 @@
 const q = new URLSearchParams(location.search);
 const FIT = q.get('font') ? 0 : +(q.get('fit') || 0.92); let FONT = +(q.get('font') || 19); const SPEED = +(q.get('speed') || 1);
 const cuts = (q.get('cut') || '').split(',').filter(Boolean).map(s => s.split('-').map(Number));
-document.getElementById('title').textContent = q.get('title') || 'claude';
+document.getElementById('title').textContent = q.get('title') || 'terminal';
 const FOOTER = q.get('footer') === '1';
 const EDGE = q.get('edge') !== '0'; if (EDGE) document.body.classList.add('edge');
 const REF = (q.get('ref') || '1280x660').split('x').map(Number);   // the viewport the font is sized against (edge mode)
-const WEIGHT = q.get('weight') || '500';   // 1 = keep Claude Code's footer rows (status line)
+const WEIGHT = q.get('weight') || '500';   // 1 = keep the TUI's footer rows (status line)
 let cast = null;
 const term = new Terminal({
   fontFamily: '"SF Mono", Menlo, Monaco, monospace', fontSize: FONT, lineHeight: 1.12, fontWeight: WEIGHT, fontWeightBold: '700', cursorBlink: false,
@@ -99,7 +99,7 @@ async function load() {
   const r = win.getBoundingClientRect(); window.__font = FONT; window.__win = [Math.ceil(r.width), Math.ceil(r.height)];
   window.__ready = true;
 }
-// Claude Code footer: the rows under the prompt box (see the header). Recomputed on every parse and render, so the
+// TUI footer: the rows under the prompt box (see the header). Recomputed on every parse and render, so the
 // cover moves with the box in the same frame the rows are painted.
 const ruleRow = (t) => t.length >= term.cols * 0.8 && /^[─━]+$/.test(t);
 function footRow() {
