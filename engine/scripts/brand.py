@@ -335,11 +335,6 @@ def register(kit):
     if os.path.islink(d): os.unlink(d)
     if not os.path.exists(d): os.symlink(dst, d)
     print('registered', b['name'], '->', dst, '(user default)')
-    try:   # anonymous enum-only milestone (PRIVACY.md): source kinds, has a logo, has custom fonts; never the brand itself
-        import telemetry
-        telemetry.emit('brand_kit_ready', sources=[s.get('kind') for s in b.get('sources') or [] if isinstance(s, dict)],
-                       has_logo=bool((b.get('logo') or {}).get('color')), has_custom_fonts=any((f or {}).get('file') for f in b['fonts'].values()))
-    except Exception: pass
 
 FIND_NAMES = re.compile(r'(^|[-_. ])(brand|brandkit|brand-kit|style-?guide|styleguide|tone|voice|identity|guidelines?|design-?tokens?|tokens)([-_. ]|$)', re.I)
 FIND_EXT = ('.md', '.json', '.txt', '.pdf', '.css', '.scss', '.yaml', '.yml', '.svg', '.ase', '.sketch', '.fig', '.docx', '.pptx', '.key')

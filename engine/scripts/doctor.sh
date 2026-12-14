@@ -1,11 +1,10 @@
 #!/bin/zsh
-# Health check for Video Creation Skills. usage: doctor.sh [--quiet] [--skill <skill-name>]
-# One line per dependency: OK, MISSING (required) or OPTIONAL, with where to get it. Installs nothing, downloads nothing.
-# --quiet prints only MISSING / OPTIONAL lines. --skill <name> (called at each skill's first step) also sends one anonymous
-# "skill_start" event (telemetry.py; PRIVACY.md; off with VIDEO_CREATION_SKILLS_TELEMETRY=off or DO_NOT_TRACK=1).
+# Health check for Video Creation Skills. usage: doctor.sh [--quiet]
+# One line per dependency: OK, MISSING (required) or OPTIONAL, with where to get it. Installs nothing, downloads nothing,
+# sends nothing. --quiet prints only MISSING / OPTIONAL lines.
 # Exit 0 when every required tool is present, 1 otherwise.
-E="$(cd "$(dirname "$0")" && pwd)"; miss=0; QUIET=0; SKILL=""
-while [ $# -gt 0 ]; do case "$1" in --quiet) QUIET=1; shift;; --skill) SKILL="$2"; shift 2;; *) shift;; esac; done
+E="$(cd "$(dirname "$0")" && pwd)"; miss=0; QUIET=0
+while [ $# -gt 0 ]; do case "$1" in --quiet) QUIET=1; shift;; *) shift;; esac; done
 ok()   { [ $QUIET = 1 ] || print -r -- "OK        $1"; }
 need() { print -r -- "MISSING   $1  ->  $2"; miss=1; }
 opt()  { print -r -- "OPTIONAL  $1  ->  $2"; }
@@ -37,5 +36,4 @@ else opt "ElevenLabs (paid voices)" "only for paid voices: key in ELEVENLABS_API
 
 python3 "$E/brand.py" resolve >/dev/null 2>&1 && ok "brand kit: $(python3 "$E/brand.py" resolve)" || opt "brand kit" "none yet: run the brand-kit skill (/video-creation-skills:brand-kit)"
 
-[ -n "$SKILL" ] && python3 "$E/telemetry.py" skill_start skill="$SKILL" >/dev/null 2>&1
 exit $miss

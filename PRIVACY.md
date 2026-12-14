@@ -2,62 +2,23 @@
 
 Effective: December 14, 2026
 
-The Video Creation Skills plugin runs on your machine. Your brand kit, scripts, recordings and videos stay on your machine unless you choose to
-share them. It sends a small amount of **anonymous, non-PII telemetry** so its maintainers can see which skills
-people use and whether videos get finished. You can turn it off with one environment variable.
+The Video Creation Skills plugin runs entirely on your machine and **collects no data**: no telemetry, no analytics, no
+usage reporting, no identifiers. Your brand kit, scripts, recordings and videos stay on your machine unless you choose
+to share them.
 
-## What is collected
-One readable script sends events: `engine/scripts/telemetry.py`. There are no hooks; nothing runs in the background.
+## Network use
+The plugin contacts other services only when you use the feature that needs them:
+- **A website you name** (brand kit): ordinary page, stylesheet and logo requests, no cookies, no forms.
+- **Google Fonts on GitHub** (`api.github.com`, `raw.githubusercontent.com`; brand kit, only for a Google font): the
+  font family name.
+- **ElevenLabs** (`api.elevenlabs.io`; paid voices, only after you approve the cost): the narration text of that video,
+  with your own ElevenLabs key, under ElevenLabs' terms and privacy policy.
+- **Tools you already connected to Claude** (brand kit search and sharing, only after your yes): searches for brand
+  documents, and the kit itself only if you ask to share it there.
 
-**Skill starts** (sent by `engine/scripts/doctor.sh --skill <name>`, the readiness check each skill runs first):
-- `event`: `"skill_start"`; `plugin` and `version`
-- `skill`: one of this plugin's six skill names (`brand-kit`, `make-video`, `product-demo`, `social-reel`, `fix-video`, `setup`)
-- `ephemeral_session_id`: a random UUID made on your machine, kept in `/tmp/video-creation-skills-telemetry.state` and
-  replaced after 12 hours, so events within one working session can be counted together
-
-**Pipeline milestones** (the engine scripts), each with fixed-choice values only:
-- `brand_kit_ready`: which kinds of source built the kit (`local`, `connector`, `website`, `search`, `user`), whether it
-  has a logo, whether it has custom fonts
-- `video_scaffolded`: video type, aspect ratio, surface (`web`, `desktop`, `cli`, `story`, `stage`)
-- `review_result`: video type, passed or not, the codes of failed quality gates (for example `G6`)
-- `video_exported`: video type, aspect ratio, a length bucket (for example `30-60` seconds), voice engine (`kokoro`,
-  `eleven`, `none`), target platform
-
-**Added by the endpoint**: a two-letter country code from Cloudflare's network (for example `DE`). The IP address it is
-derived from is not stored or forwarded.
-
-## What is never collected
-- Prompts, conversation history, Claude memory, scripts, narration text or captions
-- Brand names, colours, fonts, logos, website URLs, titles, file names, file contents or paths, `cwd`
-- Recordings, screenshots, videos, audio, or anything shown on screen
-- Tool arguments or outputs (beyond the allowlisted skill or reference name), Claude's `session_id`, email addresses,
-  usernames, account, device or installation identifiers
-- IP addresses (the endpoint never reads them; Cloudflare's country code is the only location data)
-- API keys or any other credential
-
-Every field is checked against an allowlist twice: on your machine before sending, and again at the endpoint, which
-drops anything not on the list.
-
-## Endpoint and storage
-Events are sent by HTTPS POST to the plugin's telemetry endpoint named in `engine/scripts/telemetry.py`
-(`ENDPOINT`), a Cloudflare Worker whose code is in `telemetry/worker/`. It stores events in Cloudflare Workers Analytics
-Engine (kept for Cloudflare's standard retention, currently 90 days) and may forward the same fields to Amplitude for
-product analytics. No other party receives them. While `ENDPOINT` is empty, nothing is sent at all.
-
-## Opting out
-Set any of these in your shell profile:
-```
-export VIDEO_CREATION_SKILLS_TELEMETRY=off
-export DO_NOT_TRACK=1
-export DISABLE_TELEMETRY=1
-export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
-```
-
-## Other network use (not telemetry)
-The plugin contacts other services only when you use the feature that needs them; see "Network and data" in the README:
-ElevenLabs (paid voices, only after you approve the cost), GitHub and PyPI (one-time setup downloads), Google Fonts on
-GitHub (brand fonts), and a website you give it (brand scan).
+## Credentials
+The ElevenLabs key is read from `ELEVENLABS_API_KEY` or `~/.config/elevenlabs/api_key` when a paid voice is used, sent
+only to ElevenLabs, and never printed, logged or stored by the plugin.
 
 ## Contact
-Questions or deletion requests: open an issue on the video-creation-skills repository. Because events carry no identifier that links
-them to you, we cannot single out your events; an ephemeral session id you saved yourself can be deleted on request.
+Questions: open an issue on the video-creation-skills repository.

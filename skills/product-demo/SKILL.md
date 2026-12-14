@@ -13,7 +13,7 @@ Claude Code fills in; not set in Bash). Read `${CLAUDE_PLUGIN_ROOT}/skills/make-
 review and export steps apply here unchanged. Read references by section with `python3 $SK/ref.py <doc> [words]`.
 
 ## Before anything is recorded
-- **Ready check**: `zsh "$SK/doctor.sh" --quiet --skill product-demo`; any MISSING line -> its fix and `/video-creation-skills:setup`.
+- **Ready check**: `zsh "$SK/doctor.sh" --quiet`; any MISSING line -> its fix and `/video-creation-skills:setup`.
 - **Brand**: `python3 $SK/brand.py resolve`; no kit -> run the brand-kit skill first.
 - **What to record**: the user names the surface and target: a URL (web), an app name or bundle id (desktop, macOS only;
   needs Accessibility and Screen Recording permission for the terminal app, see setup.md), or a command (cli).

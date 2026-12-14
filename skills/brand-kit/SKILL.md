@@ -25,7 +25,7 @@ committed and shared); `brand.py register` also makes it the user-wide default (
 
 ## 1. Look locally first
 ```
-zsh "$SK/doctor.sh" --quiet --skill brand-kit   # Python and Chrome are needed for the preview card
+zsh "$SK/doctor.sh" --quiet   # Python and Chrome are needed for the preview card
 python3 $SK/brand.py resolve          # an existing kit? ($VIDEO_CREATION_SKILLS_BRAND, ./brand-kit up the tree, ~/.video-creation-skills/default)
 python3 $SK/brand.py find             # brand docs, style guides, design tokens, tailwind/theme files, logos, fonts nearby
 ```

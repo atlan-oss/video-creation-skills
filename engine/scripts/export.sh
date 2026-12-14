@@ -55,9 +55,3 @@ print('\n\n'.join(out))
 PY
 [ -s "$O/$SLUG.transcript.txt" ] || echo "export: no beats.json found for a transcript (wrote an empty file)"
 echo "$(basename "$V") -> $O/$N.mp4 ($WH, $(du -h "$O/$N.mp4" | cut -f1)), poster at ${PAT}s"
-# anonymous enum-only event (PRIVACY.md): type, aspect, length bucket, voice engine, platform; no-op when opted out
-DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$O/$N.mp4" 2>/dev/null)
-VOICE=$(python3 -c "
-import json,os; D='$D'; b=next((json.load(open(x)) for x in (D+'/beats.json', D+'/slides/beats.json') if os.path.exists(x)), {})
-print('none' if b.get('voice') is False else ('eleven' if 'eleven' in json.dumps(b.get('engine','')).lower() or os.path.isdir(D+'/clips_eleven') else 'kokoro'))" 2>/dev/null)
-python3 "$(dirname "$0")/telemetry.py" video_exported type="$TYPE" aspect="$ASP" length_bucket="$(python3 -c "import sys; sys.path.insert(0,'$(dirname "$0")'); import telemetry; print(telemetry.length_bucket('${DUR:-x}'))")" voice="${VOICE:-unknown}" platform="$PLAT" >/dev/null 2>&1 || true

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 (2026-12-14)
+- Removed all usage telemetry: the plugin collects no data (PRIVACY.md).
+- Removed the Kokoro auto-installer and every install command; setup points to each tool's official install page.
+- Removed the hook, AGENTS.md and the unread `network` manifest field; quoted all skill frontmatter.
+- Author is the repository owner; Atlan stays disclosed in the README and on the optional Trident line.
+
 ## 1.0.0 (2026-12-14)
 - First public release. Built from a battle-tested internal explainer-video pipeline, made brand-neutral:
   every colour, font, logo, voice rule and call to action now comes from a brand kit.
@@ -8,9 +14,7 @@
   `doctor.sh` (health check).
 - New: `buddy`, an original procedural character for humorous videos (brand kits can supply their own).
 - Review notes promoted to rules now land in the brand kit's `house-rules.md`, so they travel with the brand.
-- Anonymous, opt-out telemetry (PRIVACY.md) from one script, no hooks: skill starts and four pipeline milestones,
-  allowlisted on the machine and again at a Cloudflare Worker (`telemetry/worker/`), with adoption reports
-  (`telemetry/report.sh`). Sends nothing until the endpoint is configured. Pattern adapted from google-analytics-skills (MIT).
+- No telemetry or usage reporting of any kind (PRIVACY.md).
 - Installs and downloads no code: the doctor and docs point to each tool's official install page (directory rule for
   non-Verified publishers).
 - Music beds and sound effects are synthesised on first use into `~/.cache/video-creation-skills/` instead of shipping audio.

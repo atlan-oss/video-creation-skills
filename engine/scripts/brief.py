@@ -457,9 +457,7 @@ def main():
             except ValueError: over['intent'] = {'why': a.intent}
             over['intent']['type'] = ty; over['type_from'] = over['intent'].get('type_from', 'intent')
         if base and base.get('type') != ty: base = dict(base, look=None)     # a draft's look belongs to its own type
-        b = scaffold(a.dir, ty, a.fmt or (base or {}).get('aspect'), a.seed, a.title, a.kicker, a.cta, a.force, over, base, look=a.look)
-        import telemetry   # anonymous enum-only event (PRIVACY.md); no-op when opted out
-        telemetry.emit('video_scaffolded', type=ty, aspect=(b or {}).get('aspect', 'unknown'), surface=a.surface or 'stage')
+        scaffold(a.dir, ty, a.fmt or (base or {}).get('aspect'), a.seed, a.title, a.kicker, a.cta, a.force, over, base, look=a.look)
 
 
 if __name__ == '__main__':

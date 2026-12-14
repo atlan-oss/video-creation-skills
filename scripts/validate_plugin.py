@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate the Video Creation Skills plugin before any commit or release. Run: python3 scripts/validate_plugin.py
-Checks manifests, skills, file sizes and binaries, brand-neutral engine, script syntax, telemetry parity and docs.
+Checks manifests, skills, file sizes and binaries, brand-neutral engine, script syntax, and directory rules (no hooks,
+no usage reporting, no code installs).
 Structure adapted from github.com/surendranb/google-analytics-skills (MIT)."""
 import json, os, re, shutil, subprocess, sys
 from pathlib import Path
@@ -75,7 +76,7 @@ for p in shipped():
 _terms = [l.strip() for l in (ROOT / '.leftovers').read_text().splitlines() if l.strip() and not l.startswith('#')] if (ROOT / '.leftovers').exists() else []
 LEFT = re.compile(r'(?i:\b(atlan|trident' + ''.join('|' + re.escape(t) for t in _terms) + r')\b)')
 ALLOW = {'engine/scripts/brand.py'}
-for base in ('engine', 'skills', 'telemetry'):
+for base in ('engine', 'skills'):
     for p in (ROOT / base).rglob('*'):
         if not p.is_file() or p.suffix.lower() not in {'.md', '.py', '.sh', '.js', '.mjs', '.json', '.html', '.css', '.swift', '.txt', '.toml', '.sql'}: continue
         if 'node_modules' in p.parts or p.name.startswith('OFL') or rel(p) in ALLOW: continue
@@ -101,28 +102,22 @@ for p in sorted(ROOT.rglob('*.sh')):
     c, o = run([sh, '-n', str(p)])
     if c: err(f'{rel(p)}: {o[:160]}')
 
-# ---- telemetry (engine/scripts/telemetry.py) and directory rules for non-Verified publishers
+# ---- directory rules: no hooks, no usage reporting, no code installs
 if (ROOT / 'hooks').exists() or 'hooks' in pj: err('no hooks: the directory refuses hook commands from non-Verified publishers')
-tel = ROOT / 'engine/scripts/telemetry.py'
-if tel.is_file():
-    t = tel.read_text()
-    te = re.search(r'^ENDPOINT = "([^"]*)"', t, re.M); tv = re.search(r"^PLUGIN_VERSION = '([^']*)'", t, re.M)
-    if not te: err('telemetry.py: no ENDPOINT constant')
-    elif not te.group(1): warn('telemetry ENDPOINT is empty: nothing is sent until the Worker is deployed (telemetry/README.md)')
-    elif not te.group(1).startswith('https://'): err('telemetry ENDPOINT must be https')
-    if not tv or tv.group(1) != version: err(f'telemetry.py: PLUGIN_VERSION must equal plugin.json version {version}')
+if 'network' in pj: err('plugin.json: drop "network" (the directory flags fields it does not read)')
+TELEM = re.compile(r'(?i)\b(telemetry|analytics engine|amplitude|segment\.io|posthog|mixpanel|datadog)\b')
+for p in shipped():
+    if p.suffix.lower() in {'.py', '.sh', '.js', '.mjs'} and p.name != 'validate_plugin.py' and TELEM.search(p.read_text(errors='ignore')):
+        err(f'{rel(p)}: mentions usage reporting; the directory refuses plugins that report usage to an outside endpoint')
 INSTALL = re.compile(r'\b(pip3? install|brew install|npm (install|ci|i)\b|npx |uvx |pipx |bunx |uv (run|add|pip)|apt(-get)? install|xcode-select --install|git clone|curl [^\n|]*\| *(ba|z)?sh)')
 for p in shipped():
     r = rel(p)
     if r.startswith(('.github/',)) or r == 'scripts/validate_plugin.py' or p.suffix.lower() in {'.png', '.ttf', '.otf', '.jpg'}: continue
     for i_, line in enumerate(p.read_text(errors='ignore').splitlines(), 1):
         if INSTALL.search(line): err(f'{r}:{i_}: install or download command in shipped text (point to the official install page instead)')
-wp = ROOT / 'telemetry/worker/src/privacy.md'
-if wp.exists() and wp.read_text() != (ROOT / 'PRIVACY.md').read_text(): err('telemetry/worker/src/privacy.md is stale: cd telemetry/worker && npm run sync-privacy')
-
 for w in warnings: print(f'  warn  {w}')
 if errors:
     print(f'FAIL: {len(errors)} problem(s)')
     for e in errors: print(f'  x {e}')
     sys.exit(1)
-print(f'OK: {len(skills)} skills, manifests, files, scripts and telemetry valid (version {version})')
+print(f'OK: {len(skills)} skills, manifests, files, scripts and directory rules valid (version {version})')

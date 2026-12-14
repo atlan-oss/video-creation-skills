@@ -1687,9 +1687,6 @@ def main():
     bad = [g for g in rep['gates'].values() if g['status'] == 'fail' or (g['status'] == 'warn' and not a.warn_ok)]
     for f_ in glob.glob(os.path.join(tmpd, '*')): os.remove(f_)
     os.rmdir(tmpd)
-    import telemetry   # anonymous: the video type and failing gate codes only (PRIVACY.md)
-    telemetry.emit('review_result', type=(BRIEF or {}).get('type', 'unknown') if 'BRIEF' in globals() else 'unknown', passed=not bad,
-                   failed_gates=[k.split()[0] for k, g in rep['gates'].items() if g['status'] == 'fail'])
     sys.exit(1 if bad else 0)
 
 if __name__ == '__main__':

@@ -11,7 +11,7 @@ The short-form entry to the video pipeline.
 Read `${CLAUDE_PLUGIN_ROOT}/skills/make-video/SKILL.md` once: its brand gate, rules, review and export apply here. Then read
 `python3 $SK/ref.py styles "reel"` and `python3 $SK/ref.py styles "short"` for the type you pick.
 
-First: `zsh "$SK/doctor.sh" --quiet --skill social-reel` (any MISSING line -> its fix and `/video-creation-skills:setup`).
+First: `zsh "$SK/doctor.sh" --quiet` (any MISSING line -> its fix and `/video-creation-skills:setup`).
 
 ## Pick the type by intent
 - **Narrated short** (a voice explains one idea in 20-45 s): `--type short-vertical`, aspect 9:16 (or `--format 1x1|4x5`).

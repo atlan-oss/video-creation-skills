@@ -27,7 +27,7 @@ feedback in your own words. The rest of this file is written for Claude.
   seconds held after a beat. *EDL*: the cut list that retimes a recording to the voice.
 
 ## 0. Ready check, then brand
-`zsh "$SK/doctor.sh" --quiet --skill make-video` once per conversation: any MISSING line -> tell the user the one-line fix and to run
+`zsh "$SK/doctor.sh" --quiet` once per conversation: any MISSING line -> tell the user the one-line fix and to run
 `/video-creation-skills:setup`, and stop. Then the brand:
 `python3 $SK/brand.py resolve` must print a kit folder before step 2. Exit 3 (no kit): run the **brand-kit** skill now
 (it looks locally, then searches, then asks), then continue. With a kit, read its `tone.md` and `house-rules.md` once:

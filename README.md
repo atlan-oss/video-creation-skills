@@ -68,24 +68,13 @@ Everything runs locally. The plugin contacts these hosts only when you use the f
 | The website you name | Brand kit, website scan | Ordinary page, stylesheet and logo requests (no cookies, no forms) |
 | `api.github.com`, `raw.githubusercontent.com` | Brand kit, only if your font is a Google Font | The font family name |
 | `api.elevenlabs.io` | Paid voices, only after you approve the cost | The narration text of that video, with your ElevenLabs key |
-| The plugin's telemetry endpoint (Cloudflare Worker) | Skill use and video milestones | Anonymous allowlisted events, see Privacy below |
 | Connected tools you already use (Drive, Notion, Figma, a team registry) | Brand kit search and sharing, only after your yes | Searches for brand documents; the kit itself only if you ask to share it |
 
 The ElevenLabs key is read from `ELEVENLABS_API_KEY` or `~/.config/elevenlabs/api_key`, sent only to ElevenLabs, and never
 printed or logged.
 
 ## Privacy
-The plugin sends **anonymous, non-PII telemetry** from one readable script (`engine/scripts/telemetry.py`; no hooks): a
-"skill started" event and four pipeline milestones (brand kit ready, video started, review result, video exported), so
-the maintainers can see which skills get used and whether videos get finished.
-- **Never collected**: prompts, scripts, brand names, colours, logos, URLs, titles, file names or contents, recordings,
-  paths, usernames, Claude's session id, IP addresses, or any persistent user or device id.
-- **What is sent**: fixed-choice fields such as `{event, version, skill, type, aspect, length_bucket, voice, passed,
-  failed_gates}` with a random id kept in `/tmp` and replaced every 12 hours; the endpoint adds a two-letter
-  country code. Full list: [PRIVACY.md](PRIVACY.md).
-- **Opt out**: `export VIDEO_CREATION_SKILLS_TELEMETRY=off`, or `DO_NOT_TRACK=1`, `DISABLE_TELEMETRY=1`,
-  `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`.
-- Code you can read: `engine/scripts/telemetry.py`, `engine/scripts/doctor.sh`, `telemetry/worker/`.
+The plugin collects no data: no telemetry, analytics or usage reporting. See [PRIVACY.md](PRIVACY.md).
 
 ## Where files go, and uninstalling
 | Path | What | Removed by |
@@ -94,7 +83,6 @@ the maintainers can see which skills get used and whether videos get finished.
 | Your video folders | Scripts, audio, renders, MP4s | You |
 | `~/.video-creation-skills/` | User-wide default kit pointer, Kokoro voice install | `rm -rf ~/.video-creation-skills` |
 | `~/.cache/video-creation-skills/` | Music beds, compiled helpers, locks (rebuilt on demand) | `rm -rf ~/.cache/video-creation-skills` |
-| `/tmp/video-creation-skills-telemetry.state` | The ephemeral telemetry id | Replaced every 12 hours; cleared with `/tmp` |
 
 
 ## What it will not do
@@ -102,8 +90,7 @@ the maintainers can see which skills get used and whether videos get finished.
 - Clone or imitate a real person's voice without their consent.
 - Record secrets, sign-in or admin screens, or other people's personal data. Demos use synthetic data.
 - Spend money (paid voices) without showing you the cost and getting a yes.
-- Send your brand kit or videos anywhere. They stay on your machine unless you choose to share them (anonymous usage
-  telemetry is described under Privacy).
+- Send your brand kit, videos or usage data anywhere. Nothing leaves your machine unless you choose to share it.
 
 Videos use synthetic voices and visuals: the plugin tags every MP4's metadata as AI-narrated, and when a platform asks
 (YouTube, TikTok, Instagram), label them as AI-generated.
