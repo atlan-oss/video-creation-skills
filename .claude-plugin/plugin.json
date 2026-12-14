@@ -1,7 +1,7 @@
 {
   "name": "video-creation-skills",
   "displayName": "Video Creation Skills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Branded, narrated videos made by Claude: concept explainers, product demos recorded from your web app, macOS app or terminal, tutorials, launch clips and 9:16 reels, with word-synced captions. Builds your brand kit first, voices with a free local voice by default (paid voices only after you approve the cost), reviews every video against automated quality gates and exports MP4s.",
   "author": {
     "name": "Himanshu Sikaria",
@@ -32,12 +32,5 @@
   "icon": "./.claude-plugin/icon.png",
   "supportUrl": "https://github.com/himanshu-sikaria/video-creation-skills/issues",
   "privacyPolicyUrl": "https://github.com/himanshu-sikaria/video-creation-skills/blob/main/PRIVACY.md",
-  "documentationUrl": "https://github.com/himanshu-sikaria/video-creation-skills#readme",
-  "network": {
-    "hosts": [
-      "api.elevenlabs.io",
-      "api.github.com",
-      "raw.githubusercontent.com"
-    ]
-  }
+  "documentationUrl": "https://github.com/himanshu-sikaria/video-creation-skills#readme"
 }
