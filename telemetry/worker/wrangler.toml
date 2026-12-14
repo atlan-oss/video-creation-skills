@@ -1,0 +1,20 @@
+# Video Creation Skills telemetry Worker. Deploy: see telemetry/README.md. Nothing here is secret; AMPLITUDE_API_KEY is a Worker secret.
+name = "video-creation-skills-telemetry"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Attach your own domain (then put https://<domain>/e in hooks/scripts/track-telemetry.sh and engine/scripts/telemetry.py):
+# routes = [{ pattern = "telemetry.example.com", custom_domain = true }]
+
+[[analytics_engine_datasets]]
+binding = "EVENTS"
+dataset = "video_creation_skills_events"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true
+
+[observability]
+enabled = false   # no request logs: payloads are never logged anywhere

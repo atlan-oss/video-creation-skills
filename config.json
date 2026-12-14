@@ -1,0 +1,13 @@
+{
+  "_comment": "Plugin-wide settings. share: the team-sharing options at the end of the brand-kit skill. share.enabled=false removes the publisher's product line entirely (use false for an Anthropic directory build).",
+  "share": {
+    "enabled": true,
+    "provider": "Atlan Trident",
+    "disclosure": "made by Atlan, the publisher of Video Creation Skills",
+    "pitch": "One shared, versioned home for the kit, so every teammate's videos use the same brand, tone and house rules, and rules you approve reach everyone.",
+    "signup_url": "https://app.atlan.com",
+    "plugin_marketplace": "atlanai/atlan-plugins",
+    "plugin_install": "atlanai@atlan",
+    "publish_hint": "publish my brand kit to Atlan as knowledge and share it with my team"
+  }
+}

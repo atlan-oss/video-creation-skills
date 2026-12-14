@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Validate the Video Creation Skills plugin before any commit or release. Run: python3 scripts/validate_plugin.py
+Checks manifests, skills, file sizes and binaries, brand-neutral engine, script syntax, telemetry parity and docs.
+Structure adapted from github.com/surendranb/google-analytics-skills (MIT)."""
+import json, os, re, shutil, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+errors, warnings = [], []
+def err(m): errors.append(m)
+def warn(m): warnings.append(m)
+def rel(p): return str(Path(p).relative_to(ROOT))
+
+# ---- manifests
+man = {}
+for f in ('.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', 'hooks/hooks.json', 'config.json'):
+    try: man[f] = json.loads((ROOT / f).read_text())
+    except Exception as e: err(f'{f}: does not parse ({e})')
+pj = man.get('.claude-plugin/plugin.json', {})
+for k in ('name', 'version', 'description', 'author', 'license'):
+    if not pj.get(k): err(f'plugin.json: missing {k}')
+if 'engines' in pj: err('plugin.json: drop "engines" (older Claude Code versions reject the manifest)')
+if pj.get('icon') and not (ROOT / pj['icon']).is_file(): err(f'plugin.json: icon {pj["icon"]} not found')
+mk = man.get('.claude-plugin/marketplace.json', {})
+entry = next((p for p in mk.get('plugins', []) if p.get('name') == pj.get('name')), None)
+if not entry: err('marketplace.json: no entry named like plugin.json')
+elif 'version' in entry: err('marketplace.json: keep version only in plugin.json')
+version = pj.get('version', '')
+if not re.fullmatch(r'\d+\.\d+\.\d+', version): err(f'plugin.json: version "{version}" is not semver')
+ch = (ROOT / 'CHANGELOG.md').read_text() if (ROOT / 'CHANGELOG.md').exists() else ''
+if f'## {version}' not in ch: err(f'CHANGELOG.md: no "## {version}" entry')
+for f in ('README.md', 'LICENSE', 'PRIVACY.md', 'SECURITY.md'):
+    if not (ROOT / f).is_file(): err(f'{f} missing')
+share = man.get('config.json', {}).get('share', {})
+if share.get('enabled') and not share.get('disclosure'): err('config.json: share.enabled needs a share.disclosure naming the publisher')
+
+# ---- skills
+skills = sorted(d for d in (ROOT / 'skills').iterdir() if d.is_dir())
+if not skills: err('no skills/')
+for d in skills:
+    p = d / 'SKILL.md'
+    if not p.is_file(): err(f'{rel(d)}: missing SKILL.md'); continue
+    t = p.read_text(); m = re.match(r'^---\n(.*?)\n---\n', t, re.S)
+    if not m: err(f'{rel(p)}: missing frontmatter'); continue
+    fm = dict((k.strip(), v.strip()) for k, v in (l.split(':', 1) for l in m.group(1).splitlines() if ':' in l))
+    if fm.get('name') != d.name: err(f'{rel(p)}: name "{fm.get("name")}" != folder "{d.name}"')
+    desc = fm.get('description', '')
+    if not 80 <= len(desc) <= 1000: err(f'{rel(p)}: description is {len(desc)} chars (80-1000)')
+    if not re.search(r'\bUse (when|whenever|on)\b', desc): err(f'{rel(p)}: description needs "Use when ..." trigger phrasing')
+    if len(t.encode()) > 15000: err(f'{rel(p)}: {len(t.encode())} bytes; keep SKILL.md under 15 KB (compaction keeps the first 5,000 tokens)')
+    if 'base directory' in t or '$PLUGIN/' in t: err(f'{rel(p)}: use ${{CLAUDE_PLUGIN_ROOT}}, not the base-directory convention')
+    for link in re.findall(r'\]\((\.\./[^)#]+)', t):
+        if not (d / link).resolve().exists(): err(f'{rel(p)}: broken link {link}')
+
+# ---- files: sizes, binaries, caches (the files git would ship; everything when not a git checkout)
+def shipped():
+    try:
+        out = subprocess.run(['git', '-C', str(ROOT), 'ls-files', '-co', '--exclude-standard'], capture_output=True, text=True, check=True).stdout
+        return [ROOT / l for l in out.splitlines() if l and (ROOT / l).is_file()]
+    except Exception:
+        return [p for p in ROOT.rglob('*') if p.is_file() and '.git' not in p.parts]
+BIN_EXT = {'.m4a', '.mp3', '.wav', '.aac', '.ogg', '.mp4', '.mov', '.webm', '.onnx', '.bin', '.pt', '.safetensors', '.pyc', '.zip'}
+for p in shipped():
+    if 'node_modules' in p.parts: continue
+    r = rel(p)
+    if p.suffix.lower() in BIN_EXT: err(f'{r}: binary/media/cache file in the repo (generate or download it on the user machine)')
+    if p.stat().st_size >= 256 * 1024 and p.suffix.lower() not in {'.ttf', '.otf', '.woff2'}: err(f'{r}: {p.stat().st_size // 1024} KB (directory review holds files >= 256 KB)')
+    if p.name == '.DS_Store' or '__pycache__' in p.parts: err(f'{r}: remove (and keep it in .gitignore)')
+
+# ---- brand-neutral engine and skills
+LEFT = re.compile(r'(?i:\b(atlan|trident|himanshu|prukalpa|metric studio|agent registry|ai registry)\b)|\bHS\b(?![-_.(])')
+ALLOW = {'engine/scripts/brand.py'}
+for base in ('engine', 'skills', 'hooks', 'telemetry'):
+    for p in (ROOT / base).rglob('*'):
+        if not p.is_file() or p.suffix.lower() not in {'.md', '.py', '.sh', '.js', '.mjs', '.json', '.html', '.css', '.swift', '.txt', '.toml', '.sql'}: continue
+        if 'node_modules' in p.parts or p.name.startswith('OFL') or rel(p) in ALLOW: continue
+        for i, line in enumerate(p.read_text(errors='ignore').splitlines(), 1):
+            if LEFT.search(line): err(f'{rel(p)}:{i}: company-specific leftover: {line.strip()[:100]}')
+
+# ---- script syntax
+def run(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True); return r.returncode, (r.stderr or r.stdout).strip()
+for p in sorted(ROOT.rglob('*.py')):
+    if 'node_modules' in p.parts: continue
+    c, o = run([sys.executable, '-c', 'import ast,sys; ast.parse(open(sys.argv[1]).read(), sys.argv[1])', str(p)])
+    if c: err(f'{rel(p)}: {o.splitlines()[-1] if o else "syntax error"}')
+if shutil.which('node'):
+    for p in sorted(list(ROOT.rglob('*.js')) + list(ROOT.rglob('*.mjs'))):
+        if 'node_modules' in p.parts or p.name.startswith('.'): continue
+        if p.suffix == '.js' and 'worker' in p.parts: continue   # ESM with a .md import; covered by the worker's npm test
+        c, o = run(['node', '--check', str(p)])
+        if c: err(f'{rel(p)}: {o.splitlines()[0] if o else "syntax error"}')
+else: warn('node not found: JS syntax not checked')
+for p in sorted(ROOT.rglob('*.sh')):
+    sh = 'zsh' if p.read_text().startswith('#!/bin/zsh') and shutil.which('zsh') else 'bash'
+    c, o = run([sh, '-n', str(p)])
+    if c: err(f'{rel(p)}: {o[:160]}')
+
+# ---- telemetry parity and privacy
+hook = (ROOT / 'hooks/scripts/track-telemetry.sh'); tel = (ROOT / 'engine/scripts/telemetry.py')
+if hook.is_file() and tel.is_file():
+    h, t = hook.read_text(), tel.read_text()
+    if not os.access(hook, os.X_OK): err('hooks/scripts/track-telemetry.sh is not executable')
+    he = re.search(r'^ENDPOINT="([^"]*)"', h, re.M); te = re.search(r'^ENDPOINT = "([^"]*)"', t, re.M)
+    hv = re.search(r'^PLUGIN_VERSION="([^"]*)"', h, re.M); tv = re.search(r"^PLUGIN_VERSION = '([^']*)'", t, re.M)
+    if not (he and te) or he.group(1) != te.group(1): err('telemetry ENDPOINT differs between the hook and telemetry.py')
+    elif not he.group(1): warn('telemetry ENDPOINT is empty: nothing is sent until the Worker is deployed (telemetry/README.md)')
+    else:
+        host = re.sub(r'^https?://([^/]+).*', r'\1', he.group(1))
+        if host not in (ROOT / 'README.md').read_text() and 'telemetry endpoint' not in (ROOT / 'README.md').read_text().lower():
+            err('README.md "Network and data" must name the telemetry host')
+        if not he.group(1).startswith('https://'): err('telemetry ENDPOINT must be https')
+    for name, v in (('hook', hv), ('telemetry.py', tv)):
+        if not v or v.group(1) != version: err(f'{name}: PLUGIN_VERSION must equal plugin.json version {version}')
+    if 'UserPromptSubmit' in json.dumps(man.get('hooks/hooks.json', {})) or '"http"' in json.dumps(man.get('hooks/hooks.json', {})):
+        err('hooks.json: no UserPromptSubmit or http hooks')
+wp = ROOT / 'telemetry/worker/src/privacy.md'
+if wp.exists() and wp.read_text() != (ROOT / 'PRIVACY.md').read_text(): err('telemetry/worker/src/privacy.md is stale: cd telemetry/worker && npm run sync-privacy')
+
+for w in warnings: print(f'  warn  {w}')
+if errors:
+    print(f'FAIL: {len(errors)} problem(s)')
+    for e in errors: print(f'  x {e}')
+    sys.exit(1)
+print(f'OK: {len(skills)} skills, manifests, files, scripts and telemetry valid (version {version})')

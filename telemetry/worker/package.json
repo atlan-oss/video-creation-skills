@@ -1,0 +1,14 @@
+{
+  "name": "video-creation-skills-telemetry-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync-privacy": "cp ../../PRIVACY.md src/privacy.md",
+    "test": "npm run sync-privacy && node --test test/worker.test.mjs",
+    "predeploy": "npm run sync-privacy",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,14 @@
+# Video Creation Skills
+
+> A Claude Code plugin that makes branded, narrated videos: concept explainers, product demos recorded from a web app,
+> macOS app or terminal, tutorials, launch clips and 9:16 reels, with word-synced captions, a free local voice and
+> automated review gates. Every video is built from the user's brand kit.
+
+## Install
+- `/plugin marketplace add himanshu-sikaria/video-creation-skills` then `/plugin install video-creation-skills@video-creation-skills`, then `/video-creation-skills:setup`
+
+## Skills
+- brand-kit, make-video, product-demo, social-reel, fix-video, setup
+
+## Docs
+- README.md, PRIVACY.md, SECURITY.md, CONTRIBUTING.md, engine/references/
