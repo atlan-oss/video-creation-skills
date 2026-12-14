@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" {{HTML_ATTRS}}><head><meta charset="utf-8"><title>Humorous explainer</title>
+<link rel="stylesheet" href="engine/bundle.css"><link rel="stylesheet" href="engine/base.css"><link rel="stylesheet" href="engine/brand.css">
+<style>
+/* Humorous explainer: deadpan type, one absurd chart (bars that keep growing), hard cuts on the punchlines, the product
+   visible in the payoff. Comic timing lives in the script: a short beat of silence before the turn (raise its gap). */
+.absurd .fl.a{background:var(--focal)}
+</style></head><body>
+<div id="stage">
+
+{{INTRO}}
+
+<section class="scene" data-beats="escalate" data-tr="cut"><div class="kb">
+  <div class="kicker" data-at="escalate_0">It gets worse</div>
+  <h2 class="kt-block" data-kt="escalate_0" data-kt-fx="slam" style="font-size:var(--t-title)">Then it gets worse.</h2>
+  <div class="bars absurd" data-at="escalate_1">
+    <div class="bar"><span>Normal</span><div class="tr"><div class="fl" data-grow="escalate_1@chart" data-v="20"></div></div></div>
+    <div class="bar"><span>This week</span><div class="tr"><div class="fl a" data-grow="escalate_1@should" data-v="100"></div></div></div>
+  </div>
+</div></section>
+
+<section class="scene" data-beats="turn"><div class="kb">
+  <div class="stmt"><div class="icon-tile" data-at="turn_0" data-fx="pop"><i class="ic" data-i="doc"></i></div>
+  <h2 data-at="turn_0" data-fx="slam">The real cause is <em>not</em> what they think.</h2></div>
+</div></section>
+
+<section class="scene" data-beats="payload"><div class="kb">
+  <div class="kicker" data-at="payload_0">The fix</div>
+  <div class="browser" data-at="payload_0@fix" data-fx="spring" style="width:min(1300px,100%)"><div class="bar"><i></i><i></i><i></i><span class="url">app.example.com</span></div>
+    <div class="screen" style="aspect-ratio:16/9"><img src="screen.png"></div></div>
+</div></section>
+
+{{OUTRO}}
+
+<div id="cap"></div>
+</div>
+<script src="envelope.js"></script><script src="engine/engine.js"></script><script src="engine/character.js"></script>
+</body></html>

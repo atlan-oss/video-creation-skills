@@ -1,0 +1,16 @@
+{
+ "_note": "Short vertical (9:16, 20-45 s). Frame 0 is the hook (readable muted). One claim. 8-12 words per sentence. Pop captions: 'emph' words and numbers turn the secondary colour. Last frame repeats the hook for the loop.",
+ "_runtime": "0:25 (70 words at 170 wpm)",
+ "beats": [
+  {"id": "hook", "q": "Why stop scrolling?", "value": "It names my pain", "next": "Say why it hurts",
+   "lines": [{"say": "Put the pain or the bold claim here.", "cap": "Put the pain or the bold claim here.", "emph": ["pain"]}]},
+  {"id": "problem", "q": "Why does it hurt?", "value": "I've been there", "next": "The one point",
+   "lines": [{"say": "Say why it hurts, in one short line.", "cap": "Say why it hurts, in one short line.", "emph": ["hurts"]}]},
+  {"id": "point", "q": "What's the fix?", "value": "One thing I can use", "next": "Prove it",
+   "lines": [{"say": "Here is the one point worth remembering.", "cap": "Here is the one point worth remembering.", "emph": ["one"]}]},
+  {"id": "proof", "q": "Is it real?", "value": "A number I believe", "next": "Tell me what to do",
+   "lines": [{"say": "Proof goes here, as one number.", "cap": "Proof goes here, as 1 number."}]},
+  {"id": "cta", "q": "What now?", "value": "One clear action", "next": "Loops back to the hook",
+   "lines": [{"say": "One call to action, then loop.", "cap": "One call to action, then loop."}]}
+ ]
+}

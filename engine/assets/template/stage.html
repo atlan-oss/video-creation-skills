@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Legacy minimal template. new_video.sh now scaffolds from assets/layouts/<type>/ (styles.md); this file is kept for hand-built stages. -->
+<html lang="en" data-fmt="16x9" data-theme="light" data-caps="box"><head><meta charset="utf-8"><title>Video</title>
+<link rel="stylesheet" href="engine/bundle.css"><link rel="stylesheet" href="engine/base.css"><link rel="stylesheet" href="engine/brand.css">
+<style>
+/* Scene-specific styles. base.css holds tokens, header, captions, .scene/.kb/.bgword/.kicker/h2; engine/brand.css (loaded
+   last) overrides the tokens with the brand kit's. Size for 1920x1080 on the house video scale: scene title 96px display
+   face 600 (h2), body 48-56px body face 500 (48px is the silent-viewing floor), eyebrow 28px mono face uppercase (.kicker). Diagram labels the voice also names may go
+   down to 28px; nothing smaller. Keep headlines inside the 192px title-safe inset, everything inside the 80px safe zone. */
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;margin-top:44px}
+.tile{border:1.5px solid var(--line);border-radius:16px;padding:26px 24px;min-height:220px}
+.tile b{display:block;font:700 40px/1 var(--display);color:var(--ink)}
+.tile.hot{border-color:color-mix(in srgb,var(--stop) calc(var(--on,0)*100%),var(--line))}
+.bars{display:grid;gap:20px;margin-top:44px;max-width:1500px}
+.bar{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:center;font-size:26px;color:var(--ink)}
+.tr{position:relative;height:56px;background:var(--panel);border-radius:8px}
+.fl{position:absolute;inset:0 auto 0 0;width:100%;transform-origin:left;transform:scaleX(0);border-radius:8px;background:var(--line-2)}
+.fl.a{background:var(--accent)}
+.vl{position:absolute;top:50%;transform:translateY(-50%);left:calc(var(--p,0)*100% + 14px);font:700 30px/1 var(--display);color:var(--ink)}
+</style></head><body>
+<div id="stage"><div id="prog"></div>
+<header class="mono"><b>Publication name</b><span>Video title</span></header>
+
+<!-- One <section class="scene"> per beat (or data-beats="b3,b4" to share one scene). data-tr: fade | push. Alternate them. -->
+<section class="scene" data-beats="b1" data-tr="fade"><div class="bgword">5</div><div class="kb">
+  <div class="kicker mono">Placeholder kicker: replace</div>
+  <h2 data-at="b1_0">Every sign-up goes through <em>five steps</em>.</h2>
+  <div class="cards">
+    <!-- data-at="<line>@<word>" makes an element enter when the voice says that word -->
+    <div class="tile" data-at="b1_0@five" data-fx="pop"><b>Sign up</b></div>
+    <div class="tile hot" data-at="b1_0@five" data-d="0.2" data-fx="pop" data-on="b1_1@four"><b>Verify</b></div>
+    <div class="tile" data-at="b1_0@five" data-d="0.4" data-fx="pop"><b>Profile</b></div>
+    <div class="tile" data-at="b1_0@five" data-d="0.6" data-fx="pop"><b>Invite</b></div>
+    <div class="tile" data-at="b1_0@five" data-d="0.8" data-fx="pop"><b>First win</b></div>
+  </div>
+</div></section>
+
+<section class="scene" data-beats="b2" data-tr="push"><div class="kb">
+  <div class="kicker mono">Placeholder: 1,200 sign-ups · one month</div>
+  <div class="bars">
+    <div class="bar" data-at="b2_0"><span>Without the checklist</span><div class="tr"><div class="fl" data-grow="b2_0@thirty" data-v="31.8"></div><div class="vl">31.8%</div></div></div>
+    <div class="bar" data-at="b2_1"><span>With the checklist</span><div class="tr"><div class="fl a" data-grow="b2_1@eighty" data-v="80.8"></div><div class="vl">about 81%</div></div></div>
+  </div>
+</div></section>
+
+<div id="cap"></div>
+</div>
+<script src="envelope.js"></script><script src="engine/engine.js"></script><script src="engine/character.js"></script>
+</body></html>

@@ -1,0 +1,39 @@
+{
+ "_note": "Source: <file#section>. Every claim below must be on that page. 'say' is voiced, 'cap' is the caption (digits allowed; keep the same word count as 'say' where you can).",
+ "gap": 1.6,
+ "beats": [
+  {
+   "id": "b1",
+   "lines": [
+    {
+     "say": "Every sign-up goes through five steps.",
+     "cap": "Every sign-up goes through five steps."
+    },
+    {
+     "say": "Four of them take under a minute.",
+     "cap": "Four of them take under a minute."
+    }
+   ],
+   "q": "What question does this beat answer for the viewer?",
+   "value": "Why that answer matters to them, in their words",
+   "next": "Why the next beat follows (last beat: why it ends here)"
+  },
+  {
+   "id": "b2",
+   "lines": [
+    {
+     "say": "Without the checklist, thirty-two percent finished.",
+     "cap": "Without the checklist, 31.8% finished."
+    },
+    {
+     "say": "With the checklist, about eighty-one.",
+     "cap": "With the checklist, about 81%."
+    }
+   ],
+   "q": "What question does this beat answer for the viewer?",
+   "value": "Why that answer matters to them, in their words",
+   "next": "Why the next beat follows (last beat: why it ends here)"
+  }
+ ],
+ "_story": "Before the script: give every beat q (the viewer's one question), value (why the answer matters to them) and next (why the next beat follows). check_story.py flags gaps and untranslated jargon; 'plain' maps a technical term to the words the viewer understands."
+}

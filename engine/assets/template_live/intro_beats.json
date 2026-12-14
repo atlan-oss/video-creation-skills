@@ -1,0 +1,20 @@
+{
+ "_note": "Opening-slide hook for a web demo, voiced separately so the recorded take keeps its sync. The slide shows the product name and promise; this line states the stake. Replace both lines with your own.",
+ "speed": 1.1,
+ "gap": 0.6,
+ "beats": [
+  {
+   "id": "t0",
+   "lines": [
+    {
+     "say": "Most budgets fall apart by the third week of the month.",
+     "cap": "Most budgets fall apart by the third week of the month."
+    },
+    {
+     "say": "So what keeps one on track?",
+     "cap": "So what keeps one on track?"
+    }
+   ]
+  }
+ ]
+}

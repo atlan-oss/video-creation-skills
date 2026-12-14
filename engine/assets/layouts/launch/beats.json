@@ -1,0 +1,70 @@
+{
+ "_note": "Launch / what's new (30-75 s). What changed (frame 0: the claim + the stake, brief hook_stake) > who it is for > 1-3 product screens, one claim each (add beats show2 / show3 and copy the show scene) > why now > remember + CTA. Big type, understated. Stills go in footage/, cropped to the named region with push margin (stage.html notes). External: every claim must be visible in the product shown or on the brand's own site (brand kit website); check the copy against the brand kit's banned words (brand.py / check_brand.py); a product with no public page yet ships internally (brief external_ok false) until it has one.",
+ "_runtime": "0:35 (90 words at 155 wpm)",
+ "beats": [
+  {
+   "id": "what",
+   "q": "What changed?",
+   "value": "I know in five words",
+   "next": "Who it is for",
+   "lines": [
+    {
+     "say": "Say what changed, in five words.",
+     "cap": "Say what changed, in five words."
+    }
+   ]
+  },
+  {
+   "id": "who",
+   "q": "Is it for me?",
+   "value": "It names my job",
+   "next": "Show it",
+   "lines": [
+    {
+     "say": "Name who it is for, and the pain it ends.",
+     "cap": "Name who it is for, and the pain it ends."
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "q": "What does it look like?",
+   "value": "I can picture using it",
+   "next": "Why now",
+   "lines": [
+    {
+     "say": "Show the one screen that proves it.",
+     "cap": "Show the one screen that proves it."
+    },
+    {
+     "say": "Point at the part that matters.",
+     "cap": "Point at the part that matters."
+    }
+   ]
+  },
+  {
+   "id": "whynow",
+   "q": "Why now?",
+   "value": "A reason to act this quarter",
+   "next": "What to remember",
+   "lines": [
+    {
+     "say": "Say why it matters now.",
+     "cap": "Say why it matters now."
+    }
+   ]
+  },
+  {
+   "id": "remember",
+   "q": "What do I remember?",
+   "value": "One line and one action",
+   "next": "Ends",
+   "lines": [
+    {
+     "say": "One line to remember, and where to see it.",
+     "cap": "One line to remember, and where to see it."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" {{HTML_ATTRS}}><head><meta charset="utf-8"><title>Tutorial</title>
+<link rel="stylesheet" href="engine/bundle.css"><link rel="stylesheet" href="engine/base.css"><link rel="stylesheet" href="engine/brand.css">
+<style>
+/* Tutorial: step counter, commands in large type (.term), screenshots in a browser frame with one hotspot, rail layout numbers
+   the chapters. Real-time feel: no fancy transitions inside a step. */
+.need{display:flex;gap:24px;margin-top:40px;flex-wrap:wrap}
+.shot{width:min(1300px,100%);margin-top:30px}.shot .screen{aspect-ratio:16/9}
+.ph{position:absolute;inset:0;display:grid;place-items:center;font:500 28px var(--mono);color:var(--muted);background:var(--tint)}
+</style></head><body>
+<div id="stage"><div id="prog"></div>
+
+{{INTRO}}
+
+<section class="scene" data-beats="before"><div class="kb">
+  <div class="kicker" data-at="before_0">Before you start</div>
+  <h2 data-at="before_0">You need <em>two things</em>.</h2>
+  <div class="need"><span class="chip" data-at="before_0@access" data-fx="pop">Access</span><span class="chip" data-at="before_0@terminal" data-d="-0.5" data-fx="pop">A terminal</span></div>
+</div></section>
+
+<section class="scene" data-beats="step1"><div class="kb">
+  <div class="step" data-at="step1_0"><b>1</b>Install</div>
+  <div class="term" style="margin-top:36px" data-at="step1_0@run"><span class="p">$ </span><span data-at="step1_0@install" data-fx="type" data-cps="30">tool install --latest</span>
+<span class="c" data-at="step1_1@version">tool 2.4.0 installed</span></div>
+</div></section>
+
+<section class="scene" data-beats="step2"><div class="kb">
+  <div class="step" data-at="step2_0"><b>2</b>Add your key</div>
+  <div class="browser shot" data-at="step2_0@open" data-fx="up"><div class="bar"><i></i><i></i><i></i><span class="url">app.example.com/settings</span></div>
+    <div class="screen"><div class="ph">screen.png</div>
+      <div class="hotspot" style="--x:62%;--y:44%" data-at="step2_0@key" data-d="-0.6" data-pulse="1.2"><div class="ring"></div><div class="dot"></div><div class="tip">Paste the key here</div></div></div></div>
+</div></section>
+
+<section class="scene" data-beats="verify"><div class="kb">
+  <div class="step" data-at="verify_0"><b>3</b>Check</div>
+  <h2 data-at="verify_0@look" style="margin-top:30px">Look for the <em>green status</em>.</h2>
+</div></section>
+
+{{OUTRO}}
+
+<div id="cap"></div>
+</div>
+<script src="envelope.js"></script><script src="engine/engine.js"></script><script src="engine/character.js"></script>
+</body></html>

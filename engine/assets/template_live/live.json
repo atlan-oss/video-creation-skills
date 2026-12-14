@@ -1,0 +1,40 @@
+{
+ "raw": "raw/take1.mp4",
+ "out": "out/<slug>-web-16x9.mp4",
+ "_frame": "The backdrop around the recording is the brand kit's frame colour (engine/brand.json colors.frame). Add \"bg\": \"#RRGGBB\" only to override it for this video.",
+ "margin": 80,
+ "crossfade": 0.6,
+ "intro": {
+  "dir": "intro",
+  "kicker": "<PRODUCT> · <AREA>",
+  "title": "<name>",
+  "subtitle": [
+   "<promise, line one>",
+   "<line two, balanced>"
+  ],
+  "hold": 0.6,
+  "design": "ink",
+  "_design": "cards.py intro design: gradient|ink|paper|question|sting (default from brief.json variant.intro); see INTEGRATION notes"
+ },
+ "outro": {
+  "at": "<id of the last narration line, e.g. t7_1>",
+  "lines": [
+   [
+    "<plain words, >",
+    "<one emphasis in the secondary colour.>"
+   ]
+  ],
+  "foot": "<name> · <brand name>",
+  "hold": 1.8,
+  "design": "wordmark"
+ },
+ "caption_size": 38,
+ "camera": "auto",
+ "sfx": true,
+ "music": {
+  "file": "music/bed.mp3",
+  "under_lu": 12,
+  "duck_db": -6
+ },
+ "limiter": true
+}

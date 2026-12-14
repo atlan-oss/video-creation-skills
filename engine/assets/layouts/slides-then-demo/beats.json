@@ -1,0 +1,15 @@
+{
+ "_note": "Slides then demo: this stage is the SLIDES half (thesis > frame > handoff). Its last scene zooms a browser frame holding the demo's first frame (demo_first.png) to full bleed, so the live take (assemble_live.py) starts on the same picture. Join both in story.json with transition 'section' (see INTEGRATION notes / story-demo.md).",
+ "_runtime": "0:35 (85 words at 145 wpm)",
+ "beats": [
+  {"id": "thesis", "q": "What will this prove?", "value": "A claim I can check", "next": "The model behind it",
+   "sub": "The demo proves one claim.",
+   "lines": [{"say": "State the one claim the demo will prove.", "cap": "State the one claim the demo will prove."},
+             {"say": "Say why it matters to this viewer.", "cap": "Say why it matters to this viewer."}]},
+  {"id": "frame", "q": "What should I look for?", "value": "I know the parts before I see them", "next": "Open the product",
+   "lines": [{"say": "Three parts to watch for: the question, the context, and the answer.", "cap": "Three parts to watch for: the question, the context, and the answer."},
+             {"say": "Context is the one to watch.", "cap": "Context is the one to watch."}]},
+  {"id": "handoff", "q": "Where are we going?", "value": "No jump cut", "next": "The live demo",
+   "lines": [{"say": "Let's open the product and see it.", "cap": "Let's open the product and see it."}]}
+ ]
+}

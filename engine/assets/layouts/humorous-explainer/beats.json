@@ -1,0 +1,17 @@
+{
+ "_note": "Humorous explainer (45-90 s). Joke + payload: every laugh carries a true point. Relatable pain, deadpan delivery, one absurd-but-true escalation, the product visible in the payoff, a callback at the end. Never mock customers, data incidents or named competitors.",
+ "_runtime": "0:45 (115 words at 155 wpm)",
+ "beats": [
+  {"id": "relatable", "q": "Is this about me?", "value": "Yes, painfully", "next": "It gets worse",
+   "lines": [{"say": "State the pain everyone has had, deadpan.", "cap": "State the pain everyone has had, deadpan."}]},
+  {"id": "escalate", "q": "How bad is it?", "value": "Absurd, and still true", "next": "So what's really going on",
+   "lines": [{"say": "Then it gets worse. One absurd, true detail.", "cap": "Then it gets worse. One absurd, true detail."},
+             {"say": "Show it with a chart that should not exist.", "cap": "Show it with a chart that should not exist."}]},
+  {"id": "turn", "q": "What's the real cause?", "value": "Oh, that's why", "next": "The fix",
+   "lines": [{"say": "The turn: the real cause is not what they think.", "cap": "The turn: the real cause is not what they think."}]},
+  {"id": "payload", "q": "What fixes it?", "value": "I can see it working", "next": "Callback",
+   "lines": [{"say": "The fix, shown plainly, with the product on screen.", "cap": "The fix, shown plainly, with the product on screen."}]},
+  {"id": "button", "q": "What now?", "value": "One action, one smile", "next": "Ends",
+   "lines": [{"say": "Call back to the opening joke, then one call to action.", "cap": "Call back to the opening joke, then one call to action."}]}
+ ]
+}

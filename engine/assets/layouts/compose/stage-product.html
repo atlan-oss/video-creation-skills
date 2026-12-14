@@ -1,0 +1,20 @@
+<!-- STAGE + PRODUCT: the agent (Chip) on the left, a dashed connector with the character (buddy, or the brand kit's own) as the guide in the middle
+     (working while the agent reads, allset when the answer lands; a badge prop is the no-character variant), the real product
+     card (a text-safe crop at its NATIVE pixel size: never enlarged) on the right, its takeaway line under it. The
+     connector is flex:1, so the group always spans the safe width whatever the crop's width. -->
+<section class="scene c-stage" data-beats="B"><div class="kb">
+  <div class="kicker" data-at="B_0">9:00 next day · With the guide</div>
+  <h2 data-at="B_0">Same Chip, now with <em>the guide</em>.</h2>
+  <div class="c-set" style="gap:0">
+    <div class="c-who" data-at="B_0" style="width:300px"><div class="char" data-char="agent" data-pose="confident" style="--cw:260px" data-poses='[["B_1@reads","read"]]'></div></div>
+    <div data-at="B_1@reads" data-fx="fade" style="flex:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:0 24px;margin-top:-40px">
+      <div style="border-top:3px dashed color-mix(in srgb,var(--primary) 25%,#fff)"></div><div class="char" data-char="buddy" data-pose="idle" style="--cw:200px" data-poses='[["B_1@reads","working"],["B_2@left","allset"]]'></div><div style="border-top:3px dashed color-mix(in srgb,var(--primary) 25%,#fff)"></div>
+      <span class="c-src" style="grid-column:1/-1;justify-self:center">Reads first</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:28px;flex:none">
+      <div class="shot" data-at="B_0" data-fx="fade" style="width:1051px;--shot-w:1051px;--shot-ar:1051/272"><div class="src">Help center · Refunds · Policy</div>
+        <div class="vp" data-kb="off"><img src="footage/policy.png"></div></div>
+      <div class="chip" data-at="B_2@left" data-fx="fade"><i class="ic" data-i="check"></i>After 30 days: store credit, not cash</div>
+    </div>
+  </div>
+</div></section>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" {{HTML_ATTRS}}><head><meta charset="utf-8"><title>Reel</title>
+<link rel="stylesheet" href="engine/bundle.css"><link rel="stylesheet" href="engine/base.css"><link rel="stylesheet" href="engine/ui-kit.css"><link rel="stylesheet" href="engine/reel-kit.css"><link rel="stylesheet" href="engine/brand.css">
+<style>
+/* Reel (styles.md type 10 "Shot grammar"): music-led, no voice, no captions. A new idea every 3-5 s on the bar; shots rotate
+   type card > turn > swap headline > product hero > half-written line > hero push > turn > proof > recap ring > sign-off > logo.
+   Timing from music.json: bar:N (2 s a bar at 120 BPM), sec:drop, or a beat id. Components: reel-kit.js / reel-kit.css (the
+   swap headline, half-written line, faint wall + stat cards, recap ring, sign-off, rk-turn / rk-light grounds) and the ui-kit
+   (assets/ui-kit/README.md). Every cursor coordinate is in px of the cursor's positioned parent (here the .ui-cam layer):
+   measure targets with render.mjs --eval. Mark a second idea inside a scene with <i data-shot="hero" data-shot-at="bar:N" hidden>.
+   Reel exemptions (house-style.md): snap camera on re-built UI, ambient chips, no captions, glow. Everything else holds: logo +
+   claim on frame 0, no cut text, margins, no blur, brand palette, no text jitter outside ambient chips.
+   ALL COPY BELOW IS SAMPLE: set brief "subject" and rewrite the hook, the claims, the heroes and the proof around it (THREAD);
+   the proof numbers must be real and sourced (cite them in beats.json _note), never quotes you cannot attribute. */
+.vcard .ink-sub{margin-top:28px;font:500 36px/1.25 var(--body);color:var(--text);text-align:center}
+.rk-chips{position:absolute;inset:0;pointer-events:none}
+.rk-chips .chip{position:absolute;font:600 26px/1 var(--body);letter-spacing:0;text-transform:none;padding:16px 26px}
+.r-mini{position:absolute;display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 26px;box-shadow:0 14px 40px color-mix(in srgb,var(--primary) 12%,transparent);font:600 24px/1.15 var(--body);color:var(--ink)}
+.r-mini .ic{font-size:30px;color:var(--primary)}
+.ui-graph .ui-node{padding:16px 18px}
+</style></head><body>
+<div id="stage">
+
+{{INTRO}}
+
+<!-- problem (type card): the set-up line inks in, question chips drift around it -->
+<section class="scene rk-light" data-beats="problem" data-tr="cut" data-shot="type" data-compose-ok data-sparse-ok>
+  <div class="kb"><h2 class="rk-head" data-kt="problem" data-ktd="0.05" data-kt-fx="ink" data-kt-step="0.3b">Three apps, three <em>balances.</em></h2></div>
+  <div class="rk-chips">
+    <span class="chip" style="left:250px;top:250px" data-at="problem" data-d="0.2" data-fx="pop" data-ambient="drift" data-amp="8">Where did March go?</span>
+    <span class="chip" style="right:250px;top:300px" data-at="problem" data-d="0.35" data-fx="pop" data-ambient="drift" data-amp="8">Is rent paid yet?</span>
+    <span class="chip" style="left:720px;bottom:220px" data-at="problem" data-d="0.5" data-fx="pop" data-ambient="drift" data-amp="8">Which number is right?</span>
+  </div>
+</section>
+
+<!-- turn (primary ground): a half-written line; its last word lands on the drop (bar 5 = 8 s) -->
+<section class="scene rk-turn" data-beats="turn" data-shot="turn">
+  <div class="kb"><h2 class="rk-half" data-at="bar:4.3" data-land="bar:5" data-step="0.25b">So which one do you <i class="rk-gap"></i><em>trust?</em></h2></div>
+</section>
+
+<!-- claims (swap headline): line 1 holds, line 2 swaps a payoff every 2 bars; floating UI cards light with each payoff -->
+<section class="scene rk-light" data-beats="claims" data-tr="cut" data-compose-ok data-sparse-ok>
+  <div class="kb"><div class="rk-swap"><div class="rk-l1" data-kt="claims" data-ktd="0.02" data-kt-fx="ink" data-kt-step="0.3b">Now one budget</div>
+    <div class="rk-l2"><em data-swap="bar:6.25">answers in plain words.</em><em data-swap="bar:7.15">sorts every payment.</em><em data-swap="bar:8.05">knows what is on track.</em><em data-swap="bar:8.95">shows where it went.</em></div></div></div>
+  <div class="rk-chips">
+    <div class="r-mini" style="left:150px;top:160px" data-at="bar:6.2" data-fx="pop" data-ambient="drift" data-amp="7"><i class="ic" data-i="table"></i>Groceries<span class="ui-badge" data-at="bar:8.1" data-fx="pop">On track</span></div>
+    <div class="r-mini" style="right:150px;top:180px" data-at="bar:6.35" data-fx="pop" data-ambient="drift" data-amp="7"><i class="ic" data-i="chat"></i>Can I afford it?</div>
+    <div class="r-mini" style="left:200px;bottom:160px" data-at="bar:6.5" data-fx="pop" data-ambient="drift" data-amp="7"><i class="ic" data-i="spark"></i>3 steps<span class="ui-badge acc" data-at="bar:7.2" data-fx="pop">Done</span></div>
+    <div class="r-mini" style="right:190px;bottom:170px" data-at="bar:6.65" data-fx="pop" data-ambient="drift" data-amp="7"><i class="ic" data-i="graph"></i>Bank feed<span class="ui-badge acc" data-at="bar:8.9" data-fx="pop">Source</span></div>
+  </div>
+</section>
+
+<!-- show (product hero): re-built UI full-frame; the question typed, steps stream, the answer table -->
+<section class="scene rk-light" data-beats="show" data-tr="fade" data-trd="0.3" data-shot="hero" data-early-ok>
+  <div class="ui-view"><div class="ui-cam">
+    <div class="ui-card ui-search" style="left:214px;top:20px;width:1300px" data-at="show">
+      <span class="ui-scope"><i></i>All accounts</span>
+      <div class="ui-row"><span class="ui-q" data-at="bar:10.3" data-fx="type" data-cps="30" data-caret="show" data-caret-until="bar:11">Am I on track for groceries this month?</span>
+        <span class="ui-mode">Deep</span><span class="ui-send"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span></div>
+    </div>
+    <div class="ui-card" style="left:0;top:240px;width:640px;height:330px" data-at="bar:10.7" data-fx="up">
+      <div class="ui-h"><i class="ic" data-i="spark"></i>Working</div>
+      <div class="ui-step" data-at="bar:10.72" data-fx="left"><span data-spin="bar:10.72" data-done="bar:10.9"></span>Reading 214 payments</div>
+      <div class="ui-step" data-at="bar:10.8" data-fx="left"><span data-spin="bar:10.8" data-done="bar:11"></span>Sorting categories</div>
+      <div class="ui-step" data-at="bar:10.88" data-fx="left"><span data-spin="bar:10.88" data-done="bar:11.1"></span>Checking the budget</div>
+    </div>
+    <div class="ui-card" style="left:680px;top:240px;width:1048px;height:330px" data-at="bar:10.8" data-fx="up">
+      <div class="ui-h"><i class="ic" data-i="table"></i>Answer</div>
+      <div class="ui-table" style="--cols:1.5fr 1fr 1fr">
+        <div class="ui-tr th"><span>Category</span><span>Spent</span><span>Status</span></div>
+        <div class="ui-tr" data-at="bar:10.9" data-on="bar:11.3"><span class="m">Groceries</span><span>$312 of $450</span><span><span class="ui-badge">On track</span></span></div>
+        <div class="ui-tr" data-at="bar:10.95"><span class="m">Eating out</span><span>$188 of $150</span><span><span class="ui-badge acc">Over</span></span></div>
+      </div>
+    </div>
+    <div class="s-cursor" data-at="show" data-path='[["bar:10.05",1500,860],["bar:10.25",700,150,"click"],["bar:11.3",1150,388,"click"],["bar:11.9",1500,860]]' data-until="bar:11.95"></div>
+  </div></div>
+</section>
+
+<!-- change (type card): half-written line -->
+<section class="scene rk-light" data-beats="change" data-tr="cut" data-shot="type" data-compose-ok data-sparse-ok>
+  <div class="kb"><h2 class="rk-half" data-at="bar:12.05" data-land="bar:12.5" data-step="0.25b">Every answer, <i class="rk-gap"></i>a <em class="rk-ul" data-fill="bar:13.2" data-dur="0.6">source.</em></h2></div>
+</section>
+
+<!-- detail (product hero, 2 shots): the money flow draws; a snap push into the budget node on bar 15 -->
+<section class="scene rk-light" data-beats="detail" data-tr="fade" data-trd="0.3" data-shot="hero" data-early-ok>
+  <div class="ui-view"><div class="ui-cam" data-cam='[["bar:15",1.6,0.62,0.5]]'>
+    <div class="ui-card" style="left:0;top:200px;width:1728px;height:400px" data-at="detail">
+      <div class="ui-h"><i class="ic" data-i="graph"></i>Where it went</div>
+      <div class="ui-graph" style="height:260px">
+        <svg viewBox="0 0 1672 260" data-layer><path class="edge" d="M330 130 H 440" data-draw="bar:14.35" data-dur="0.4"/><path class="edge" d="M750 130 H 860" data-draw="bar:14.45" data-dur="0.4"/><path class="edge acc" d="M1190 130 H 1300" data-draw="bar:14.55" data-dur="0.4"/></svg>
+        <div class="ui-node" style="left:20px;top:93px" data-at="bar:14.2" data-fx="pop"><i class="ic" data-i="table"></i><span>Bank feed<small>source</small></span></div>
+        <div class="ui-node" style="left:440px;top:93px" data-at="bar:14.3" data-fx="pop"><i class="ic" data-i="table"></i><span>Payments<small>sorted</small></span></div>
+        <div class="ui-node hot" style="left:860px;top:93px" data-at="bar:14.4" data-fx="pop" data-on="bar:15.1"><i class="ic" data-i="cert"></i><span>Groceries<small>monthly budget</small></span><span class="ui-badge" data-at="bar:14.9" data-fx="pop">On track</span></div>
+        <div class="ui-node" style="left:1300px;top:93px" data-at="bar:14.5" data-fx="pop"><i class="ic" data-i="chart"></i><span>Savings goal<small>this year</small></span></div>
+      </div>
+    </div>
+  </div></div>
+  <i data-shot="hero" data-shot-at="bar:15" hidden></i>
+</section>
+
+<!-- ask (turn on light): opens the proof on the breakdown -->
+<section class="scene rk-light" data-beats="ask" data-tr="cut" data-shot="turn" data-compose-ok data-sparse-ok>
+  <div class="kb"><h2 class="rk-half" data-at="bar:16.05" data-land="bar:16.5" data-step="0.25b">And the <i class="rk-gap"></i><em>numbers?</em></h2></div>
+</section>
+
+<!-- proof: count-up cards on the faint wall (SAMPLE numbers: replace with verified, sourced ones or cut the scene) -->
+<section class="scene rk-light" data-beats="proof" data-tr="fade" data-trd="0.3" data-compose-ok data-early-ok>
+  <div class="rk-wall" data-cols="7"></div>
+  <div class="rk-cards">
+    <div class="rk-stat" data-at="bar:17.6" data-shot="proof" data-on="bar:19.75"><span class="v" data-v="14"></span><span class="lb">payments sorted</span></div>
+    <div class="rk-stat" data-at="bar:19" data-shot="proof" data-on="bar:20.25"><span class="v" data-v="3"></span><span class="lb">budgets on track</span></div>
+  </div>
+  <div class="rk-src" data-at="bar:19.6" data-fx="fade">Sample numbers · replace with a sourced count</div>
+</section>
+
+<!-- recap ring: logo centre, the payoffs as chips; chips light in turn on the beat -->
+<section class="scene rk-light" data-beats="recap" data-tr="cut" data-shot="recap" data-compose-ok>
+  <div class="rk-ring" data-at="recap" data-step="0.5b"><div class="rk-hub"><div class="logo"></div></div>
+    <div class="rk-node" data-i="chat" data-on="bar:22.2">Plain words</div><div class="rk-node" data-i="spark" data-on="bar:22.38">Every payment</div>
+    <div class="rk-node" data-i="cert" data-on="bar:22.56">On track</div><div class="rk-node" data-i="graph" data-on="bar:22.74">Where it went</div>
+    <div class="rk-node" data-i="table" data-on="bar:22.92">Any account</div><div class="rk-node" data-i="team" data-on="bar:23.1">The whole household</div></div>
+</section>
+
+<!-- sign-off: a warm line and a heart (the heart may be the video's one highlight .focal) -->
+<section class="scene rk-light" data-beats="signoff" data-tr="fade" data-trd="0.3" data-shot="signoff" data-compose-ok data-sparse-ok>
+  <div class="kb"><div class="rk-signoff" data-at="signoff" data-step="0.25b"><div class="rk-so">Built with the people<br>who use <em>it.</em></div><i class="rk-heart focal"></i></div></div>
+</section>
+
+{{OUTRO}}
+
+<div id="cap"></div>
+</div>
+<script src="engine/engine.js"></script><script src="engine/character.js"></script><script src="engine/reel-kit.js"></script>
+</body></html>

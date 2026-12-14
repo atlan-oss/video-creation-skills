@@ -1,0 +1,208 @@
+{
+ "_note": "Intent eval for references/intent.md. Most requests avoid the type's keyword on purpose: the type must come from intent. 'source' describes the attached content when there is one. Scored by scripts/intent_eval.py. Cases with heldout: true are never quoted in intent.md; score them separately (intent_eval.py prompt --heldout).",
+ "cases": [
+  {
+   "id": "c01",
+   "request": "Can you put together something that walks our support team through connecting the billing webhook?",
+   "type": "tutorial"
+  },
+  {
+   "id": "c02",
+   "request": "I want people to see the new budget planner in action",
+   "type": "product-demo"
+  },
+  {
+   "id": "c03",
+   "request": "Something for Instagram about why chatbots guess",
+   "type": "short-vertical"
+  },
+  {
+   "id": "c04",
+   "request": "Help leaders get why onboarding checklists matter, then show it working in our app",
+   "type": "slides-then-demo"
+  },
+  {
+   "id": "c05",
+   "request": "We shipped dark mode last week, let folks know",
+   "type": "launch"
+  },
+  {
+   "id": "c06",
+   "request": "Show how painful expense reports were before auto-categorising compared with now",
+   "type": "before-after"
+  },
+  {
+   "id": "c07",
+   "request": "Just music and the UI moving, nobody talking",
+   "type": "reel"
+  },
+  {
+   "id": "c08",
+   "request": "Make it something people would actually laugh at: chatbots without docs",
+   "type": "humorous-explainer"
+  },
+  {
+   "id": "c09",
+   "request": "Turn chapter 2 into a video for the field team",
+   "source": "a handbook chapter on what a support assistant must know: refund rules, product limits, why good docs beat a bigger model",
+   "type": "concept-explainer"
+  },
+  {
+   "id": "c10",
+   "request": "Follow one bug report from the support inbox into the tracker and then into the terminal fix",
+   "type": "multi-surface-story"
+  },
+  {
+   "id": "c11",
+   "request": "A quick one for the docs page on installing quarry",
+   "source": "a README: pip install, quarry init, quarry run",
+   "type": "tutorial"
+  },
+  {
+   "id": "c12",
+   "request": "New hires keep asking what an API rate limit is",
+   "type": "concept-explainer"
+  },
+  {
+   "id": "c13",
+   "request": "A product demo of the ideas in chapter 1",
+   "source": "a conceptual chapter about why the tenth sign-up step loses users",
+   "type": "product-demo"
+  },
+  {
+   "id": "c14",
+   "request": "Make a video about the budget planner",
+   "type": "product-demo"
+  },
+  {
+   "id": "c15",
+   "request": "Explain how the budget planner works and why it matters",
+   "type": "slides-then-demo"
+  },
+  {
+   "id": "c16",
+   "request": "Make a short video on the handbook for our website",
+   "source": "the handbook overview: eight rules for writing good onboarding emails",
+   "type": "concept-explainer"
+  },
+  {
+   "id": "c17",
+   "request": "Turn this page into a video",
+   "source": "release notes: introducing shared budgets, now available on every plan, what's new in this release",
+   "type": "launch"
+  },
+  {
+   "id": "c18",
+   "request": "Turn this page into a video",
+   "source": "a how-to: 1. Open Settings 2. Click Integrations 3. Select Slack 4. Paste the webhook URL 5. Send a test message",
+   "type": "tutorial"
+  },
+  {
+   "id": "c19",
+   "request": "Turn this page into a video",
+   "source": "a page that tours the budget planner screens: the Budgets list, the Category tab, the Trends chart, History",
+   "type": "product-demo"
+  },
+  {
+   "id": "c20",
+   "request": "A 30-second teaser for the launch event, no voiceover, just the product and a beat",
+   "type": "reel"
+  },
+  {
+   "id": "c21",
+   "request": "Our sales team needs a TikTok-style clip on automatic receipt scanning",
+   "type": "short-vertical"
+  },
+  {
+   "id": "c22",
+   "request": "Something light for the all-hands about chatbots that are confidently wrong",
+   "type": "humorous-explainer"
+  },
+  {
+   "id": "c23",
+   "request": "Record me setting up the CLI in my terminal so others can copy it",
+   "type": "tutorial"
+  },
+  {
+   "id": "c24",
+   "request": "Show customers the settings page in our web app, real screens please",
+   "type": "product-demo"
+  },
+  {
+   "id": "h01",
+   "request": "Our support team should be able to rotate the API key on their own after watching",
+   "type": "tutorial",
+   "heldout": true
+  },
+  {
+   "id": "h02",
+   "request": "Give the board a feel for what changes when every project has one owner",
+   "type": "before-after",
+   "heldout": true,
+   "source": "a page contrasting today's three competing project trackers with one shared tracker"
+  },
+  {
+   "id": "h03",
+   "request": "Post something on LinkedIn about the mobile app going GA",
+   "type": "launch",
+   "heldout": true
+  },
+  {
+   "id": "h04",
+   "request": "I need to show a prospect what the reporting screen actually looks like",
+   "type": "product-demo",
+   "heldout": true
+  },
+  {
+   "id": "h05",
+   "request": "Could you do a version of the caching chapter that would work on Reels?",
+   "type": "short-vertical",
+   "heldout": true,
+   "source": "a conceptual chapter on how caching works"
+  },
+  {
+   "id": "h06",
+   "request": "Roast our old spreadsheet-based roadmap, but end on why one roadmap matters",
+   "type": "humorous-explainer",
+   "heldout": true
+  },
+  {
+   "id": "h07",
+   "request": "Walk the user from the Slack question to the dashboard to the query in the terminal",
+   "type": "multi-surface-story",
+   "heldout": true
+  },
+  {
+   "id": "h08",
+   "request": "Execs keep asking why the app got slower after we added more features",
+   "type": "concept-explainer",
+   "heldout": true
+  },
+  {
+   "id": "h09",
+   "request": "Set the scene on why design tokens need an owner, then open the design system site and show it",
+   "type": "slides-then-demo",
+   "heldout": true
+  },
+  {
+   "id": "h10",
+   "request": "A soundtrack-only hype piece for the booth screen at the conference",
+   "type": "reel",
+   "heldout": true
+  },
+  {
+   "id": "h11",
+   "request": "Turn this into a video",
+   "type": "launch",
+   "heldout": true,
+   "source": "a blog post: today we're launching Team Spaces, available now to all customers, here's what's new"
+  },
+  {
+   "id": "h12",
+   "request": "Turn this into a video",
+   "type": "concept-explainer",
+   "heldout": true,
+   "source": "an essay on why small teams beat big ones, with three numbered principles"
+  }
+ ]
+}

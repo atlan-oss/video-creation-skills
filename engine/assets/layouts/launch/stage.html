@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" {{HTML_ATTRS}}><head><meta charset="utf-8"><title>Launch</title>
+<link rel="stylesheet" href="engine/bundle.css"><link rel="stylesheet" href="engine/base.css"><link rel="stylesheet" href="engine/brand.css">
+<style>
+/* Launch (16:9 or 1:1): big type, understated, one claim per scene. Frame 0 = logo + the claim + the stake (brief hook_stake)
+   + the proof pills (brief proof). 1-3 product screens, ONE claim each: an eyebrow, a one-line headline and one still in a
+   browser frame. Product stills:
+   - crop each still to the region the voice names BEFORE staging (textsafe.py crop <still> --aspect 16:10 --must "<text>"),
+     with (s-1)/2 margin around it for a push of s (1.4x -> 20% each side): a tight crop cannot be pushed;
+   - on 1:1 / 9:16 a retina capture needs >= ~1.4x of its native size on screen to reach 2.6% UI text (lint NOTE CAM prints
+     the number); push 1.4-2.2x with data-cam on the .screen (the engine moves it onto an inner layer, clamps it, keeps every
+     text line whole, and keeps a slow drift after the last key);
+   - product scenes never auto-grow (the zoom would multiply the push). One hotspot at a time, label under 10 words. */
+.ph2{font:600 var(--t-title)/1.05 var(--display);letter-spacing:-.02em;color:var(--title);margin:0 0 30px;text-wrap:balance}
+.ph2 em{font-style:normal;color:var(--em)}
+.browser.shot{--shot-w:min(1500px,100%)}
+html[data-fmt="1x1"] .browser.shot,html[data-fmt="4x5"] .browser.shot{--shot-w:100%}
+.ph{position:absolute;inset:0;display:grid;place-items:center;font:500 28px var(--mono);color:var(--muted);background:var(--tint)}
+</style></head><body>
+<div id="stage">
+
+{{INTRO}}
+
+<section class="scene" data-beats="who"><div class="kb">
+  <div class="kicker" data-at="who_0">For</div>
+  <div class="stmt"><div class="icon-tile" data-at="who_0" data-fx="pop"><i class="ic" data-i="team"></i></div>
+  <h2 data-at="who_0" data-fx="blur">Name who it is for, and the <em>pain</em> it ends.</h2></div>
+</div></section>
+
+<!-- One scene per product claim (1-3). Copy this section as show2 / show3 with its own beat in beats.json. -->
+<section class="scene" data-beats="show"><div class="kb">
+  <div class="kicker" data-at="show_0">The claim</div>
+  <div class="ph2" data-at="show_0">The one screen that <em>proves</em> it</div>
+  <div class="browser shot" data-at="show_0" data-fx="spring"><div class="bar"><i></i><i></i><i></i><span class="url">Product · the named view</span></div>
+    <div class="screen" style="aspect-ratio:16/10" data-cam='[["show_0",1.15,0.5,0.45],["show_1@point",1.6,0.6,0.42]]'>
+      <img src="footage/screen1.png" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'footage/screen1.png'}))">
+      <div class="hotspot" style="--x:60%;--y:42%" data-at="show_1@point" data-pulse="1.2"><div class="ring"></div><div class="tip">The part that matters</div></div>
+    </div></div>
+</div></section>
+
+<section class="scene" data-beats="whynow"><div class="kb">
+  <div class="stmt"><div class="icon-tile" data-at="whynow_0" data-fx="pop"><i class="ic" data-i="clock"></i></div>
+  <h2 data-at="whynow_0" data-fx="blur">Why it matters <em>now</em>.</h2></div>
+</div></section>
+
+{{OUTRO}}
+
+<div id="cap"></div>
+</div>
+<script src="envelope.js"></script><script src="engine/engine.js"></script><script src="engine/character.js"></script>
+</body></html>

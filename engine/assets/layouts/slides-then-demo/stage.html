@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" {{HTML_ATTRS}}><head><meta charset="utf-8"><title>Slides then demo</title>
+<link rel="stylesheet" href="engine/bundle.css"><link rel="stylesheet" href="engine/base.css"><link rel="stylesheet" href="engine/brand.css">
+<style>
+/* Slides half of a slides-then-demo video. Slides are scenes: thesis card, a 3-part frame (the parts the demo will show), and
+   the handoff: a browser frame holding the demo's first frame that zooms to full bleed in the last second (data-cam), so the
+   cut to the live take is invisible. Put that frame at demo_first.png (ffmpeg -ss <t> -i demo.mp4 -frames:v 1 demo_first.png). */
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px}
+html[data-fmt="9x16"] .parts{grid-template-columns:1fr}
+.part{background:var(--panel);border:1.5px solid var(--line);border-radius:22px;padding:36px 34px;min-height:200px}
+.part .m{font-size:var(--t-eyebrow);color:var(--muted)}
+.part b{display:block;font:600 calc(var(--t-title)*.5)/1.1 var(--display);color:var(--title);margin-top:18px}
+.part.hot{border-color:color-mix(in srgb,var(--accent) calc(var(--on,0)*100%),var(--line));box-shadow:0 0 0 calc(var(--on,0)*6px) var(--tint)}
+.handoff{position:absolute;inset:0;display:grid;place-items:center;padding:0}
+
+.handoff .screen{aspect-ratio:var(--demo-ar,16/9)}
+</style></head><body>
+<div id="stage"><div id="prog"></div>
+
+{{INTRO}}
+
+<section class="scene" data-beats="frame"><div class="kb">
+  <div class="kicker" data-at="frame_0">What to watch for</div>
+  <h2 data-at="frame_0">Three parts.</h2>
+  <div class="parts">
+    <div class="part" data-at="frame_0@question" data-fx="pop"><div class="m">01</div><b>The question</b></div>
+    <div class="part hot" data-at="frame_0@context" data-fx="pop" data-on="frame_1@context"><div class="m">02</div><b>The context</b></div>
+    <div class="part" data-at="frame_0@answer" data-fx="pop"><div class="m">03</div><b>The answer</b></div>
+  </div>
+</div></section>
+
+<section class="scene" data-beats="handoff" data-tr="fade">
+  <div class="handoff"><div class="hwrap" data-at="handoff_0" data-fx="spring" style="width:72%"><div class="browser" style="width:100%" data-cam='[["handoff_0@see",1.389,0.5,0.532]]' data-cam-dur="0.9">
+    <div class="bar"><i></i><i></i><i></i><span class="url">app.example.com</span></div>
+    <div class="screen"><img src="demo_first.png"></div></div></div></div>
+</section>
+
+<div id="cap"></div>
+</div>
+<script src="envelope.js"></script><script src="engine/engine.js"></script><script src="engine/character.js"></script>
+</body></html>

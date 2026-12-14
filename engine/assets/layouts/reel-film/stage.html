@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" {{HTML_ATTRS}}><head><meta charset="utf-8"><title>Film</title>
+<link rel="stylesheet" href="engine/bundle.css"><link rel="stylesheet" href="engine/base.css"><link rel="stylesheet" href="engine/ui-kit.css"><link rel="stylesheet" href="engine/reel-kit.css"><link rel="stylesheet" href="engine/brand.css">
+<style>
+/* Reel (styles.md type 10 "Shot grammar"): music-led, no voice, no captions. A new idea every 3-5 s on the bar; shots rotate
+   type card > turn > swap headline > product hero > half-written line > hero push > turn > proof > recap ring > sign-off > logo.
+   Timing from music.json: bar:N (2 s a bar at 120 BPM), sec:drop, or a beat id. Components: reel-kit.js / reel-kit.css (the
+   swap headline, half-written line, faint wall + stat cards, recap ring, sign-off, rk-turn / rk-light grounds) and the ui-kit
+   (assets/ui-kit/README.md). Every cursor coordinate is in px of the cursor's positioned parent (here the .ui-cam layer):
+   measure targets with render.mjs --eval. Mark a second idea inside a scene with <i data-shot="hero" data-shot-at="bar:N" hidden>.
+   Reel exemptions (house-style.md): snap camera on re-built UI, ambient chips, no captions, glow. Everything else holds: logo +
+   claim on frame 0, no cut text, margins, no blur, brand palette, no text jitter outside ambient chips.
+   ALL COPY BELOW IS SAMPLE: set brief "subject" and rewrite the hook, the claims, the heroes and the proof around it (THREAD);
+   the proof numbers must be real and sourced (cite them in beats.json _note), never quotes you cannot attribute. */
+.vcard .ink-sub{margin-top:28px;font:500 36px/1.25 var(--body);color:var(--text);text-align:center}
+.rk-chips{position:absolute;inset:0;pointer-events:none}
+.rk-chips .chip{position:absolute;font:600 26px/1 var(--body);letter-spacing:0;text-transform:none;padding:16px 26px}
+.r-mini{position:absolute;display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 26px;box-shadow:0 14px 40px color-mix(in srgb,var(--primary) 12%,transparent);font:600 24px/1.15 var(--body);color:var(--ink)}
+.r-mini .ic{font-size:30px;color:var(--primary)}
+.ui-graph .ui-node{padding:16px 18px}
+.f-reply{right:0;top:470px;width:548px}
+</style><style>
+/* Film look (styles.md type 10 "Film grammar"): one headline slot (.rk-rail) over
+   product that stays put, continuity over cuts (one hard cut a film at most), a named persona's story told inside the product,
+   in-world turns (a message on a desktop, .rk-desk) instead of primary-ground question cards, a cast lockup (.rk-cast) that opens AND
+   closes the film, an activity wall (.rk-marquee), and the halftone dissolve (data-tr="dots") between sections.
+   ALL COPY BELOW IS SAMPLE (personas, product, numbers): set brief "subject", rewrite every line around it, rebuild the product
+   window from the real screen (cite it in beats.json _source). Personas are invented names, never customers or colleagues.
+   Marquee note: its chips run off the frame edges, so CUTTEXT flags the wall until the reviewer accepts it (styles.md "Film grammar"). */
+.f-code{margin-top:22px;font:500 24px/1 var(--mono);color:var(--ink)}
+.f-ln{display:flex;gap:24px;padding:12px 14px;border-radius:8px;margin-top:8px}
+.f-ln span{width:28px;text-align:right;color:var(--muted)}
+.f-ln.add{background:color-mix(in srgb,color-mix(in srgb,var(--positive) 14%,#fff) calc(var(--on,0)*100%),#fff);color:color-mix(in srgb,var(--positive) 70%,var(--ink));min-height:48px}
+.f-ln i{font-style:normal}
+.f-bd{display:inline-grid}.f-bd>*{grid-area:1/1;justify-self:start}
+.f-steps{position:absolute;left:28px;right:28px;bottom:28px;padding:6px 28px 28px;border-top:1px solid var(--line)}
+.f-v{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px;padding:16px 18px;border-radius:12px;font:500 24px/1.2 var(--body);color:var(--ink);
+  background:color-mix(in srgb,var(--tint-primary) calc(var(--on,0)*100%),#fff)}
+.f-v small{flex-basis:100%;font:500 18px/1.2 var(--body);color:var(--muted)}
+.f-reply{right:0;top:470px;width:548px}
+</style></head><body>
+<div id="stage">
+
+<!-- open: the cast lockup (people, agents, tools, artifacts around the hub) under a headline rail; logo + claim on frame 0 -->
+<section class="scene rk-light" data-beats="open" data-shot="cast" data-compose-ok data-sparse-ok>
+  <div class="rk-rail">
+    <h2 class="rk-say" data-at="hook">{{TITLE}}</h2>
+    <h2 class="rk-say" data-at="bar:2.5"><span>One guide,</span> <em data-d="0.4">every tool.</em></h2>
+  </div>
+  <div class="rk-cast" data-at="hook" data-step="0.25b">
+    <div class="rk-hub"><div class="logo"></div></div>
+    <div class="rk-group" data-corner="tl"><span class="rk-av">MO</span><span class="rk-av">JR</span><span class="rk-av">EP</span><span class="rk-av">LO</span></div>
+    <div class="rk-group" data-corner="tr"><span class="rk-tile"><i class="ic" data-i="spark"></i></span><span class="rk-tile"><i class="ic" data-i="chat"></i></span><span class="rk-tile"><i class="ic" data-i="graph"></i></span></div>
+    <div class="rk-group" data-corner="bl"><span class="rk-tile ink"><i class="ic" data-i="team"></i></span><span class="rk-tile"><i class="ic" data-i="search"></i></span><span class="rk-tile"><i class="ic" data-i="lock"></i></span></div>
+    <div class="rk-group" data-corner="br"><span class="rk-tile"><i class="ic" data-i="table"></i></span><span class="rk-tile"><i class="ic" data-i="cert"></i></span><span class="rk-tile"><i class="ic" data-i="doc"></i></span></div>
+  </div>
+</section>
+
+<!-- activity wall: every run from every tool scrolls past; a status line holds the middle -->
+<section class="scene rk-light" data-beats="activity" data-tr="dots" data-trd="0.9" data-shot="wall" data-compose-ok data-sparse-ok>
+  <div class="rk-marquee" data-at="activity" data-speed="70">
+    <div class="rk-mq-row"><span class="rk-chip"><i class="ic" data-i="spark"></i>Fix the chart colours</span><span class="rk-chip"><i class="ic" data-i="chat"></i>Using <b>style-guide</b> <span class='v'>v3</span></span><span class="rk-chip"><i class="ic" data-i="doc"></i>Rename the CTA to match the voice</span><span class="rk-chip"><i class="ic" data-i="graph"></i>Q3 revenue chart, on brand</span><span class="rk-chip"><i class="ic" data-i="spark"></i>Read style-guide.md</span><span class="rk-chip"><i class="ic" data-i="chat"></i>Check the case study against the brand</span></div><div class="rk-mq-row"><span class="rk-chip"><i class="ic" data-i="chat"></i>Q3 revenue chart, on brand</span><span class="rk-chip"><i class="ic" data-i="doc"></i>Read style-guide.md</span><span class="rk-chip"><i class="ic" data-i="graph"></i>Check the case study against the brand</span><span class="rk-chip"><i class="ic" data-i="spark"></i>Draft the renewal email</span><span class="rk-chip"><i class="ic" data-i="chat"></i>Make the 404 page on brand</span><span class="rk-chip"><i class="ic" data-i="doc"></i>Fix the chart colours</span></div><div class="rk-mq-row"><span class="rk-chip"><i class="ic" data-i="doc"></i>Draft the renewal email</span><span class="rk-chip"><i class="ic" data-i="graph"></i>Make the 404 page on brand</span><span class="rk-chip"><i class="ic" data-i="spark"></i>Fix the chart colours</span><span class="rk-chip"><i class="ic" data-i="chat"></i>Using <b>style-guide</b> <span class='v'>v3</span></span><span class="rk-chip"><i class="ic" data-i="doc"></i>Rename the CTA to match the voice</span><span class="rk-chip"><i class="ic" data-i="graph"></i>Q3 revenue chart, on brand</span></div>
+    <div class="rk-mq-mid">And all their <em>activity.</em></div>
+    <div class="rk-mq-mid" data-at="bar:5.2"><span data-count="bar:5.2" data-cd="0" data-v="1284"></span> uses of <em class="rk-ul" data-fill="bar:6" data-dur="0.6">style-guide</em> this week</div>
+    <div class="rk-mq-row"><span class="rk-chip"><i class="ic" data-i="graph"></i>Using <b>style-guide</b> <span class='v'>v3</span></span><span class="rk-chip"><i class="ic" data-i="spark"></i>Rename the CTA to match the voice</span><span class="rk-chip"><i class="ic" data-i="chat"></i>Q3 revenue chart, on brand</span><span class="rk-chip"><i class="ic" data-i="doc"></i>Read style-guide.md</span><span class="rk-chip"><i class="ic" data-i="graph"></i>Check the case study against the brand</span><span class="rk-chip"><i class="ic" data-i="spark"></i>Draft the renewal email</span></div><div class="rk-mq-row"><span class="rk-chip"><i class="ic" data-i="spark"></i>Read style-guide.md</span><span class="rk-chip"><i class="ic" data-i="chat"></i>Check the case study against the brand</span><span class="rk-chip"><i class="ic" data-i="doc"></i>Draft the renewal email</span><span class="rk-chip"><i class="ic" data-i="graph"></i>Make the 404 page on brand</span><span class="rk-chip"><i class="ic" data-i="spark"></i>Fix the chart colours</span><span class="rk-chip"><i class="ic" data-i="chat"></i>Using <b>style-guide</b> <span class='v'>v3</span></span></div><div class="rk-mq-row"><span class="rk-chip"><i class="ic" data-i="chat"></i>Make the 404 page on brand</span><span class="rk-chip"><i class="ic" data-i="doc"></i>Fix the chart colours</span><span class="rk-chip"><i class="ic" data-i="graph"></i>Using <b>style-guide</b> <span class='v'>v3</span></span><span class="rk-chip"><i class="ic" data-i="spark"></i>Rename the CTA to match the voice</span><span class="rk-chip"><i class="ic" data-i="chat"></i>Q3 revenue chart, on brand</span><span class="rk-chip"><i class="ic" data-i="doc"></i>Read style-guide.md</span></div>
+  </div>
+</section>
+
+<!-- the in-world turn: a teammate's message lands on the desktop; the dock tile for the product lifts -->
+<section class="scene rk-desk" data-beats="ask" data-tr="dots" data-trd="0.9" data-shot="desk" data-overlap-ok>
+  <div class="rk-wave"></div>
+  <div class="rk-toast" data-at="ask" data-d="0.3"><span class="rk-av">JR</span><div><b>Jonah Reyes</b><small>Direct message</small><p>Do we have a sample deck in the new brand colours?</p></div></div>
+  <div class="s-cursor" data-name="Maya" data-color="highlight" data-path='[["ask",1500,700],["bar:7.4",1170,840],["bar:7.9",1170,960,"click"]]'></div>
+  <div class="rk-dock"><span class="rk-dk"><i class="ic" data-i="search"></i></span><span class="rk-dk"><i class="ic" data-i="chat"></i></span><span class="rk-dk"><i class="ic" data-i="doc"></i></span><span class="rk-dk ink" data-label="Product" data-on="bar:7.7"><i class="ic" data-i="spark"></i></span></div>
+</section>
+
+<!-- one product window under the rail: the headline changes, the window stays; the named cursor works in it -->
+<section class="scene rk-light" data-beats="fix,learn" data-tr="fade" data-trd="0.3" data-shot="hero" data-early-ok data-compose-ok>
+  <div class="rk-rail">
+    <h2 class="rk-say" data-at="fix"><span>Fix the style guide</span> <em data-d="0.4">once.</em></h2>
+    <h2 class="rk-say" data-at="bar:12"><span>Release it to</span> <em data-d="0.4">every tool.</em></h2>
+    <h2 class="rk-say" data-at="learn"><span>Turn feedback into</span> <em data-d="0.5">suggestions.</em></h2>
+  </div>
+  <div class="rk-under">
+    <div class="ui-card f-src" style="left:0;top:0;width:1120px;height:700px">
+      <div class="ui-h"><i class="ic" data-i="doc"></i>style-guide.md</div>
+      <div class="f-code">
+        <div class="f-ln"><span>1</span># Apply the Acme brand</div>
+        <div class="f-ln"><span>2</span>1. Write in the voice from voice.md.</div>
+        <div class="f-ln"><span>3</span>2. Pull logos and fonts from the brand kit.</div>
+        <div class="f-ln add" data-on="bar:10.5"><span>4</span><i data-at="bar:10.6" data-fx="type" data-cps="30">+ Primary colour: Acme Blue</i></div>
+        <div class="f-ln add" data-on="bar:11.2"><span>5</span><i data-at="bar:11.3" data-fx="type" data-cps="34">+ Every deck starts from the 2026 template</i></div>
+        <div class="f-ln"><span>6</span>3. Check every claim against the boilerplate.</div>
+      </div>
+      <div class="f-steps" data-at="learn" data-fx="fade">
+        <div class="ui-step"><span data-spin="learn" data-done="bar:15.6"></span>Reading style-guide.md</div>
+        <div class="ui-step" data-at="bar:15.5"><span data-spin="bar:15.5" data-done="bar:16.2"></span>Collecting 64 comments from three tools</div>
+        <div class="ui-step" data-at="bar:16.1"><span data-spin="bar:16.1" data-done="bar:16.8"></span>Grouping 40 notes <span class="ui-badge acc" data-at="bar:16.9" data-fx="pop">1 suggestion ready</span></div>
+      </div>
+    </div>
+    <div class="ui-card f-ver" style="left:1180px;top:0;width:548px;height:420px">
+      <div class="ui-h"><i class="ic" data-i="graph"></i>Versions</div>
+      <div class="f-v" data-on="bar:12.5"><b>v3</b><span class="f-bd"><span class="ui-badge acc" data-until="bar:12.6">Draft</span><span class="ui-badge" data-at="bar:12.6" data-fx="pop">Live</span></span><small>Maya Okafor, just now</small></div>
+      <div class="f-v"><b>v2</b><span class="ui-badge f-was" data-until="bar:12.6">Live</span><small>Maya Okafor, 9 days ago</small></div>
+      <div class="f-v"><b>v1</b><small>Maya Okafor, 5 weeks ago</small></div>
+    </div>
+    <div class="rk-toast f-reply" data-at="bar:13.4" data-fx="down" data-layer><span class="rk-av">MO</span><div><b>Maya Okafor</b><small>Reply to Jonah</small><p>v3 has the new colours. It is live in every tool.</p></div></div>
+    <div class="s-cursor" data-name="Maya" data-color="highlight" data-path='[["fix",640,560],["bar:10.4",820,388,"click"],["bar:12",1300,520],["bar:12.4",1330,95,"click"],["bar:13.6",900,560],["bar:14.3",960,386]]'></div>
+  </div>
+</section>
+
+<!-- the close: the same cast lockup, now with the tagline (the bookend) -->
+<section class="scene rk-light" data-beats="close" data-tr="dots" data-trd="0.9" data-shot="logo" data-compose-ok data-sparse-ok>
+  <div class="rk-cast" data-at="close" data-step="0.25b">
+    <div class="rk-hub"><div class="logo"></div><div class="rk-tag">Placeholder tagline: replace with the brand's</div></div>
+    <div class="rk-group" data-corner="tl"><span class="rk-av">MO</span><span class="rk-av">JR</span><span class="rk-av">EP</span><span class="rk-av">LO</span></div>
+    <div class="rk-group" data-corner="tr"><span class="rk-tile"><i class="ic" data-i="spark"></i></span><span class="rk-tile"><i class="ic" data-i="chat"></i></span><span class="rk-tile"><i class="ic" data-i="graph"></i></span></div>
+    <div class="rk-group" data-corner="bl"><span class="rk-tile ink"><i class="ic" data-i="team"></i></span><span class="rk-tile"><i class="ic" data-i="search"></i></span><span class="rk-tile"><i class="ic" data-i="lock"></i></span></div>
+    <div class="rk-group" data-corner="br"><span class="rk-tile"><i class="ic" data-i="table"></i></span><span class="rk-tile"><i class="ic" data-i="cert"></i></span><span class="rk-tile"><i class="ic" data-i="doc"></i></span></div>
+  </div>
+</section>
+
+<div id="cap"></div>
+</div>
+<script src="engine/engine.js"></script><script src="engine/character.js"></script><script src="engine/reel-kit.js"></script>
+</body></html>

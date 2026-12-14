@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" {{HTML_ATTRS}}><head><meta charset="utf-8"><title>Concept explainer</title>
+<link rel="stylesheet" href="engine/bundle.css"><link rel="stylesheet" href="engine/base.css"><link rel="stylesheet" href="engine/brand.css">
+<style>
+/* Concept explainer. One idea per scene, one focal visual, every element enters on the word that names it.
+   Sizes come from base.css vars (--t-title, --t-body ...) so the same stage renders in 16x9 / 1x1 / 9x16. */
+.dg{width:100%;max-width:1500px;margin-top:40px}
+html[data-fmt="9x16"] .dg{margin-top:60px}
+</style></head><body>
+<div id="stage"><div id="prog"></div>
+
+{{INTRO}}
+
+<section class="scene" data-beats="model"><div class="bgword">3</div><div class="kb">
+  <div class="kicker" data-at="model_0">The idea</div>
+  <h2 data-at="model_0@name">Three parts, <em>one answer</em>.</h2>
+  <svg class="dg" viewBox="0 0 1500 300">
+    <path class="edge on" d="M330 150 H585" data-draw="model_0@context" />
+    <path class="edge on" d="M915 150 H1170" data-draw="model_1@changes" />
+    <g class="node" data-at="model_0@input" data-fx="pop"><rect x="30" y="90" width="300" height="120" rx="20"/><text x="180" y="162" text-anchor="middle">Input</text></g>
+    <g class="node hot" data-at="model_0@context" data-fx="pop" data-on="model_1@context"><rect x="585" y="90" width="330" height="120" rx="20"/><text x="750" y="162" text-anchor="middle">Context</text></g>
+    <g class="node" data-at="model_0@answer" data-d="-0.6" data-fx="pop"><rect x="1170" y="90" width="300" height="120" rx="20"/><text x="1320" y="162" text-anchor="middle">Answer</text></g>
+  </svg>
+</div></section>
+
+<section class="scene" data-beats="mechanism"><div class="kb">
+  <h2 data-at="mechanism_0">How it <em>works</em></h2>
+  <div class="flowx" style="margin-top:64px">
+    <div class="fx-s" data-at="mechanism_0@first" data-fx="pop"><div class="fx-i"><i class="ic" data-i="search"></i></div><div class="fx-l">First part</div><div class="fx-d">what it does</div></div>
+    <div class="fx-c" data-fill="mechanism_1"></div>
+    <div class="fx-s hot" data-at="mechanism_1" data-fx="pop" data-on="mechanism_1@most"><div class="fx-i"><i class="ic" data-i="layers"></i></div><div class="fx-l">The key part</div><div class="fx-d">most people miss it</div></div>
+    <div class="fx-c" data-fill="mechanism_2"></div>
+    <div class="fx-s" data-at="mechanism_2" data-fx="pop"><div class="fx-i"><i class="ic" data-i="check"></i></div><div class="fx-l">Result</div><div class="fx-d">what comes out</div></div>
+  </div>
+</div></section>
+
+<section class="scene" data-beats="example"><div class="kb">
+  <div class="kicker" data-at="example_0">A real case</div>
+  <div class="ba">
+    <div class="ba-c before" data-at="example_0"><div class="ba-h"><i class="ic" data-i="cross"></i>Without</div><div class="ba-v">The answer drifts</div></div>
+    <div class="ba-mid" data-at="example_0@with#2" data-fx="left"><i class="ic" data-i="arrow"></i></div>
+    <div class="ba-c after" data-at="example_0@with#2" data-d="0.15"><div class="ba-h"><i class="ic" data-i="check"></i>With</div><div class="ba-v">The answer holds</div></div>
+  </div>
+</div></section>
+
+{{OUTRO}}
+
+<div id="cap"></div>
+</div>
+<script src="envelope.js"></script><script src="engine/engine.js"></script><script src="engine/character.js"></script>
+</body></html>

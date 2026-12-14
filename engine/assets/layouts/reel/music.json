@@ -1,0 +1,34 @@
+{
+ "_note": "Beat map (beatmap.py). 120 BPM: a bar is 2 s. intro = open; build = problem + turn (the drop lands on bar 5 inside the turn); drop = claims + the product heroes; breakdown = the ask + proof; drop2 = recap + sign-off; outro = the logo on the final hit. make_music.py --arrange builds the bed on demand.",
+ "bpm": 120,
+ "offset": 0.0,
+ "beats_per_bar": 4,
+ "mood": "pulse-drive",
+ "sections": [
+  {
+   "name": "intro",
+   "bars": 2
+  },
+  {
+   "name": "build",
+   "bars": 2
+  },
+  {
+   "name": "drop",
+   "bars": 11
+  },
+  {
+   "name": "breakdown",
+   "bars": 5
+  },
+  {
+   "name": "drop2",
+   "bars": 4
+  },
+  {
+   "name": "outro",
+   "bars": 2
+  }
+ ],
+ "bed": "music/arranged.m4a"
+}

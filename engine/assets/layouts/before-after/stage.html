@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" {{HTML_ATTRS}}><head><meta charset="utf-8"><title>Before and after</title>
+<link rel="stylesheet" href="engine/bundle.css"><link rel="stylesheet" href="engine/base.css"><link rel="stylesheet" href="engine/brand.css">
+<style>
+.mess{display:flex;flex-wrap:wrap;gap:18px;margin-top:40px}
+.mess .chip{transform:rotate(var(--r,0deg))}
+</style></head><body>
+<div id="stage"><div id="prog"></div>
+
+{{INTRO}}
+
+<section class="scene" data-beats="cost" data-tr="cut"><div class="kb">
+  <div class="kicker" data-at="cost_0">The cost</div>
+  <div class="kpi" data-count="cost_0@cost" data-v="1">0</div>
+  <div class="body" data-at="cost_0@number">one number, with its denominator</div>
+</div></section>
+
+<section class="scene" data-beats="new" data-tr="wipe"><div class="kb">
+  <div class="kicker" data-at="new_0">The new way</div>
+  <h2 data-at="new_0@one">One question. One answer <em>you can trace</em>.</h2>
+</div></section>
+
+<section class="scene" data-beats="delta"><div class="kb">
+  <div class="split" data-at="delta_0" data-fx="fade">
+    <div class="pane a"><div class="tag">Before</div><div class="label">Five tabs, one guess</div></div>
+    <div class="pane b"><div class="tag">After</div><div class="label" data-at="delta_0@difference">One traceable answer</div></div>
+    <div class="divider" data-fill="delta_0@side" data-v="100"></div>
+  </div>
+</div></section>
+
+{{OUTRO}}
+
+<div id="cap"></div>
+</div>
+<script src="envelope.js"></script><script src="engine/engine.js"></script><script src="engine/character.js"></script>
+</body></html>

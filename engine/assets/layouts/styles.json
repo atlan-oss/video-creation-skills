@@ -1,0 +1,1357 @@
+{
+ "_note": "Machine-readable style system. references/styles.md is the human guide; keep the two in step. brief.py reads this to infer a type, fill defaults and resolve the seeded series variant. 'engine': stage = HTML stage (build_video.sh); live = recorded product (assemble_live.py); story = stitched multi-surface (stitch.py); slides+live = stage slides stitched to a live take. Design pass 2026-10-17: every type ends on the large centred wordmark card (critic: ink/light outros read as \"no wordmark\"); short-vertical adds \"loop\": the last 0.3-0.6 s dissolves back to frame 0 (html data-loop). Final pass 2026-10-17: tts_speed per type measured to ~150-160 wpm median on af_heart (shorts ~175: 1.05; launch 0.82; humour 0.86; concept 0.88); \"strong\" triggers outweigh topic words (brief.py infer); kicker defaults to empty (a style name never reaches the screen); launch adds the contrast theme and panel layout, humour adds rail/panel, dark and push/rise, so seeds give visibly different videos.",
+ "dimensions": {
+  "intro": [
+   "gradient",
+   "ink",
+   "paper",
+   "question",
+   "sting",
+   "cold"
+  ],
+  "outro": [
+   "ink",
+   "light",
+   "pill",
+   "wordmark",
+   "loop"
+  ],
+  "tr": [
+   "push",
+   "wipe",
+   "rise",
+   "zoom",
+   "iris",
+   "cut"
+  ],
+  "bgx": [
+   "plain",
+   "grid",
+   "dots",
+   "frame",
+   "rule",
+   "mosaic"
+  ],
+  "layout": [
+   "left",
+   "center",
+   "rail",
+   "panel"
+  ],
+  "theme": [
+   "light",
+   "dark",
+   "contrast"
+  ],
+  "caps": [
+   "box",
+   "stroke",
+   "pop",
+   "none"
+  ],
+  "music": [
+   "calm-pad",
+   "bright-pluck",
+   "pulse-drive",
+   "playful-keys",
+   "minimal-piano",
+   "none"
+  ]
+ },
+ "looks": {
+  "_note": "Looks: reviewers found plain diagram explainers clearer than composed character scenes for concepts, so the diagram look stays the house look and composed scenes are an option. A look is the visual language inside a type: html[data-look], the scaffold template and the variant dimensions it allows (intersected with the type's allow lists). brief.py picks the type's default look unless the request or --look asks for another. references/styles.md \"Looks\".",
+  "diagram": {
+   "label": "Diagram (house look)",
+   "default_for": [
+    "concept-explainer"
+   ],
+   "layout": "diagram",
+   "aspects": [
+    "16x9"
+   ],
+   "files": [
+    "diagram.css",
+    "diagram-product.css",
+    "diagram-shapes.css",
+    "diagram.py"
+   ],
+   "reference": [
+    "assets/layouts/diagram/",
+    "references/engine.md \"Diagram look\""
+   ],
+   "triggers": [
+    "diagram",
+    "diagrams",
+    "flow chart",
+    "house look",
+    "like the diagram video",
+    "like the explainer diagrams",
+    "boxes and arrows"
+   ],
+   "allow": {
+    "intro": [
+     "paper"
+    ],
+    "outro": [
+     "wordmark"
+    ],
+    "tr": [
+     "push"
+    ],
+    "bgx": [
+     "plain"
+    ],
+    "layout": [
+     "left"
+    ],
+    "theme": [
+     "light"
+    ],
+    "caps": [
+     "box"
+    ],
+    "music": [
+     "calm-pad",
+     "minimal-piano",
+     "none"
+    ]
+   }
+  },
+  "scenes": {
+   "label": "Composed scenes with a character",
+   "default_for": [
+    "humorous-explainer"
+   ],
+   "layout": null,
+   "files": [],
+   "reference": [
+    "assets/layouts/humorous-explainer/",
+    "assets/layouts/compose/"
+   ],
+   "triggers": [
+    "character",
+    "mascot",
+    "chip the agent",
+    "composed scene",
+    "composed scenes",
+    "cartoon",
+    "with chip",
+    "scenes look"
+   ],
+   "allow": {}
+  },
+  "film": {
+   "label": "Film (story-led launch, the launch-film grammar)",
+   "default_for": [],
+   "layout": "reel-film",
+   "aspects": [
+    "16x9"
+   ],
+   "files": [],
+   "reference": [
+    "a story-led launch film (122 s, music only): headline rail over product, one hard cut, cast lockup open and close",
+    "assets/layouts/reel-film/"
+   ],
+   "triggers": [
+    "film look",
+    "like a launch film",
+    "like the launch film",
+    "launch film",
+    "like a film",
+    "story-led reel",
+    "persona story reel"
+   ],
+   "allow": {
+    "caps": [
+     "none"
+    ],
+    "theme": [
+     "light"
+    ]
+   }
+  }
+ },
+ "styles": {
+  "concept-explainer": {
+   "look": "diagram",
+   "label": "Concept explainer",
+   "engine": "stage",
+   "aspect": "16x9",
+   "platform": "youtube",
+   "length_s": [
+    60,
+    140
+   ],
+   "triggers": [
+    "explain",
+    "explainer",
+    "concept",
+    "what is",
+    "how does",
+    "why",
+    "framework",
+    "chapter",
+    "section",
+    "page",
+    "walkthrough of the idea"
+   ],
+   "tone": "teacherly, confident, plain words",
+   "wpm": 150,
+   "tts_speed": 1.0,
+   "pause": 0.45,
+   "gap": 1.0,
+   "humour": "none",
+   "voices": {
+    "kokoro": [
+     "af_heart",
+     "bf_emma"
+    ],
+    "eleven": "narrator"
+   },
+   "beats": [
+    [
+     "hook",
+     "The stake or the surprise, in one line"
+    ],
+    [
+     "model",
+     "Name the idea and show its shape"
+    ],
+    [
+     "mechanism",
+     "How it works, one part at a time"
+    ],
+    [
+     "example",
+     "One concrete case"
+    ],
+    [
+     "implication",
+     "What changes for the viewer"
+    ]
+   ],
+   "allow": {
+    "intro": [
+     "paper",
+     "question",
+     "gradient",
+     "cold"
+    ],
+    "outro": [
+     "wordmark"
+    ],
+    "tr": [
+     "push",
+     "wipe",
+     "rise"
+    ],
+    "bgx": [
+     "plain",
+     "grid",
+     "dots",
+     "frame"
+    ],
+    "layout": [
+     "left",
+     "rail",
+     "panel"
+    ],
+    "theme": [
+     "light"
+    ],
+    "caps": [
+     "box"
+    ],
+    "music": [
+     "calm-pad",
+     "minimal-piano",
+     "none"
+    ]
+   },
+   "cta": "Read the full section",
+   "strong": [
+    "explain the concept",
+    "what is",
+    "why does",
+    "the idea behind"
+   ],
+   "names": [
+    "concept explainer",
+    "explainer video",
+    "animated explainer",
+    "diagram video",
+    "an explainer"
+   ]
+  },
+  "slides-then-demo": {
+   "label": "Slides then demo",
+   "engine": "slides+live",
+   "aspect": "16x9",
+   "platform": "youtube",
+   "length_s": [
+    120,
+    240
+   ],
+   "triggers": [
+    "slides then demo",
+    "slides and a demo",
+    "frame it then show",
+    "deck then product",
+    "intro slides",
+    "context then demo"
+   ],
+   "tone": "teacherly, then hands-on",
+   "wpm": 145,
+   "tts_speed": 1.0,
+   "pause": 0.45,
+   "gap": 0.9,
+   "humour": "none",
+   "voices": {
+    "kokoro": [
+     "bf_emma",
+     "af_heart"
+    ],
+    "eleven": "narrator"
+   },
+   "beats": [
+    [
+     "thesis",
+     "One claim the demo will prove"
+    ],
+    [
+     "frame",
+     "The model: 2-3 parts the viewer will see in the product"
+    ],
+    [
+     "handoff",
+     "Name what we'll open; the frame zooms into the product"
+    ],
+    [
+     "demo",
+     "Live take (assemble_live.py)"
+    ],
+    [
+     "recap",
+     "Back to the model: what we just saw, one CTA"
+    ]
+   ],
+   "allow": {
+    "intro": [
+     "paper",
+     "ink",
+     "sting"
+    ],
+    "outro": [
+     "wordmark"
+    ],
+    "tr": [
+     "push",
+     "wipe"
+    ],
+    "bgx": [
+     "plain",
+     "grid",
+     "frame"
+    ],
+    "layout": [
+     "left",
+     "panel"
+    ],
+    "theme": [
+     "light"
+    ],
+    "caps": [
+     "box"
+    ],
+    "music": [
+     "calm-pad",
+     "bright-pluck"
+    ]
+   },
+   "cta": "Try it in your workspace",
+   "strong": [
+    "slides first",
+    "slides then",
+    "slides, then",
+    "then the real product",
+    "then show it in",
+    "then a demo",
+    "then demo it",
+    "slides and a demo",
+    "slides then demo"
+   ],
+   "names": [
+    "slides then demo",
+    "slides and a demo",
+    "slides first",
+    "slides, then",
+    "then the real product",
+    "then a demo",
+    "then demo it",
+    "deck then product",
+    "intro slides"
+   ]
+  },
+  "product-demo": {
+   "label": "Product demo (live)",
+   "engine": "live",
+   "aspect": "16x9",
+   "platform": "youtube",
+   "length_s": [
+    60,
+    120
+   ],
+   "triggers": [
+    "demo",
+    "show the product",
+    "screen recording",
+    "don't mock",
+    "real screens",
+    "record the app",
+    "feature in 60"
+   ],
+   "tone": "plain, confident, outcome-first",
+   "wpm": 150,
+   "tts_speed": 1.0,
+   "pause": 0.4,
+   "gap": 0.6,
+   "humour": "none",
+   "voices": {
+    "kokoro": [
+     "af_heart",
+     "am_michael"
+    ],
+    "eleven": "narrator"
+   },
+   "beats": [
+    [
+     "promise",
+     "What the viewer will be able to do, in the first 5 s"
+    ],
+    [
+     "path",
+     "One click path, narrated by action then outcome"
+    ],
+    [
+     "result",
+     "The visible outcome, zoomed"
+    ],
+    [
+     "next",
+     "One next step"
+    ]
+   ],
+   "allow": {
+    "intro": [
+     "gradient",
+     "ink",
+     "sting"
+    ],
+    "outro": [
+     "wordmark"
+    ],
+    "tr": [
+     "cut",
+     "push"
+    ],
+    "bgx": [
+     "plain"
+    ],
+    "layout": [
+     "left"
+    ],
+    "theme": [
+     "light"
+    ],
+    "caps": [
+     "box"
+    ],
+    "music": [
+     "bright-pluck",
+     "calm-pad"
+    ]
+   },
+   "cta": "",
+   "strong": [
+    "product demo",
+    "screen recording",
+    "record the app",
+    "real screens"
+   ],
+   "names": [
+    "product demo",
+    "demo video",
+    "a demo of",
+    "screen recording",
+    "record the app",
+    "real screens",
+    "live demo",
+    "walk through the product"
+   ]
+  },
+  "tutorial": {
+   "label": "Tutorial / how-to",
+   "engine": "stage",
+   "aspect": "16x9",
+   "platform": "docs",
+   "length_s": [
+    90,
+    300
+   ],
+   "triggers": [
+    "how to",
+    "how-to",
+    "tutorial",
+    "step by step",
+    "steps",
+    "set up",
+    "setup",
+    "install",
+    "configure",
+    "guide me"
+   ],
+   "tone": "patient, exact, second person",
+   "wpm": 130,
+   "tts_speed": 1.0,
+   "pause": 0.55,
+   "gap": 1.0,
+   "humour": "none",
+   "voices": {
+    "kokoro": [
+     "am_michael",
+     "af_heart"
+    ],
+    "eleven": "expert"
+   },
+   "beats": [
+    [
+     "outcome",
+     "What you'll have at the end (show it first)"
+    ],
+    [
+     "before",
+     "Prerequisites, on one card"
+    ],
+    [
+     "step1",
+     "Step 1: action, then what you see"
+    ],
+    [
+     "step2",
+     "Step 2"
+    ],
+    [
+     "step3",
+     "Step 3"
+    ],
+    [
+     "verify",
+     "How you know it worked"
+    ],
+    [
+     "pitfall",
+     "The one mistake to avoid"
+    ]
+   ],
+   "allow": {
+    "intro": [
+     "paper",
+     "cold",
+     "ink"
+    ],
+    "outro": [
+     "wordmark"
+    ],
+    "tr": [
+     "push",
+     "cut",
+     "wipe"
+    ],
+    "bgx": [
+     "plain",
+     "grid",
+     "rule"
+    ],
+    "layout": [
+     "rail",
+     "left"
+    ],
+    "theme": [
+     "light",
+     "dark"
+    ],
+    "caps": [
+     "box"
+    ],
+    "music": [
+     "none",
+     "calm-pad"
+    ]
+   },
+   "cta": "Read the docs",
+   "strong": [
+    "how-to",
+    "how to",
+    "tutorial",
+    "step by step",
+    "step-by-step",
+    "walkthrough",
+    "walk-through",
+    "set up",
+    "install"
+   ],
+   "names": [
+    "tutorial",
+    "how-to",
+    "how to video",
+    "step by step",
+    "step-by-step",
+    "walkthrough video"
+   ]
+  },
+  "multi-surface-story": {
+   "label": "Multi-surface story",
+   "engine": "story",
+   "aspect": "16x9",
+   "platform": "youtube",
+   "length_s": [
+    180,
+    240
+   ],
+   "triggers": [
+    "across",
+    "end to end",
+    "story",
+    "deck then app",
+    "app demo",
+    "multi-surface",
+    "from the terminal to",
+    "tour"
+   ],
+   "tone": "narrative, specific",
+   "wpm": 150,
+   "tts_speed": 1.0,
+   "pause": 0.45,
+   "gap": 0.8,
+   "humour": "none",
+   "voices": {
+    "kokoro": [
+     "af_heart"
+    ],
+    "eleven": "narrator"
+   },
+   "beats": [
+    [
+     "cold-open",
+     "The end state, 5 s"
+    ],
+    [
+     "problem",
+     "Who hurts and why"
+    ],
+    [
+     "surface1",
+     "First surface"
+    ],
+    [
+     "handoff",
+     "Copy and paste between surfaces"
+    ],
+    [
+     "surface2",
+     "Second surface"
+    ],
+    [
+     "payoff",
+     "The result in the second tool"
+    ],
+    [
+     "recap",
+     "The loop, one line"
+    ],
+    [
+     "cta",
+     "One CTA"
+    ]
+   ],
+   "allow": {
+    "intro": [
+     "ink",
+     "gradient",
+     "cold"
+    ],
+    "outro": [
+     "wordmark"
+    ],
+    "tr": [
+     "push",
+     "wipe"
+    ],
+    "bgx": [
+     "plain"
+    ],
+    "layout": [
+     "left"
+    ],
+    "theme": [
+     "light",
+     "dark"
+    ],
+    "caps": [
+     "box"
+    ],
+    "music": [
+     "calm-pad",
+     "bright-pluck"
+    ]
+   },
+   "cta": "",
+   "strong": [
+    "multi-surface",
+    "end to end",
+    "from the terminal to",
+    "deck then app"
+   ],
+   "names": [
+    "multi-surface",
+    "end to end story",
+    "end-to-end story",
+    "deck then app",
+    "from the terminal to"
+   ]
+  },
+  "launch": {
+   "label": "Launch / what's new",
+   "engine": "stage",
+   "aspect": "16x9",
+   "platform": "linkedin",
+   "length_s": [
+    30,
+    75
+   ],
+   "triggers": [
+    "launch",
+    "announce",
+    "announcement",
+    "release",
+    "what's new",
+    "whats new",
+    "new feature",
+    "shipped",
+    "changelog",
+    "teaser"
+   ],
+   "tone": "confident, understated, big type",
+   "wpm": 155,
+   "tts_speed": 1.0,
+   "pause": 0.4,
+   "gap": 1.0,
+   "humour": "none",
+   "voices": {
+    "kokoro": [
+     "bm_george",
+     "af_heart"
+    ],
+    "eleven": "narrator"
+   },
+   "beats": [
+    [
+     "what",
+     "What changed, in five words (frame 0: the claim plus the stake)"
+    ],
+    [
+     "who",
+     "Who it is for and the pain it ends"
+    ],
+    [
+     "show",
+     "1-3 product screens, one claim each, each pushed to the named region"
+    ],
+    [
+     "why-now",
+     "Why it matters now"
+    ],
+    [
+     "remember",
+     "What to remember + CTA"
+    ]
+   ],
+   "allow": {
+    "intro": [
+     "sting",
+     "gradient",
+     "ink"
+    ],
+    "outro": [
+     "wordmark"
+    ],
+    "tr": [
+     "zoom",
+     "cut",
+     "iris"
+    ],
+    "bgx": [
+     "plain",
+     "dots",
+     "frame",
+     "grid"
+    ],
+    "layout": [
+     "center",
+     "left",
+     "panel"
+    ],
+    "theme": [
+     "dark",
+     "contrast"
+    ],
+    "caps": [
+     "stroke"
+    ],
+    "music": [
+     "pulse-drive",
+     "bright-pluck"
+    ]
+   },
+   "cta": "",
+   "strong": [
+    "launch",
+    "announce",
+    "announcement",
+    "what's new",
+    "whats new",
+    "new feature",
+    "release video"
+   ],
+   "names": [
+    "launch video",
+    "announcement",
+    "announce",
+    "release video",
+    "what's new",
+    "whats new",
+    "launch"
+   ]
+  },
+  "short-vertical": {
+   "label": "Short vertical (TikTok / Reels / Shorts / LinkedIn)",
+   "engine": "stage",
+   "aspect": "9x16",
+   "platform": "reels",
+   "length_s": [
+    20,
+    45
+   ],
+   "triggers": [
+    "tiktok",
+    "reel",
+    "reels",
+    "shorts",
+    "vertical",
+    "9:16",
+    "instagram",
+    "social clip"
+   ],
+   "tone": "fast, one claim, mute-proof",
+   "wpm": 170,
+   "tts_speed": 1.0,
+   "pause": 0.3,
+   "gap": 0.6,
+   "humour": "light",
+   "voices": {
+    "kokoro": [
+     "af_bella",
+     "am_puck",
+     "af_heart"
+    ],
+    "eleven": "conversational"
+   },
+   "beats": [
+    [
+     "hook",
+     "Pain or bold claim on frame 0, readable muted"
+    ],
+    [
+     "problem",
+     "Why it hurts, 1 line"
+    ],
+    [
+     "point",
+     "The one value point"
+    ],
+    [
+     "proof",
+     "One number or one screen"
+    ],
+    [
+     "cta",
+     "One CTA; last frame echoes frame 0 for the loop"
+    ]
+   ],
+   "allow": {
+    "intro": [
+     "cold"
+    ],
+    "outro": [
+     "wordmark"
+    ],
+    "tr": [
+     "cut",
+     "zoom",
+     "rise"
+    ],
+    "bgx": [
+     "plain",
+     "grid",
+     "dots"
+    ],
+    "layout": [
+     "center"
+    ],
+    "theme": [
+     "contrast",
+     "dark",
+     "light"
+    ],
+    "caps": [
+     "pop"
+    ],
+    "music": [
+     "pulse-drive",
+     "playful-keys",
+     "bright-pluck"
+    ]
+   },
+   "cta": "Follow for part two",
+   "motion": "kinetic",
+   "loop": true,
+   "strong": [
+    "tiktok",
+    "reel",
+    "reels",
+    "shorts",
+    "vertical",
+    "9:16",
+    "short-form",
+    "short form"
+   ],
+   "names": [
+    "tiktok",
+    "reels",
+    "youtube shorts",
+    "shorts",
+    "vertical",
+    "9:16",
+    "short-form",
+    "short form",
+    "instagram",
+    "social clip"
+   ]
+  },
+  "humorous-explainer": {
+   "look": "scenes",
+   "label": "Humorous explainer",
+   "engine": "stage",
+   "aspect": "16x9",
+   "platform": "linkedin",
+   "length_s": [
+    45,
+    90
+   ],
+   "triggers": [
+    "funny",
+    "humour",
+    "humor",
+    "joke",
+    "light-hearted",
+    "playful",
+    "witty",
+    "make it fun",
+    "meme"
+   ],
+   "tone": "dry, wry, relatable pain; substance is the payload",
+   "wpm": 155,
+   "tts_speed": 1.0,
+   "pause": 0.45,
+   "gap": 0.6,
+   "humour": "bold",
+   "voices": {
+    "kokoro": [
+     "am_puck",
+     "af_bella"
+    ],
+    "eleven": "conversational"
+   },
+   "beats": [
+    [
+     "relatable",
+     "The pain everyone has had, stated deadpan"
+    ],
+    [
+     "escalate",
+     "It gets worse (one absurd but true turn)"
+    ],
+    [
+     "turn",
+     "The surprise: the real cause"
+    ],
+    [
+     "payload",
+     "The fix, shown plainly (product visible)"
+    ],
+    [
+     "button",
+     "Callback to the opening joke + CTA"
+    ]
+   ],
+   "allow": {
+    "intro": [
+     "question",
+     "cold"
+    ],
+    "outro": [
+     "wordmark"
+    ],
+    "tr": [
+     "cut",
+     "zoom",
+     "push",
+     "rise"
+    ],
+    "bgx": [
+     "dots",
+     "grid"
+    ],
+    "layout": [
+     "center",
+     "rail",
+     "panel"
+    ],
+    "theme": [
+     "contrast",
+     "light",
+     "dark"
+    ],
+    "caps": [
+     "stroke"
+    ],
+    "music": [
+     "playful-keys",
+     "bright-pluck"
+    ]
+   },
+   "cta": "",
+   "strong": [
+    "funny",
+    "humour",
+    "humor",
+    "make it fun",
+    "hilarious",
+    "joke"
+   ],
+   "names": [
+    "funny",
+    "humour",
+    "humor",
+    "humorous",
+    "make it fun",
+    "hilarious",
+    "joke",
+    "meme",
+    "playful"
+   ]
+  },
+  "before-after": {
+   "label": "Before / after",
+   "engine": "stage",
+   "aspect": "16x9",
+   "platform": "linkedin",
+   "length_s": [
+    30,
+    60
+   ],
+   "triggers": [
+    "before and after",
+    "before/after",
+    "old way",
+    "new way",
+    "compare",
+    "versus",
+    "vs",
+    "replace"
+   ],
+   "tone": "calm, a little smug about the after",
+   "wpm": 150,
+   "tts_speed": 1.0,
+   "pause": 0.4,
+   "gap": 0.7,
+   "humour": "light",
+   "voices": {
+    "kokoro": [
+     "af_heart",
+     "am_michael"
+    ],
+    "eleven": "narrator"
+   },
+   "beats": [
+    [
+     "old",
+     "The old way, sped up, messy"
+    ],
+    [
+     "cost",
+     "What it costs, one number"
+    ],
+    [
+     "new",
+     "The new way, same framing, real speed"
+    ],
+    [
+     "delta",
+     "Side by side: the difference"
+    ],
+    [
+     "cta",
+     "One CTA"
+    ]
+   ],
+   "allow": {
+    "intro": [
+     "cold",
+     "paper"
+    ],
+    "outro": [
+     "wordmark"
+    ],
+    "tr": [
+     "wipe",
+     "cut"
+    ],
+    "bgx": [
+     "plain",
+     "grid"
+    ],
+    "layout": [
+     "left",
+     "center"
+    ],
+    "theme": [
+     "light"
+    ],
+    "caps": [
+     "box",
+     "stroke"
+    ],
+    "music": [
+     "bright-pluck",
+     "calm-pad"
+    ]
+   },
+   "cta": "",
+   "strong": [
+    "before and after",
+    "before/after",
+    "old way",
+    "new way"
+   ],
+   "names": [
+    "before and after",
+    "before/after",
+    "old way vs new way",
+    "old way and new way",
+    "before-after"
+   ]
+  },
+  "reel": {
+   "label": "Reel (music-only product teaser)",
+   "engine": "stage",
+   "aspect": "16x9",
+   "platform": "linkedin",
+   "length_s": [
+    20,
+    120
+   ],
+   "triggers": [
+    "sizzle",
+    "sizzle reel",
+    "teaser reel",
+    "product reel",
+    "launch reel",
+    "promo reel",
+    "hype reel",
+    "music-only",
+    "music only",
+    "no voiceover",
+    "no voice-over",
+    "no voice over",
+    "no narration",
+    "without narration",
+    "without a voice",
+    "motion graphics",
+    "motion-graphics",
+    "product teaser"
+   ],
+   "tone": "music-led, kinetic type, product UI as motion graphics, no voice",
+   "wpm": 0,
+   "tts_speed": 1.0,
+   "pause": 0,
+   "gap": 0,
+   "humour": "none",
+   "voices": {
+    "kokoro": [
+     "af_heart"
+    ],
+    "eleven": "none"
+   },
+   "voice": false,
+   "hold": 1.2,
+   "bpm": 120,
+   "beats": [
+    [
+     "open",
+     "Type card / hook: the logo and the claim on frame 0; a line inks in"
+    ],
+    [
+     "problem",
+     "Type card: the set-up line, question chips drift around it"
+    ],
+    [
+     "turn",
+     "Turn: primary ground, a half-written line lands on the drop"
+    ],
+    [
+     "claims",
+     "Swap headline: line 1 holds, line 2 cycles payoffs on the bar"
+    ],
+    [
+     "show",
+     "Product hero: re-built UI full-frame, the cursor in use"
+    ],
+    [
+     "change",
+     "Type card: a half-written line"
+    ],
+    [
+     "detail",
+     "Product hero: a snap push into the control in use"
+    ],
+    [
+     "ask",
+     "Turn: a question opens the proof"
+    ],
+    [
+     "proof",
+     "Proof: verified count-ups on a faint product wall"
+    ],
+    [
+     "recap",
+     "Recap ring: logo centre, payoffs orbit"
+    ],
+    [
+     "signoff",
+     "Sign-off: a warm line and a heart"
+    ],
+    [
+     "close",
+     "Logo: wordmark on the final hit"
+    ]
+   ],
+   "allow": {
+    "intro": [
+     "sting"
+    ],
+    "outro": [
+     "wordmark"
+    ],
+    "tr": [
+     "iris",
+     "rise",
+     "cut"
+    ],
+    "bgx": [
+     "mosaic"
+    ],
+    "layout": [
+     "center"
+    ],
+    "theme": [
+     "light"
+    ],
+    "caps": [
+     "none"
+    ],
+    "music": [
+     "pulse-drive",
+     "bright-pluck"
+    ]
+   },
+   "cta": "",
+   "strong": [
+    "sizzle",
+    "sizzle reel",
+    "teaser reel",
+    "product reel",
+    "launch reel",
+    "promo reel",
+    "hype reel",
+    "music-only",
+    "music only",
+    "no voiceover",
+    "no voice-over",
+    "no voice over",
+    "no narration",
+    "without narration",
+    "without a voice",
+    "motion graphics",
+    "motion-graphics",
+    "product teaser"
+   ],
+   "exemptions": [
+    "faster camera moves: snap ease 0.4-0.7 s (default 0.6 s) and pushes up to ~2x, on re-built vector UI only, never on recordings or stills",
+    "moving headline chips: data-ambient drift / orbit on whole pixels, excluded from G11",
+    "no captions when there is no voice (data-caps none; G5 n/a)",
+    "glow on light scenes (data-ground glow), not counted as the hero gradient"
+   ],
+   "_note": "Four exemptions, type reel only (styles.md 'Reel'). Everything else holds: the logo and the claim on frame 0, no cut text, margins, no shimmer on body text, no layout shift unless declared, no blur unless the user asks, brand palette (the character keeps its own colours), lint gates.",
+   "names": [
+    "sizzle",
+    "sizzle reel",
+    "teaser reel",
+    "product reel",
+    "launch reel",
+    "promo reel",
+    "hype reel",
+    "music-only",
+    "music only",
+    "no voiceover",
+    "no voice-over",
+    "no voice over",
+    "no narration",
+    "without narration",
+    "motion graphics",
+    "product teaser"
+   ]
+  }
+ },
+ "product_terms": [
+  "the product",
+  "our product",
+  "our app",
+  "the app",
+  "the web app",
+  "the desktop app",
+  "in the app",
+  "the ui",
+  "the dashboard",
+  "the settings page",
+  "the editor",
+  "the console",
+  "the extension",
+  "the plugin",
+  "onboarding flow",
+  "sign-up flow",
+  "checkout flow",
+  "feature page"
+ ],
+ "_routing": "HINTS ONLY: the type is chosen by intent (references/intent.md). names: phrases that usually mean the user asked for this type (they always win; brief type_from \"asked\"). product_terms: a request naming one of these with no type asked defaults to product-demo (slides-then-demo when it also asks to explain). Content routing (scripts/route.py) reads the source and picks the type when nothing was asked."
+}

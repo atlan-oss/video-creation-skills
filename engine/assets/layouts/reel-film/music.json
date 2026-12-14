@@ -1,0 +1,26 @@
+{
+ "bpm": 120,
+ "offset": 0.0,
+ "beats_per_bar": 4,
+ "mood": "pulse-drive",
+ "sections": [
+  {
+   "name": "intro",
+   "bars": 3
+  },
+  {
+   "name": "build",
+   "bars": 5
+  },
+  {
+   "name": "drop",
+   "bars": 9
+  },
+  {
+   "name": "outro",
+   "bars": 2
+  }
+ ],
+ "bed": "music/arranged.m4a",
+ "_note": "Beat map for the film look: intro = cast lockup, build = activity wall + desktop turn, drop = the product window, outro = the bookend lockup."
+}

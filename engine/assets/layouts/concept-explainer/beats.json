@@ -1,0 +1,21 @@
+{
+ "_note": "Source: <file#section>. Every claim must be on that page. Concept explainer: hook > model > mechanism > example > implication. 'say' is voiced, 'cap' is the caption; 'emph' lists caption words to stress (numbers are automatic).",
+ "_runtime": "0:40 (100 words at 150 wpm)",
+ "beats": [
+  {"id": "hook", "q": "Why should I keep watching?", "value": "The stake, in my words", "next": "Name the idea that resolves it",
+   "sub": "One line that names the cost.",
+   "lines": [{"say": "Open with the stake or the surprise, in one short line.", "cap": "Open with the stake or the surprise, in one short line."},
+             {"say": "Then name the cost, and who pays it.", "cap": "Then name the cost, and who pays it."}]},
+  {"id": "model", "q": "What is the idea?", "value": "A shape I can remember", "next": "Show how the parts work",
+   "lines": [{"say": "Name the idea. It has three parts: input, context and answer.", "cap": "Name the idea. It has three parts: input, context and answer."},
+             {"say": "Context is the part that changes the answer.", "cap": "Context is the part that changes the answer."}]},
+  {"id": "mechanism", "q": "How does it work?", "value": "I can explain it to someone else", "next": "Prove it on a real case",
+   "lines": [{"say": "First, say what the first part does.", "cap": "First, say what the first part does."},
+             {"say": "Second, the part most people miss.", "cap": "Second, the part most people miss."},
+             {"say": "Third, what comes out.", "cap": "Third, what comes out."}]},
+  {"id": "example", "q": "What does it look like for real?", "value": "I recognise my own situation", "next": "Land what changes",
+   "lines": [{"say": "Without it, the answer drifts. With it, the answer holds.", "cap": "Without it, the answer drifts. With it, the answer holds."}]},
+  {"id": "implication", "q": "So what do I do?", "value": "One action I can take today", "next": "Ends on the one CTA",
+   "lines": [{"say": "Close on the one thing to do next.", "cap": "Close on the one thing to do next."}]}
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "_note": "Before / after (30-60 s). Same framing both sides. Old way fast and messy, new way calm and real-speed; one number for the cost; a split screen for the delta.",
+ "_runtime": "0:35 (85 words at 150 wpm)",
+ "beats": [
+  {"id": "old", "q": "What's the old way?", "value": "That's my week", "next": "What it costs",
+   "lines": [{"say": "The old way: five tabs, three spreadsheets, one guess.", "cap": "The old way: five tabs, three spreadsheets, one guess."}]},
+  {"id": "cost", "q": "What does it cost?", "value": "A number I feel", "next": "The new way",
+   "lines": [{"say": "Put the cost here, as one number.", "cap": "Put the cost here, as 1 number."}]},
+  {"id": "new", "q": "What's the new way?", "value": "Calm", "next": "Side by side",
+   "lines": [{"say": "The new way: one question, one answer you can trace.", "cap": "The new way: one question, one answer you can trace."}]},
+  {"id": "delta", "q": "How different is it?", "value": "Obvious at a glance", "next": "CTA",
+   "lines": [{"say": "Side by side, the difference is the context.", "cap": "Side by side, the difference is the context."}]},
+  {"id": "cta", "q": "What now?", "value": "One action", "next": "Ends",
+   "lines": [{"say": "One call to action here.", "cap": "One call to action here."}]}
+ ]
+}

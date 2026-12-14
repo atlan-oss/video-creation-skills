@@ -1,0 +1,117 @@
+{
+ "_note": "Reel (music-only product teaser, 20-120 s) built on the launch reel grammar (styles.md type 10 'Shot grammar'): a new idea every 3-5 s, aligned to bars; shot types in rotation (type card / product hero / proof / turn / recap / sign-off / logo); light ground most of the time, the primary colour for turns and the close. This 52 s skeleton is SAMPLE copy: set brief 'subject', rewrite every line around it, re-build the product heroes from real screens (cite each in the beat's _note) and replace the proof with verified numbers (or drop it). Lint RHYTHM checks the pace.",
+ "_source": "UI structure is a generic web app home and search, drawn with the ui-kit: white cards, hairline borders, a search field with a scope pill. Replace with the user's own product screens. Values are synthetic.",
+ "voice": false,
+ "_runtime": "0:52 (26 bars at 120 BPM)",
+ "beats": [
+  {
+   "id": "open",
+   "bars": 2,
+   "q": "What is this about?",
+   "value": "One claim I can read in a second",
+   "next": "Who needs it",
+   "shot": "type card / hook: intro card, logo + claim on frame 0, a line inks in",
+   "lines": [],
+   "sub": "Ask in plain words. See where it went."
+  },
+  {
+   "id": "problem",
+   "bars": 1.25,
+   "q": "Why do I need it?",
+   "value": "The situation everyone knows",
+   "next": "The turn",
+   "shot": "type card: set-up headline, question chips drift around it (ambient)",
+   "lines": []
+  },
+  {
+   "id": "turn",
+   "bars": 1.75,
+   "q": "What is the question?",
+   "value": "The turn lands on the drop",
+   "next": "The answer",
+   "shot": "turn: primary ground, a half-written line; its last word lands on the drop (bar 5)",
+   "lines": []
+  },
+  {
+   "id": "claims",
+   "bars": 4,
+   "q": "What does it do?",
+   "value": "Four payoffs under one fixed line",
+   "next": "See it work",
+   "shot": "type card: swap headline, line 2 cycles a payoff every 2 bars; floating UI cards light with each",
+   "lines": []
+  },
+  {
+   "id": "show",
+   "bars": 2,
+   "q": "What happens when I use it?",
+   "value": "The product, re-built, doing the first payoff",
+   "next": "Every change",
+   "shot": "product hero: re-built UI full-frame, the cursor in use",
+   "lines": []
+  },
+  {
+   "id": "change",
+   "bars": 2,
+   "q": "And then?",
+   "value": "A half-written line names the next payoff",
+   "next": "See the detail",
+   "shot": "type card: half-written line, pause, land on the beat",
+   "lines": []
+  },
+  {
+   "id": "detail",
+   "bars": 2,
+   "q": "Where is the proof in the product?",
+   "value": "The control in use, pushed into",
+   "next": "How far it reaches",
+   "shot": "product hero: a snap push into the control in use (shot 2 of the scene)",
+   "lines": []
+  },
+  {
+   "id": "ask",
+   "bars": 1.5,
+   "q": "How far has it reached?",
+   "value": "A turn question opens the proof",
+   "next": "The numbers",
+   "shot": "turn: light, half-written question on the breakdown",
+   "lines": []
+  },
+  {
+   "id": "proof",
+   "bars": 3.5,
+   "q": "Is it real?",
+   "value": "Verified numbers count up on a faint product wall",
+   "next": "Recap",
+   "shot": "proof: count-up cards on the dimmed (never blurred) wall; real, sourced numbers only",
+   "lines": []
+  },
+  {
+   "id": "recap",
+   "bars": 2.5,
+   "q": "What do I remember?",
+   "value": "Every payoff around the logo",
+   "next": "Who it is for",
+   "shot": "recap: ring, logo centre, 6 chips, icons orbit",
+   "lines": []
+  },
+  {
+   "id": "signoff",
+   "bars": 1.5,
+   "q": "Who is it for?",
+   "value": "A warm line",
+   "next": "The logo",
+   "shot": "sign-off: one or two lines + a heart",
+   "lines": []
+  },
+  {
+   "id": "close",
+   "bars": 2,
+   "q": "Where do I see it?",
+   "value": "One place to go",
+   "next": "Ends on the wordmark",
+   "shot": "logo: wordmark on the final hit",
+   "lines": []
+  }
+ ]
+}

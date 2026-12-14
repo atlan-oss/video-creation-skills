@@ -1,0 +1,19 @@
+{
+ "_note": "Tutorial / how-to (90-300 s, chaptered). Show the outcome first, then prerequisites, numbered steps (action, then what you see), verify, the one pitfall. 120-130 wpm. Commands in large type.",
+ "_runtime": "1:00 (130 words at 130 wpm)",
+ "beats": [
+  {"id": "outcome", "q": "What will I have at the end?", "value": "I see the finish line", "next": "What I need",
+   "lines": [{"say": "Show what you'll have at the end, first.", "cap": "Show what you'll have at the end, first."}]},
+  {"id": "before", "q": "What do I need?", "value": "No surprise blockers", "next": "Step one",
+   "lines": [{"say": "Before you start, you need two things: access, and a terminal.", "cap": "Before you start, you need two things: access, and a terminal."}]},
+  {"id": "step1", "q": "What do I do first?", "value": "One action I can copy", "next": "Step two",
+   "lines": [{"say": "Step one. Run the install command.", "cap": "Step one. Run the install command."},
+             {"say": "You should see a version number.", "cap": "You should see a version number."}]},
+  {"id": "step2", "q": "Then?", "value": "The next action", "next": "Check it worked",
+   "lines": [{"say": "Step two. Open the settings page and add your key.", "cap": "Step two. Open the settings page and add your key."}]},
+  {"id": "verify", "q": "Did it work?", "value": "I can tell", "next": "The trap",
+   "lines": [{"say": "To check it worked, look for the green status.", "cap": "To check it worked, look for the green status."}]},
+  {"id": "pitfall", "q": "What will trip me up?", "value": "I avoid the one mistake", "next": "Ends",
+   "lines": [{"say": "The one mistake to avoid: skipping the key.", "cap": "The one mistake to avoid: skipping the key."}]}
+ ]
+}

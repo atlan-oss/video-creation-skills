@@ -1,0 +1,61 @@
+{
+ "_note": "Film look (styles.md type 10 'Film grammar'): cast lockup open (logo + claim on frame 0), activity wall, an in-world turn on a desktop (a persona's message), one product window under a headline rail (edit, release, the reply closes the loop), agent steps to a suggestion, the cast lockup again as the close. 18.5 bars at 120 BPM (~37 s). Scale to 60-120 s by adding pillar sections: each pillar = one rail line + one product moment (2-3 bars). ALL COPY IS SAMPLE.",
+ "_source": "UI is a generic shared-document page drawn with the ui-kit (a source view, a Versions panel, a release flow); replace it with the user's own product screen. Personas and numbers synthetic.",
+ "voice": false,
+ "beats": [
+  {
+   "id": "open",
+   "bars": 3,
+   "q": "What is this?",
+   "value": "Who it serves, in one frame",
+   "next": "What it holds",
+   "shot": "cast lockup + rail",
+   "lines": []
+  },
+  {
+   "id": "activity",
+   "bars": 3,
+   "q": "What does it hold?",
+   "value": "Every run, from every tool",
+   "next": "A real ask",
+   "shot": "activity wall",
+   "lines": []
+  },
+  {
+   "id": "ask",
+   "bars": 2,
+   "q": "Who needs it?",
+   "value": "A teammate asks for the new brand deck",
+   "next": "The fix",
+   "shot": "desktop: toast + dock",
+   "lines": []
+  },
+  {
+   "id": "fix",
+   "bars": 6,
+   "q": "How is it fixed?",
+   "value": "One edit to the guide, released to everyone",
+   "next": "It gets better",
+   "shot": "product under rail: edit, then release",
+   "lines": []
+  },
+  {
+   "id": "learn",
+   "bars": 3,
+   "q": "Does it improve?",
+   "value": "Feedback turns into a suggestion",
+   "next": "The close",
+   "shot": "product under rail: agent steps",
+   "lines": []
+  },
+  {
+   "id": "close",
+   "bars": 2,
+   "q": "What is it called?",
+   "value": "The bookend lockup",
+   "next": "end",
+   "shot": "cast lockup + tagline",
+   "lines": []
+  }
+ ]
+}

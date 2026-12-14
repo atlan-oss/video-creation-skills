@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" {{HTML_ATTRS}}><head><meta charset="utf-8"><title>Short vertical</title>
+<link rel="stylesheet" href="engine/bundle.css"><link rel="stylesheet" href="engine/base.css"><link rel="stylesheet" href="engine/brand.css">
+<style>
+/* Short vertical: everything inside y 285..1520 (base.css 9:16 safe box; lint checks it). Something changes on screen at least
+   every 3 s (the lint prints STATIC otherwise; html[data-motion="kinetic"] adds a punch-in per line). Big type that fills the
+   safe width (data-fit-grow), one idea per scene, product footage in a .phone or full-bleed (.bleed) from clip9x16.py,
+   pop captions at the bottom of the usable frame. */
+.scene{justify-content:center}
+.big-n{font:600 var(--t-kpi)/0.9 var(--display);color:var(--title);letter-spacing:-.04em}
+</style></head><body>
+<div id="stage">
+
+{{INTRO}}
+
+<section class="scene" data-beats="problem" data-tr="cut"><div class="kb">
+  <div class="kicker" data-at="problem_0">The problem</div>
+  <h2 class="kt-block" data-fit="4" data-fit-grow="96" data-at="problem_0">Say why it <em>hurts</em>, in one short line.</h2>
+</div></section>
+
+<section class="scene" data-beats="point"><div class="kb">
+  <div class="icon-tile" data-at="point_0" data-fx="pop" style="margin:0 auto 48px"><i class="ic" data-i="target"></i></div>
+  <h2 data-fit="4" data-fit-grow="96" data-at="point_0">The <span class="hl" data-on="point_0@one">one point</span> worth remembering.</h2>
+  <div class="chip" data-at="point_0@remembering" data-d="-0.4" data-fx="pop" style="margin-top:48px;align-self:flex-start">Label it</div>
+</div></section>
+
+<!-- product footage (desktop / web / terminal): a .shot card (square by default on 9:16, 920 px wide: fills the frame, never a
+     thin band). Cut at 2x the card with the TEXT-SAFE crop (a crop never cuts a line; it refuses and offers a text card):
+       $SK/clip9x16.py <take.mp4|still.png> --out footage/studio.mp4 --at <s> --dur <s> --size 1840x1840 --must "<the named text>"
+     (div class "shot", data-at LINE) > (div class "src": "Product · the named view") + (div class "vp") > (div class "cam",
+       data-cam [[LINE, 1.2, 0.5, 0.45], [LINE@WORD, 1.6, 0.5, 0.4]]) > (video data-sync LINE src "footage/studio.mp4" muted)
+     Terminal answers: a still of the exact frame (footage/answer.png) instead of a clip. When the named lines cannot be shown
+     whole at >= 2.6% type, show the real screen first, then a .textcard of the same words (textsafe.py card ...).
+     .phone is for MOBILE UI only; full bleed (.bleed) only behind type with a scrim. -->
+<section class="scene" data-beats="proof"><div class="kb">
+  <div class="kicker" data-at="proof_0">Proof</div>
+  <div class="bn"><div class="bn-n em" data-count="proof_0@proof" data-v="1" data-suf="x">0x</div>
+  <div class="bn-side" data-at="proof_0@number" data-d="-0.6"><div class="bn-l">one number</div><div class="bn-s">with its denominator</div></div></div>
+</div></section>
+
+{{OUTRO}}
+
+<div id="cap"></div>
+</div>
+<script src="envelope.js"></script><script src="engine/engine.js"></script><script src="engine/character.js"></script>
+</body></html>
