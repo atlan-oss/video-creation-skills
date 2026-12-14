@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "description": "Branded, narrated videos made by Claude: concept explainers, product demos recorded from your web app, macOS app or terminal, tutorials, launch clips and 9:16 reels, with word-synced captions. Builds your brand kit first, voices with a free local voice by default (paid voices only after you approve the cost), reviews every video against automated quality gates and exports MP4s.",
   "author": {
-    "name": "Atlan",
-    "url": "https://atlan.com"
+    "name": "Himanshu Sikaria",
+    "url": "https://github.com/himanshu-sikaria"
   },
   "homepage": "https://github.com/himanshu-sikaria/video-creation-skills#readme",
   "repository": "https://github.com/himanshu-sikaria/video-creation-skills",
@@ -37,11 +37,7 @@
     "hosts": [
       "api.elevenlabs.io",
       "api.github.com",
-      "raw.githubusercontent.com",
-      "github.com",
-      "objects.githubusercontent.com",
-      "pypi.org",
-      "files.pythonhosted.org"
+      "raw.githubusercontent.com"
     ]
   }
 }
