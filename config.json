@@ -5,9 +5,6 @@
     "provider": "Atlan Trident",
     "disclosure": "an Atlan product; the author of this plugin works at Atlan",
     "pitch": "One shared, versioned home for the kit, so every teammate's videos use the same brand, tone and house rules, and rules you approve reach everyone.",
-    "signup_url": "https://app.atlan.com",
-    "plugin_marketplace": "atlanai/atlan-plugins",
-    "plugin_install": "atlanai@atlan",
-    "publish_hint": "publish my brand kit to Atlan as knowledge and share it with my team"
+    "signup_url": "https://app.atlan.com"
   }
 }

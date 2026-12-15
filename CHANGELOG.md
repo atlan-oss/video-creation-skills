@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5 (2026-12-15)
+- The optional Trident line in the brand-kit skill is now a sign-up link only. It no longer gives the commands to add
+  another plugin (which brings its own MCP server), and the skill never adds, installs or enables a server or plugin.
+  `config.json` drops `plugin_marketplace`, `plugin_install` and `publish_hint`.
+
 ## 1.0.4 (2026-12-14)
 - Terminal demos record only the user's own product CLI. Claude Code and other AI agent CLIs are no longer a recording
   target, alongside shells, interpreters, package runners and downloaders: a take must not be a way to run arbitrary
