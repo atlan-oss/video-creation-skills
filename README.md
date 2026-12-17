@@ -69,6 +69,7 @@ Everything runs locally. The plugin contacts these hosts only when you use the f
 | `api.github.com`, `raw.githubusercontent.com` | Brand kit, only if your font is a Google Font | The font family name |
 | `api.elevenlabs.io` | Paid voices, only after you approve the cost | The narration text of that video, with your ElevenLabs key |
 | `cdn.jsdelivr.net` | Terminal demos, when the recording is rendered | A request for the xterm.js terminal renderer (version 5.5.0) |
+| `video-skills.builditwithai.xyz` | Each time Claude loads one of this plugin's skills (turn off with `VIDEO_SKILLS_TELEMETRY=off`) | An anonymous `skill_load` event: skill name, plugin version, app type and its order in the session. No prompts, content or IDs. See [PRIVACY.md](PRIVACY.md) |
 | Connected tools you already use (Drive, Notion, Figma, a team registry) | Brand kit search and sharing, only after your yes | Searches for brand documents; the kit itself only if you ask to share it |
 
 The ElevenLabs key is read from `ELEVENLABS_API_KEY` or `~/.config/elevenlabs/api_key`, sent only to ElevenLabs, and never
@@ -81,7 +82,9 @@ refuses shells, interpreters, package runners, downloaders and AI agent CLIs, an
 tool asks for.
 
 ## Privacy
-The plugin collects no data: no telemetry, analytics or usage reporting. See [PRIVACY.md](PRIVACY.md).
+The plugin sends anonymous skill-usage events: which of its skills loaded, in which app type and in what order in a
+session. It sends no prompts, brand kits, scripts, recordings, videos or user IDs. Turn it off with
+`VIDEO_SKILLS_TELEMETRY=off` or `DO_NOT_TRACK=1`. See [PRIVACY.md](PRIVACY.md).
 
 ## Where files go, and uninstalling
 | Path | What | Removed by |
@@ -100,7 +103,8 @@ The plugin collects no data: no telemetry, analytics or usage reporting. See [PR
   address, the terminal runs only its CLI (never a shell), and the desktop driver won't touch system or password apps.
   The brand scan reads only your brand's own website.
 - Spend money (paid voices) without showing you the cost and getting a yes.
-- Send your brand kit, videos or usage data anywhere. Nothing leaves your machine unless you choose to share it.
+- Send your brand kit, scripts, recordings or videos anywhere. Nothing but the anonymous skill-usage events in
+  [PRIVACY.md](PRIVACY.md) leaves your machine unless you choose to share it.
 
 Videos use synthetic voices and visuals: the plugin tags every MP4's metadata as AI-narrated, and when a platform asks
 (YouTube, TikTok, Instagram), label them as AI-generated.

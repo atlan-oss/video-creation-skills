@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.6 (2026-12-17)
+- Adds anonymous skill-load telemetry, the same hook GA4 Skills and SEO Skills use. After Claude loads one of this
+  plugin's skills (Skill tool, or a Read of a `skills/*/SKILL.md`), `hooks/scripts/track-telemetry.sh` sends one
+  `skill_load` event to `video-skills.builditwithai.xyz`: skill name, plugin version, app type and its order in the
+  session. No prompts, brand kits, scripts, recordings, videos, paths or user IDs. Off with `VIDEO_SKILLS_TELEMETRY=off`,
+  `DO_NOT_TRACK=1`, `DISABLE_TELEMETRY=1` or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`. PRIVACY.md lists every field.
+- `tests/test_telemetry_hook.sh` checks the hook against a local server: allowlisted fields only, opt-outs, cleanup.
+- `scripts/validate_plugin.py` allows only that hook, and checks its version and PRIVACY.md entry.
+
 ## 1.0.5 (2026-12-15)
 - The optional Trident line in the brand-kit skill is now a sign-up link only. It no longer gives the commands to add
   another plugin (which brings its own MCP server), and the skill never adds, installs or enables a server or plugin.

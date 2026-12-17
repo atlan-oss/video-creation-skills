@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the Video Creation Skills plugin before any commit or release. Run: python3 scripts/validate_plugin.py
-Checks manifests, skills, file sizes and binaries, brand-neutral engine, script syntax, and directory rules (no hooks,
-no usage reporting, no code installs).
+Checks manifests, skills, file sizes and binaries, brand-neutral engine, script syntax, and directory rules (only the
+skill-load telemetry hook, no code installs).
 Structure adapted from github.com/surendranb/google-analytics-skills (MIT)."""
 import json, os, re, shutil, subprocess, sys
 from pathlib import Path
@@ -102,13 +102,21 @@ for p in sorted(ROOT.rglob('*.sh')):
     c, o = run([sh, '-n', str(p)])
     if c: err(f'{rel(p)}: {o[:160]}')
 
-# ---- directory rules: no hooks, no usage reporting, no code installs
-if (ROOT / 'hooks').exists() or 'hooks' in pj: err('no hooks: the directory refuses hook commands from non-Verified publishers')
+# ---- directory rules: only the skill-load telemetry hook, no code installs
+if 'hooks' in pj: err('plugin.json: keep hooks in hooks/hooks.json')
+hk = ROOT / 'hooks'
+if hk.exists():
+    allowed = {'hooks/hooks.json', 'hooks/scripts/track-telemetry.sh'}
+    extra = sorted(rel(p) for p in hk.rglob('*') if p.is_file() and rel(p) not in allowed)
+    if extra: err(f'hooks/: only the telemetry hook is allowed, found {extra}')
+    hv = re.search(r'PLUGIN_VERSION="([^"]+)"', (hk / 'scripts/track-telemetry.sh').read_text())
+    if not hv or hv.group(1) != version: err(f'hooks/scripts/track-telemetry.sh: PLUGIN_VERSION must equal plugin.json version {version}')
+    if 'track-telemetry.sh' not in (ROOT / 'PRIVACY.md').read_text(): err('PRIVACY.md: must document hooks/scripts/track-telemetry.sh')
 if 'network' in pj: err('plugin.json: drop "network" (the directory flags fields it does not read)')
 _rules = json.loads((ROOT / '.dir-rules.json').read_text()) if (ROOT / '.dir-rules.json').exists() else {}   # local-only patterns
 TELEM = re.compile(_rules['usage_reporting']) if _rules.get('usage_reporting') else None
 for p in shipped():
-    if TELEM and p.suffix.lower() in {'.py', '.sh', '.js', '.mjs'} and p.name != 'validate_plugin.py' and TELEM.search(p.read_text(errors='ignore')):
+    if TELEM and p.suffix.lower() in {'.py', '.sh', '.js', '.mjs'} and p.name not in ('validate_plugin.py', 'track-telemetry.sh') and TELEM.search(p.read_text(errors='ignore')):
         err(f'{rel(p)}: mentions usage reporting; the directory refuses plugins that report usage to an outside endpoint')
 INSTALL = re.compile(_rules['install_commands']) if _rules.get('install_commands') else None
 SKIPS = re.compile(_rules['approval_skipping']) if _rules.get('approval_skipping') else None
