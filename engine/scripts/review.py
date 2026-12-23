@@ -1117,9 +1117,22 @@ def g9(spans, total):
     return gate(st, f"{info['moves']} camera move(s), {info['pushes']} push(es); {n} spotlight(s) checked against the view" + ('' if st == 'pass' else '; see evidence'), ev), info
 
 _OCR = os.path.expanduser('~/.cache/video-creation-skills/ocr_find')
+_ocr_why = None
+def ocr_missing():
+    """'' when the OCR helper is usable (built on first use), else why not. swiftc is optional (doctor.sh): without it the
+    OCR gates are n/a, never a crash and never a pass on zero text lines"""
+    global _ocr_why
+    if _ocr_why is None:
+        src, err = os.path.join(E, 'ocr_find.swift'), ''
+        if not os.path.exists(_OCR) or os.path.getmtime(_OCR) < os.path.getmtime(src):
+            os.makedirs(os.path.dirname(_OCR), exist_ok=True)
+            try: err = sh(['swiftc', '-O', '-o', _OCR, src]).stderr.strip()
+            except OSError: err = 'swiftc not found'
+        _ocr_why = '' if os.path.exists(_OCR) else f"OCR unavailable ({(err.splitlines() or ['ocr_find did not build'])[0][:120]}): needs macOS and the Xcode command line tools"
+    return _ocr_why
+
 def ocr_all(png):
-    if not os.path.exists(_OCR) or os.path.getmtime(_OCR) < os.path.getmtime(os.path.join(E, 'ocr_find.swift')):
-        os.makedirs(os.path.dirname(_OCR), exist_ok=True); sh(['swiftc', '-O', '-o', _OCR, os.path.join(E, 'ocr_find.swift')])
+    if ocr_missing(): return []
     try: return json.loads(sh([_OCR, png, '--all']).stdout or '{}').get('lines', [])
     except Exception: return []
 
@@ -1167,6 +1180,7 @@ STOPW = set('the a an and or of to in on at for with by is it its this that from
 def g10_and_legibility(video, lines, times, tmpd, dur):
     """OCR the frame at 75% of every narration line plus `times` (camera framings): G10 clipped text, and the measured
     height (OCR line box ~ font size) of the text each line names, as % of the short side"""
+    if ocr_missing(): return gate('n/a', ocr_missing()), {}
     try: vw, vh = [int(x) for x in sh(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', video]).stdout.strip().split(',')[:2]]
     except Exception: vw, vh = 1920, 1080
     short = min(vw, vh); pts = [(l['start'] + 0.75 * l['dur'], l) for l in lines if not l.get('spoken_over')] + [(t, None) for t in times]
@@ -1224,6 +1238,7 @@ def g11_text_stability(video, tmpd, idle=()):
     """OCR the render once a second (caption band excluded). A text line whose words and box (within 4 px) are the same at
     both ends of a second should be pixel-still in between: count the frames where its box changes. Boxes inside a
     character or prop (idle motion is allowed there; engine window.idleRects) are skipped. idle: [{'t', 'rects'}]."""
+    if ocr_missing(): return gate('n/a', ocr_missing()), {}
     import numpy as np
     try:
         pj = json.loads(sh(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,r_frame_rate:format=duration', '-of', 'json', video]).stdout)
@@ -1327,7 +1342,7 @@ def g12_g13_cards(video, dur, tmpd):
     G12 = (gate('n/a', 'no window chrome on screen') if not win else
            gate('fail' if nested else 'pass', f"{len(win)} frame(s) with window chrome, {len(set(t for t, _ in nested))} with a nested panel", ev))
     wa = [a for t, ch, a, n in R if ch and a]; aa = [a for t, ch, a, n in R if not ch and a and n >= 8]
-    if not wa: return G12, gate('n/a', 'no terminal (window) frames with text'), {}
+    if not wa: return G12, gate('n/a', ocr_missing() or 'no terminal (window) frames with text'), {}
     base, src = (float(np.median(aa)), f'{len(aa)} app frame(s) in this video') if len(aa) >= 3 else (APP_ACUTANCE, 'the measured app baseline')
     wm = float(np.median(wa)); ratio = wm / base
     st = 'fail' if ratio < 0.94 else 'warn' if ratio < 0.97 else 'pass'
@@ -1586,6 +1601,7 @@ def main():
     if not lines and not story and P.kind == 'stage' and P.tl:   # voice-free (a reel): OCR every beat at 40% and 85% too
         frame_ts += [b_['start'] + f_ * (b_['end'] - b_['start']) for b_ in P.tl['beats'] for f_ in (0.4, 0.85)]
     G10, legib = g10_and_legibility(video, lines, sorted(set(round(t, 1) for t in frame_ts)), tmpd, dur or 0)
+    if ocr_missing(): rep['notes'].append(f'G10, G11, G13 and legibility NOT checked. {ocr_missing()}. Check the frames by eye for cut or shaking text.')
     trans = transition_metrics(video, tev) if tev else None
     # G11: idle-motion boxes (characters, props) from every stage page in the render, on the output clock
     idle = []
