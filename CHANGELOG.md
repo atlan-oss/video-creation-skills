@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+- New look `plugin-launch` (`new_video.sh <dir> --type reel --look plugin-launch`): a narrated launch film for an assistant
+  plugin, filled from one shot file. `launch.json` holds the plugin, the people, the scenes and the cues; `launch_stage.py`
+  writes stage.html from it, and `build_video.sh` runs it after the voice. Ten scene types: desk, install, connect, ask,
+  work, fix, keep, page, reply, end. Colours follow the brand kit. Guide: `engine/references/launch-film.md`.
+- A look in `styles.json` may override its type's style (`style`) and brief (`brief`), so a look of the voice-free reel
+  type can be narrated.
+
 ## 1.0.6 (2026-12-17)
 - Adds anonymous skill-load telemetry, the same hook GA4 Skills and SEO Skills use. After Claude loads one of this
   plugin's skills (Skill tool, or a Read of a `skills/*/SKILL.md`), `hooks/scripts/track-telemetry.sh` sends one

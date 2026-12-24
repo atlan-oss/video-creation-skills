@@ -140,6 +140,69 @@
    ],
    "allow": {}
   },
+  "plugin-launch": {
+   "label": "Plugin launch (narrated: add it, ask it, keep the answer)",
+   "default_for": [],
+   "layout": "plugin-launch",
+   "aspects": [
+    "16x9"
+   ],
+   "files": [
+    "launch-kit.css",
+    "launch-kit.js"
+   ],
+   "reference": [
+    "references/launch-film.md",
+    "assets/layouts/plugin-launch/"
+   ],
+   "triggers": [
+    "plugin launch look",
+    "plugin launch film",
+    "plugin launch reel",
+    "launch film for a plugin",
+    "launch film for the plugin",
+    "launch film for our plugin"
+   ],
+   "style": {
+    "voice": true,
+    "wpm": 150,
+    "tts_speed": 0.8,
+    "pause": 0.25,
+    "gap": 0.35,
+    "tone": "narrated story, product screens redrawn, plain words",
+    "length_s": [
+     60,
+     100
+    ]
+   },
+   "allow": {
+    "outro": [
+     "wordmark"
+    ],
+    "tr": [
+     "cut"
+    ],
+    "bgx": [
+     "plain"
+    ],
+    "layout": [
+     "center"
+    ],
+    "theme": [
+     "contrast"
+    ],
+    "caps": [
+     "plain"
+    ],
+    "music": [
+     "bright-pluck",
+     "calm-pad"
+    ]
+   },
+   "brief": {
+    "plumbing_ok": true
+   }
+  },
   "film": {
    "label": "Film (story-led launch, the launch-film grammar)",
    "default_for": [],

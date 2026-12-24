@@ -1,0 +1,104 @@
+{
+ "_note": "SHOT FILE of the plugin-launch look (references/launch-film.md). Everything here is SAMPLE: an invented plugin, company, people and numbers. Rewrite it from the plugin's own README, then rewrite beats.json to match.",
+ "plugin": {
+  "name": "Stockroom Skills",
+  "by": "Fernway Labs",
+  "icon": "plugin-icon.svg",
+  "blurb": "Spot what will run out, what is sitting still, and what to order this week.",
+  "summary": "5 skills for small shops",
+  "repository": "fernway-labs/stockroom-skills",
+  "install": "marketplace",
+  "skills": [
+   {"name": "stock-check", "description": "See which items run out before the next delivery"},
+   {"name": "slow-movers", "description": "Find what has not sold in the last month"},
+   {"name": "order-draft", "description": "Write the order for a supplier, ready to send"}
+  ]
+ },
+ "assistant": {"name": "Juniper"},
+ "workspace": {"name": "Shop Notes", "mark": "S", "trail": ["Team", "Stock"]},
+ "cast": {
+  "hero": {"name": "Nora Blake"},
+  "colleague": {"name": "Theo"},
+  "company": "Harbour Lane Bakery",
+  "date": "Thursday, 14 May",
+  "clock": "8:40",
+  "menu_clock": "Thu 8:40",
+  "recents": ["Summer menu copy", "Rota for June", "Supplier questions"],
+  "plugins": [{"name": "Recipe scaler", "icon": "text"}, {"name": "Newsletter helper", "icon": "mail"}]
+ },
+ "scenes": [
+  {
+   "type": "desk", "beats": ["msg"],
+   "messages": ["We ran out of rye flour again.", "What else is about to go?"],
+   "cues": {"open": "msg_2@ask+0.2"}
+  },
+  {
+   "type": "install", "beats": ["add"], "n": 1, "title": "Add Stockroom Skills",
+   "cues": {"customize": "add_0@customize+0.2", "plugins": "add_0@plugins+0.3", "add": "add_1@add",
+            "skill_1": "add_2@runs", "skill_2": "add_2@still", "skill_3": "add_2@order"}
+  },
+  {
+   "type": "connect", "beats": ["link"], "n": 2, "title": "Connect your till",
+   "rows": [
+    {"name": "Till sales", "sub": "Read what sold, by day and item", "icon": "chart", "connect": true},
+    {"name": "Stock sheet", "sub": "Read the counts from the store room", "icon": "data", "connect": true},
+    {"name": "Calendar", "sub": "Delivery days", "icon": "cal", "connected": true}
+   ],
+   "cues": {"connect_1": "link_0@till", "connect_2": "link_0@stock"}
+  },
+  {
+   "type": "ask", "beats": ["ask"], "n": 3, "title": "Ask what runs out",
+   "prompt": "What will run out before Monday's delivery?",
+   "cues": {"new_chat": "ask_0@new", "type": "ask_0@ask"}
+  },
+  {
+   "type": "work", "beats": ["check", "turn"], "n": 3, "title": "Ask what runs out",
+   "steps": ["Reading last month's sales", "Comparing them with the counts", "Working out days left"], "dots": 10,
+   "side_card": {"title": "Next delivery", "rows": [["Day", "Monday"], ["Supplier", "Mill Road Flour"], ["Order by", "Friday noon"]]},
+   "skill": "stock-check",
+   "table": {
+    "columns": ["Item", "Status", "Why"], "note": "Harbour Lane Bakery (sample data)",
+    "rows": [
+     {"name": "White flour", "result": "Fine", "style": "pass", "evidence": "12 days left at last month's pace"},
+     {"name": "Butter", "result": "Fine", "style": "pass", "evidence": "9 days left"},
+     {"name": "Rye flour", "result": "Low", "style": "fix", "evidence": "2 days left, and Saturday sells \"twice a weekday\""},
+     {"name": "Sea salt", "result": "Low", "style": "fix", "evidence": "3 days left, last ordered in March"}
+    ]
+   },
+   "spotlights": [{"rows": [3], "at": "check_2@rye"}, {"rows": [4], "at": "check_2@salt"}, {"rows": [3, 4], "at": "turn_0@two", "lit": true}],
+   "push": true,
+   "cues": {"answer": "check_0$-0.2", "row_1": "check_1@flour", "row_2": "check_1@butter", "row_3": "check_2@rye", "row_4": "check_2@salt"}
+  },
+  {
+   "type": "fix", "beats": ["fix"], "n": 4, "title": "Get the order written",
+   "prompt": "Write the order for Mill Road Flour.",
+   "card_title": "Order draft", "card_text": "Send it before Friday noon",
+   "before": "Same as last time, please",
+   "after": "20 kg rye flour and 4 kg sea salt, for delivery on Monday morning."
+  },
+  {
+   "type": "keep", "beats": ["keep"], "n": 5, "title": "Keep it with the team",
+   "prompt": "Check the stock every Monday.", "skill": "stock-check",
+   "report": {
+    "title": "Weekly stock report", "note": "One week later. Harbour Lane Bakery (sample data)",
+    "columns": ["Item", "Status", "Next step"],
+    "rows": [
+     {"name": "Rye flour", "result": "Fine", "style": "pass", "detail": "Next order in two weeks"},
+     {"name": "Sea salt", "result": "Fine", "style": "pass", "detail": "Next order in five weeks"},
+     {"name": "Oat milk", "result": "Low", "style": "fix", "detail": "Order by Thursday"}
+    ]
+   },
+   "aside": "Runs in your own chat, with your own sign-in",
+   "save_prompt": "Save the weekly report to Shop Notes for the team",
+   "saved_note": "Shop Notes · shared by Nora Blake",
+   "cues": {"send": "keep_0$-0.2", "save_type": "keep_1@save", "save": "keep_1$"}
+  },
+  {"type": "page", "beats": ["page"], "n": 5, "title": "Keep it with the team", "page_sub": "Stock, updated just now"},
+  {
+   "type": "reply", "beats": ["reply"],
+   "text": "Rye and salt run out before Monday. The order is in. Here's the list for next week.",
+   "cues": {"type": "reply_0@tell"}
+  },
+  {"type": "end", "beats": ["end"]}
+ ]
+}

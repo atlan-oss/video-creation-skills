@@ -20,6 +20,8 @@ First: `zsh "$SK/doctor.sh" --quiet` (any MISSING line -> its fix and `/video-cr
   held > 2 s outside the closing card. The bed is synthesised locally (`make_music.py --arrange <dir>/music.json`), so it
   carries no licence risk; mood defaults to the brand kit's `audio.music_mood`.
 - **Launch film** (one person's story across tools, a headline rail over product): `--type reel --look film`.
+- **Plugin launch** (narrated, 60-100 s: a plugin added, connected, asked, its answer kept): `--type reel --look plugin-launch`.
+  All words, scenes and cues live in `launch.json`; read `${CLAUDE_PLUGIN_ROOT}/engine/references/launch-film.md` first.
 - **A cut-down of an existing video**: `python3 $SK/clip9x16.py` on its folder (see workflow.md "Aspect variants").
 
 ## Steps

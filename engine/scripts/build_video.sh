@@ -32,7 +32,7 @@ fi
 # Brand: when engine/brand.json names a kit folder that still exists and any kit file is newer than the bundle, re-bundle
 # (brand.py bundle: bundle.css, brand.css, brand.json, fonts) and refresh character.js, so a kit edit reaches the next build.
 if [ -d "$D/engine" ] && [ ! -f "$D/engine/.pin" ]; then
-  for f in engine.js base.css ui-kit.css reel-kit.css reel-kit.js; do [ -f "$E/$f" ] && [ -f "$D/engine/$f" ] && cp -p "$E/$f" "$D/engine/$f"; done
+  for f in engine.js base.css ui-kit.css reel-kit.css reel-kit.js launch-kit.css launch-kit.js; do [ -f "$E/$f" ] && [ -f "$D/engine/$f" ] && cp -p "$E/$f" "$D/engine/$f"; done
   python3 - "$E" "$D" <<'PY' || echo "brand: refresh failed (the video keeps its bundled copy)"
 import json, os, shutil, sys
 E, D = sys.argv[1], sys.argv[2]; sys.path.insert(0, E); import brand
@@ -71,6 +71,8 @@ fi
 TTS=${TTS:-kokoro} python3 "$E/timeline.py" "$D" $([ "$NOVOICE" = 1 ] && echo --no-voice || true); mkdir -p "$D/out"
 # music sections anchored to beats ("at" in music.json) land on them: fit the tempo and bars, then re-time with the new map
 [ "$NOVOICE" != 1 ] && [ -f "$D/music.json" ] && grep -q '"at"' "$D/music.json" && { python3 "$E/beatmap.py" align "$D" && TTS=${TTS:-kokoro} python3 "$E/timeline.py" "$D"; }
+# plugin-launch look: stage.html is written from the shot file and the new timing (launch_stage.py; references/launch-film.md)
+[ -f "$D/launch.json" ] && { python3 "$E/launch_stage.py" "$D" || { echo "launch_stage failed (the reason is above)"; exit 3; }; }
 # the character's speech glow reads envelope.js (narration loudness, keyed to this timeline); rewrite it after every re-time
 # (voice-free builds skip it: no speech, no glow envelope)
 [ "$NOVOICE" != 1 ] && grep -qE 'data-char=|id="mascot"' "$D/stage.html" 2>/dev/null && { python3 "$E/envelope.py" "$D" || { echo "envelope failed (the character glow needs it)"; exit 2; }; }

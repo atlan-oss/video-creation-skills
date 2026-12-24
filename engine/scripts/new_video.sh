@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Scaffold a video project. usage: new_video.sh <videoDir> [--from draft.json] [--type <style>] [--format 16x9|9x16|1x1|4x5]
-#   [--look diagram|scenes|film]  (diagram = the house look, default for --type concept; film = reel only, the story-led film grammar; scenes = composed scenes with a character,
+#   [--look diagram|scenes|film|plugin-launch]  (diagram = the house look, default for --type concept; film = reel only, the story-led film grammar;
+#   plugin-launch = reel only, a narrated plugin launch filled from launch.json, references/launch-film.md; scenes = composed scenes with a character,
 #   default for --type humour; references/styles.md "Looks")
 #   [--seed N] [--title "One *emphasised* word"] [--kicker K] [--cta C] [--hook-stake S] [--proof "A|B|C"]
 #   [--audience exec|customer|practitioner|internal] [--platform P] [--length S] [--source F] [--external|--internal]
