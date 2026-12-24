@@ -5,7 +5,7 @@ GitHub Security Advisories on this repository ("Report a vulnerability" under th
 public issue for a security problem.
 
 In scope:
-- Any network call or data sent beyond what PRIVACY.md lists (the plugin collects no data).
+- Any network call or data sent beyond what PRIVACY.md lists (anonymous usage events are the only data it sends on its own).
 - A demo reaching beyond its declared product (`scope.json`): a web take leaving its origins, a terminal take running
   anything but the declared CLI, or the desktop driver acting on another app.
 - Prompt injection through content the plugin reads: websites in the brand scan, brand documents, connector results, and

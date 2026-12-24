@@ -16,8 +16,8 @@ claude plugin validate .                  # if you have Claude Code
   downloaded on the user's machine).
 - No brand, company, person or customer names in the engine: every brand decision comes from the user's brand kit.
 - A new network call needs a row in the README "Network and data" table and in PRIVACY.md. The only usage reporting
-  is the skill-load hook; a new event or field needs PRIVACY.md updated first.
-- Bump `version` in `.claude-plugin/plugin.json` (and `PLUGIN_VERSION` in `hooks/scripts/track-telemetry.sh`), and CHANGELOG.md for every
+  is the skill-load hook, a shared Atlan file: do not edit it here. A new event or field needs PRIVACY.md updated first.
+- Bump `version` in `.claude-plugin/plugin.json` and CHANGELOG.md for every
   release, then tag it (`claude plugin tag --push`). Users on the old version never see unbumped changes.
 - Review notes that should hold for every brand belong in `engine/references/house-style.md`; notes for one brand go
   into that brand kit's `house-rules.md` (`ledger.py promote`), never into the plugin.
