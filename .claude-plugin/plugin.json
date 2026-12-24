@@ -2,7 +2,7 @@
   "name": "video-creation-skills",
   "displayName": "Video Creation Skills",
   "version": "1.2.0",
-  "description": "Branded, narrated videos made by Claude: concept explainers, tutorials, launch clips, 9:16 reels and product demos, with word-synced captions. Recording is off by default. You turn it on for one demo by naming one product (one web address, one macOS app or one command-line tool). The plugin then records only that product with a fixed set of actions (open, click, type, scroll, wait) and refuses everything else. It never browses other sites, runs shell commands or code, or enters passwords. Optional: you can keep your brand kit in Atlan Trident, an Atlan product that needs an Atlan account. Nothing is sent there unless you say yes.",
+  "description": "Branded, narrated videos made by Claude: concept explainers, tutorials, launch clips, 9:16 reels and product demos, with word-synced captions. Recording is off by default. You turn it on for one demo by naming one product (one web address, one macOS app or one command-line tool). The plugin then records only that product with a fixed set of actions (open, click, type, scroll, wait) and refuses everything else. It never browses other sites or runs shell commands or code, and web and terminal demos refuse to enter passwords. Optional: you can keep your brand kit in Atlan Trident, an Atlan product that needs an Atlan account. Your kit is sent there only if you say yes.",
   "author": {
     "name": "Himanshu Sikaria",
     "url": "https://github.com/himanshu-sikaria"
