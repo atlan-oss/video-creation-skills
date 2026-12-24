@@ -9,6 +9,8 @@
   Events are kept for 13 months. PRIVACY.md lists every field.
 - Turn it off with `ATLAN_PLUGIN_TELEMETRY=off`, `DO_NOT_TRACK=1`, `DISABLE_TELEMETRY=1` or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, or the
   file `~/.config/atlan-plugin/telemetry-off`. `VIDEO_SKILLS_TELEMETRY` no longer has any effect.
+- Rendering, screenshots and web takes use the browser named in `CHROME` when it is set, so they also work on Linux.
+- Reviews without the OCR helper mark G10, G11 and G13 as `n/a` with a note, instead of crashing or passing unchecked.
 
 ## 1.0.6 (2026-12-17)
 - Adds anonymous skill-load telemetry, the same hook GA4 Skills and SEO Skills use. After Claude loads one of this
