@@ -31,6 +31,9 @@ frames it extracts for the rows marked *eyes*.
 | G12 | Card layers (only TWO boxes: the ground and the window; a card inside a card reads as clutter) | a frame every 2.5 s: each red title-bar dot with its yellow neighbour (hue ratios, so a spotlight's dim still matches); scan left and up from it to the video ground | the dot sits <= 8 radii from its card's left and top edge (a window card: ~3.7 / 3.2; a window in a dark page panel: ~38 / 9). n/a without window chrome |
 | G13 | Text sharpness (soft terminal text was the most-noticed resolution flaw) | same frames, OCR'd text boxes 10-40 px tall (caption band out): edge acutance = mean of the steepest 2% pixel steps / the box's 2-98% contrast; median per frame | window frames' median >= 94% of the app frames' in the same video (>= 3 of them), else of 0.83 (crisp app screens); < 97% warns. Calibrated: renders at device scale 2 without the sharpening fix measured 91-93% (fail) |
 
+Without the OCR helper (Linux, or a Mac without the Xcode command line tools) G10, G11, G13 and Legibility are `n/a` and
+review.py prints a note: check the frames by eye for cut or shaking text.
+
 **Causes (G3).** A click, a cursor move that scrolls its target into view, a logged scroll, typing (web `typeInto`, desktop
 `type`), a keystroke or approval chip (`action` or `chip` on an EDL segment), a fast-forward chip, an app-switch slide, a
 camera move, a spotlight, an intro or closing card entrance, a stage trigger. Terminal takes used through an EDL also count the cast's

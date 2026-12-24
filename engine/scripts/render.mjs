@@ -8,7 +8,7 @@ const args = process.argv.slice(2); const [pageRel, fmt, outDir] = args;
 const opt = k => { const i = args.indexOf(k); return i > 0 ? args[i + 1] : null; };
 const FPS = parseFloat(opt('--fps') || process.env.FPS || 30), AT = opt('--at');
 const [W, H] = { '9x16': [1080, 1920], '4x5': [1080, 1350], '1x1': [1080, 1080] }[fmt] || [1920, 1080];
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';   // same override as doctor.sh
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 fs.mkdirSync(outDir, { recursive: true });
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'ev-chrome-'));   // never inside the skill (an rsync --delete of scripts/ killed a live profile)
