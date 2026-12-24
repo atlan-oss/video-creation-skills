@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 const [, , url, out, W = '1440', H = '1500', sel] = process.argv;
 if (!/^file:\/\//i.test(url || '')) { console.error('shot.mjs renders local files only (file://...): web pages are recorded through a demo and its scope.json'); process.exit(4); }
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';   // same override as doctor.sh
 const sleep = ms => new Promise(r => setTimeout(r, ms)); const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'shot-'));
 const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=0`, `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
 let tg = null; for (let i = 0; i < 60 && !tg; i++) { await sleep(300); try { const port = fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; tg = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch (e) { } }

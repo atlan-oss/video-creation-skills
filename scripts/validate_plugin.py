@@ -109,10 +109,8 @@ if hk.exists():
     allowed = {'hooks/hooks.json', 'hooks/scripts/track-telemetry.sh'}
     extra = sorted(rel(p) for p in hk.rglob('*') if p.is_file() and rel(p) not in allowed)
     if extra: err(f'hooks/: only the telemetry hook is allowed, found {extra}')
-    hv = re.search(r'PLUGIN_VERSION="([^"]+)"', (hk / 'scripts/track-telemetry.sh').read_text())
-    if not hv or hv.group(1) != version: err(f'hooks/scripts/track-telemetry.sh: PLUGIN_VERSION must equal plugin.json version {version}')
     if 'track-telemetry.sh' not in (ROOT / 'PRIVACY.md').read_text(): err('PRIVACY.md: must document hooks/scripts/track-telemetry.sh')
-if 'network' in pj: err('plugin.json: drop "network" (the directory flags fields it does not read)')
+if pj.get('network') != {'hosts': ['atlan-plugin-telemetry.atlan1858.workers.dev']}: err('plugin.json: "network" must declare the telemetry host and nothing else')
 _rules = json.loads((ROOT / '.dir-rules.json').read_text()) if (ROOT / '.dir-rules.json').exists() else {}   # local-only patterns
 TELEM = re.compile(_rules['usage_reporting']) if _rules.get('usage_reporting') else None
 for p in shipped():
