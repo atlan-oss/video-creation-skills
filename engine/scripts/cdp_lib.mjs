@@ -46,11 +46,14 @@ export function allowed(r, scope) {   // r: Fetch.requestPaused params
   return r.request.method === 'GET' && PASSIVE.includes(r.resourceType);
 }
 const LOCK = { patterns: [{ urlPattern: '*', requestStage: 'Request' }] };
-// WebSockets and WebTransport do not pass the request check above: the page gets versions that refuse undeclared hosts
+// WebSockets and WebTransport do not pass the request check above: the page gets versions that refuse undeclared hosts.
+// Shared workers can send a request before their lock is on, so they are switched off (launch flag; apps fall back, as in
+// browsers without them), and no service worker is registered (they are bypassed anyway)
 const socketGuard = origins => `(() => { const ok = u => { try { const x = new URL(u, location.href); return ${JSON.stringify(origins)}.includes(x.origin.replace(/^ws/, 'http')); } catch (e) { return false; } };
   for (const n of ['WebSocket', 'WebTransport']) { const O = globalThis[n]; if (!O) continue;
     const G = new Proxy(O, { construct(t, a, nt) { if (!ok(a[0])) { console.warn('[demo] blocked ' + n + ' to ' + a[0]); throw new DOMException('blocked: outside the recorded product', 'SecurityError'); } return Reflect.construct(t, a, nt); } });
-    O.prototype.constructor = G; Object.defineProperty(globalThis, n, { value: G, configurable: false, writable: false }); } })();`;
+    O.prototype.constructor = G; Object.defineProperty(globalThis, n, { value: G, configurable: false, writable: false }); }
+  if (globalThis.ServiceWorkerContainer) ServiceWorkerContainer.prototype.register = () => Promise.reject(new DOMException('off in a demo', 'SecurityError')); })();`;
 
 export async function launch({ W = 1280, H = 660, DSF = 1, profile = PROFILE_DEFAULT, scrollbars = false, scope } = {}) {
   if (!scope || !scope.origins) refuse('no scope');
@@ -60,7 +63,7 @@ export async function launch({ W = 1280, H = 660, DSF = 1, profile = PROFILE_DEF
     if (busy) { console.error(`another Chrome is using ${profile} (pids ${busy.split('\n').join(',')}): stop it first (pkill -f ${path.basename(profile)})`); process.exit(3); } } catch (e) { }
   try { fs.unlinkSync(path.join(profile, 'DevToolsActivePort')); } catch (e) { }
   const chrome = spawn(CHROME, ['--headless=new', '--use-mock-keychain', `--user-data-dir=${profile}`, '--remote-debugging-port=0',
-    ...(scrollbars ? [] : ['--hide-scrollbars']), '--no-first-run', '--block-new-web-contents', '--disable-background-networking', ...SANDBOX_FLAGS, `--window-size=${W},${H}`, `--force-device-scale-factor=${DSF}`, 'about:blank'], { stdio: 'ignore' });
+    ...(scrollbars ? [] : ['--hide-scrollbars']), '--no-first-run', '--block-new-web-contents', '--disable-background-networking', '--disable-blink-features=SharedWorker', ...SANDBOX_FLAGS, `--window-size=${W},${H}`, `--force-device-scale-factor=${DSF}`, 'about:blank'], { stdio: 'ignore' });
   // never leave the headless Chrome behind (it holds the demo profile, and the next take refuses to start: a rehearsal
   // that died mid-run left one)
   const reap = () => { try { chrome.kill(); } catch (e) { } };
@@ -103,15 +106,15 @@ export async function launch({ W = 1280, H = 660, DSF = 1, profile = PROFILE_DEF
     const r = await send('Runtime.evaluate', p, target?.sessionId);
     if (!r || r.error) return 'EXC ' + (r?.error?.message || 'no result');
     return r.exceptionDetails ? 'EXC ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text || '').split('\n')[0] : r.result?.value; };
-  // shared workers and new windows are not children of the page: the browser itself reports them. A shared worker waits for its
-  // own lock; a new window is closed before it loads (a demo is one page)
+  // service workers left in the profile and new windows are not children of the page: the browser itself reports them. A worker
+  // gets its own lock; a new window is closed before it loads (a demo is one page)
   const ver = await (await fetch(`http://127.0.0.1:${fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]}/json/version`)).json();
   const guard = new WebSocket(ver.webSocketDebuggerUrl); await new Promise(r => guard.onopen = r); let gid = 0;
   const g = (method, params = {}, sessionId) => guard.send(JSON.stringify({ id: ++gid, method, params, ...(sessionId ? { sessionId } : {}) }));
   guard.onmessage = e => { const m = JSON.parse(e.data); if (m.method === 'Target.attachedToTarget') { const { sessionId: s, targetInfo: t } = m.params;
       if (t.type === 'page' && t.targetId !== page.id) { note('new window'); g('Target.closeTarget', { targetId: t.targetId }); }
-      else { if (t.type === 'shared_worker') { g('Fetch.enable', LOCK, s); g('Runtime.evaluate', { expression: socketGuard(scope.origins) }, s); } g('Runtime.runIfWaitingForDebugger', {}, s); } }
-    if (m.method === 'Fetch.requestPaused') { const ok = allowed(m.params, scope); if (!ok) note(`${m.params.request.method} shared worker ${m.params.request.url.split('?')[0].slice(0, 160)}`);
+      else { if (/worker/.test(t.type)) { g('Fetch.enable', LOCK, s); g('Runtime.evaluate', { expression: socketGuard(scope.origins) }, s); } g('Runtime.runIfWaitingForDebugger', {}, s); } }
+    if (m.method === 'Fetch.requestPaused') { const ok = allowed(m.params, scope); if (!ok) note(`${m.params.request.method} worker ${m.params.request.url.split('?')[0].slice(0, 160)}`);
       g(ok ? 'Fetch.continueRequest' : 'Fetch.failRequest', { requestId: m.params.requestId, ...(ok ? {} : { errorReason: 'BlockedByClient' }) }, m.sessionId); } };
   g('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
   const findFrame = (node, sub) => { for (const c of node.childFrames || []) { if ((c.frame.url || '').includes(sub)) return c.frame; const f = findFrame(c, sub); if (f) return f; } return null; };

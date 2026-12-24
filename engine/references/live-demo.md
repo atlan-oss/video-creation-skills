@@ -69,6 +69,7 @@ product: it refuses (exit 4) and opens nothing. Never edit scope.json to get pas
   form posts, data calls, sockets, workers and new tabs elsewhere are blocked and listed in the take log.
   **An app whose API, sign-in token refresh or embedded page is on another address breaks until that address is in
   `extra_origins`**: read the blocked list, show the user the exact addresses, add only the ones they confirm.
+  Shared workers and service workers are switched off in a take; an app that needs one falls back or is not recordable.
   Test servers count too: `http://localhost:3000` must be the product. Local files (`file://`) are not recorded.
 - **macOS app**: only the named app; system, terminal, password and Finder windows are refused.
 - **Command-line tool**: only the named program, run directly (story-demo.md).
