@@ -153,7 +153,7 @@
     if (cur.length) { const pv = out[out.length - 1];
       if (mode === 'pop' && cur.length === 1 && pv && len(pv) + 1 + w[cur[0]].length <= maxC + 4) pv.push(...cur);
       else if (mode === 'pop' && cur.length === 1 && pv && pv.length >= 3) { cur.unshift(pv.pop()); out.push(cur); }   // no lone-word pop: 2 + 2
-      else out.push(cur); }
+      else { if (mode !== 'pop' && cur.length === 1) for (let q = 0; q < 2 && pv && pv.length > 3; q++) cur.unshift(pv.pop()); out.push(cur); } }   // no one-word last caption: borrow up to two words from the line before
     // never end a pop or block on a dangling function word ("The fix isn't a" / "bigger model."): move it to the next one
     const STOP = /^(a|an|the|of|to|in|on|at|with|and|or|for|by|its|it's|is|isn't|from|your|our|their)$/i;
     for (let k = 0; k < out.length - 1; k++) { const c = out[k], n = out[k + 1];
