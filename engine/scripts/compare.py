@@ -94,6 +94,8 @@ def camera(project, total):
 def measure(v, out, name, project=None, stability=True):
     mp = os.path.join(out, f'{name}.metrics.json')
     if os.path.exists(mp) and os.path.getmtime(mp) > os.path.getmtime(v): return json.load(open(mp))
+    import review
+    if review.ocr_missing(): sys.exit(f'compare: {review.ocr_missing()} (every text measure here is OCR)')
     os.makedirs(out, exist_ok=True); W, H, D = probe(v); tmp = tempfile.mkdtemp(prefix='cmp_')
     cs = cuts(v); ts = sorted(set([round(c + 0.45, 2) for c in cs if c + 0.45 < D - 0.2] + [round(t, 2) for t in [x * 4.0 + 1.0 for x in range(int(D // 4))]]))
     with ThreadPoolExecutor(4) as ex: fr = list(ex.map(lambda t: (t, frame(v, t, tmp, 'f')), ts))
@@ -113,7 +115,6 @@ def measure(v, out, name, project=None, stability=True):
            'palette': [(c, round(n / tot * 100, 1)) for c, n in sorted(pal.items(), key=lambda x: -x[1])[:6]],
            'camera': camera(project, D), 'frames': len(fm)}
     if stability:
-        import review
         g, info = review.g11_text_stability(v, tmp); res['text_stability'] = {'status': g['status'], **info}
     if project and os.path.isdir(os.path.join(project, 'raw')):
         try:

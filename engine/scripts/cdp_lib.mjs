@@ -6,7 +6,7 @@
 // page (target undefined) or in that frame. netIdle(): resolves when no request has been in flight for `quiet` ms.
 import { spawn, execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 export const PROFILE_DEFAULT = path.join(os.homedir(), '.config/explainer-demo-chrome');
-export const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+export const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';   // same override as doctor.sh
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ---- scope lock: a take records the user's own product and nothing else.
