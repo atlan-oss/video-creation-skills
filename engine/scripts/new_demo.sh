@@ -2,17 +2,19 @@
 # Scaffold a live demo project with the current best defaults.
 # usage: new_demo.sh <dir> --surface web|desktop|cli|story [--url URL] [--app NAME|BUNDLE_ID] [--cmd "COMMAND"]
 #                    [--no-intro] [--brief <path to brief.json>] [--slug <slug>] [--brand <kitDir> | --no-brand]
-#   --url        web: the user's own product to record (a demo/sandbox account with synthetic data). Its origin becomes the
-#                demo's scope (<dir>/scope.json): takes refuse to start elsewhere and block navigation off it.
+# Recording is off by default. Naming one product turns it on for this demo only: <dir>/scope.json gets "recording": "on" and
+# that one product, and every recorder refuses to start without it. Pass the option only when the user named the product:
+#   --url        web: the user's own product, one http(s) address (a demo/sandbox account with synthetic data). Takes start
+#                only there and requests that leave it are blocked. Its API on another address: "extra_origins", user-confirmed.
 #   --app        desktop: the user's own macOS app, by name or bundle id; the only app deskdrive will drive for this demo
-#   --cmd        cli (required): the user's own product CLI to record; the only program term_record will run
+#   --cmd        cli (required): the user's own command-line tool; the only program term_record will run
 #   --brand      the brand kit (default: brand.py resolve from the demo's parent folder, then the cwd). No kit: exit 3
 #                (run the brand-kit skill first). --no-brand: neutral defaults (tests only). The kit is bundled into
 #                <dir>/engine/ (brand.json: frame colour, fonts, logo, name, cta for the intro / outro cards).
 #   --no-intro   no intro/ folder and no intro card (slides-then-demo: the slides ARE the intro), "music": null
 #   --brief      the brief to use (slides-then-demo: ../brief.json); its variant.voice becomes the demo's kokoro_voice so
 #                the narrator never changes at the handoff. Without it a brief.json is written here (every surface).
-#   web      beats.json, intro/beats.json, choreo.py (top + optional iframe script), live.json
+#   web      beats.json, intro/beats.json, steps.json (the actions, keyed to spoken words; plain data), live.json
 #   desktop  beats.json, intro/beats.json, steps.py (deskdrive plan), live.json (cursor drawn in post, crop)
 #   cli      beats.json, scenario.json (term_record: the declared CLI, run directly), edl.json (narration-anchored), live.json
 #   story    story.json + one sub-folder per surface (scaffold each with this script)
@@ -29,20 +31,36 @@ while [ $# -gt 0 ]; do case "$1" in --surface) SURF="$2"; shift 2;; --no-intro) 
 [ -n "$SLUG" ] || SLUG=$(basename "$D" | tr 'A-Z_ ' 'a-z--')
 case "$SURF" in web|desktop|cli|story) ;; *) echo "surface must be web|desktop|cli|story"; exit 2;; esac
 [ "$SURF" != cli ] || [ -n "$CMD" ] || { echo "--surface cli needs --cmd \"<your product's CLI command>\""; exit 2; }
+# one demo, one product, of the surface's own kind
+case "$SURF" in web) [ -z "$APP$CMD" ];; desktop) [ -z "$URL$CMD" ];; cli) [ -z "$URL$APP" ];; story) [ -z "$URL$APP$CMD" ];; esac || {
+  echo "one demo records one product: --url for web, --app for desktop, --cmd for cli (a story names it in each sub-demo)"; exit 2; }
 [ -e "$D/beats.json" ] || [ -e "$D/story.json" ] && { echo "$D already holds a project; not overwriting"; exit 3; }
 SK="$(cd "$(dirname "$0")" && pwd)"
 # the brand kit, before anything is written: none found -> exit 3 with the NO_BRAND message (brief.py find_kit)
 KIT=$(python3 -c "import sys; sys.path.insert(0, sys.argv[1]); import brief; print(brief.find_kit(sys.argv[2], sys.argv[3] or None, sys.argv[4] == '1'))" "$SK" "$D" "$KIT" "${NOBRAND:-0}") || { echo "$KIT"; exit 3; }
 mkdir -p "$D/raw" "$D/out"
-# the demo's scope: the one product this demo may record (record_headless/explore/rehearse, term_record, deskdrive enforce it)
-python3 - "$D" "$URL" "$APP" "$CMD" <<'PY'
-import json, os, sys, urllib.parse
-d, url, app, cmd = sys.argv[1:5]
-o = urllib.parse.urlsplit(url) if url else None
-sc = {'_note': "What this demo may record. Only the user edits this file (add their product's other origins here).",
-      'origins': [f'{o.scheme}://{o.netloc}'] if o and o.scheme in ('http', 'https') and o.netloc else [],
-      'app': app or '', 'cmd': os.path.basename(cmd.split()[0]) if cmd else ''}
+# --app: a bundle id as given, or an app name resolved to its bundle id (local lookup, no network)
+BUNDLE="$APP"
+if [ -n "$APP" ] && ! printf '%s' "$APP" | grep -qE '^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$'; then
+  BUNDLE=$(osascript -e 'on run a' -e 'id of app (item 1 of a)' -e 'end run' "$APP" 2>/dev/null || true)
+  [ -n "$BUNDLE" ] || { echo "app \"$APP\" not found on this Mac: the demo keeps the name (deskdrive resolves it when the app is installed)"; BUNDLE="$APP"; }
+fi
+# the demo's scope: recording is on only when the user named the product (cdp_lib.mjs, term_record.py, desk_plan.py enforce it)
+[ "$SURF" = story ] || PYTHONPATH="$SK" python3 - "$D" "$SURF" "$URL" "$BUNDLE" "$CMD" <<'PY'
+import json, os, shlex, sys, urllib.parse
+import desk_plan
+d, surf, url, app, cmd = sys.argv[1:6]; product = app if surf == 'desktop' else ''
+if product and desk_plan.system_app(product): sys.exit(f'"{product}" is a system, terminal or password app: name your own product')
+if surf == 'web' and url:
+    o = urllib.parse.urlsplit(url)
+    if o.scheme not in ('http', 'https') or not o.hostname: sys.exit(f'--url must be one http or https address, not {url}')
+    product = f'{o.scheme}://{o.netloc.split("@")[-1]}'
+if surf == 'cli': product = shlex.split(cmd)[0]
+sc = {'_note': 'What this demo may record: one product, turned on by naming it. Takes refuse to start without "recording": "on". Claude never edits this file on its own; it changes only what the user confirms.',
+      'recording': 'on' if product else 'off', 'surface': surf, 'product': product}
+if surf == 'web': sc['extra_origins'] = []
 json.dump(sc, open(os.path.join(d, 'scope.json'), 'w'), indent=1)
+print(f'recording: on, for {product} only' if product else 'recording: off (no product named: scaffold again with --' + {'web': 'url', 'desktop': 'app'}[surf] + ' to record)')
 PY
 python3 -c "import sys; sys.path.insert(0, sys.argv[1]); import brief; brief.install_brand(sys.argv[2], sys.argv[3])" "$SK" "$D" "$KIT"
 BNAME=$(python3 -c "import sys; sys.path.insert(0, sys.argv[1]); import brand; print(brand.load(sys.argv[2])['name'])" "$SK" "$D")
@@ -91,49 +109,17 @@ EOF
 case "$SURF" in
 web)
   beats "$D/beats.json" t; intro
-  cat > "$D/choreo.py" <<'EOF'
-#!/usr/bin/env python3
-"""timeline.json -> choreo.js (top document) [+ choreo_frame.js (an iframe app, record with --frame <url-substring>)].
-Steps are keyed to spoken words: at('t2_0@formula') is that word's start; at('t2_0', -1.5) is 1.5 s before the line.
-Rules (live-demo.md): page changes (tab, nav, row) go in the gap BEFORE the line; inside a line only move/click what
-the voice names, on its word. Helpers (choreo_lib.js): move, click(el, {then, dwell, scroll}), btn, roleTab, leaf, row,
-navItem, typeInto, clickWhen/moveWhen (wait up to 6 s for the target: lists that filter after typing, tabs that load),
-scrollSmooth, scrollToText, selectText, hideCur/placeCur/show, settled. Run: python3 choreo.py"""
-import json, os, re
-t = json.load(open('timeline.json')); L = {l['id']: l for l in t['lines']}
-norm = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
-def at(ref, d=0.0, nth=0):
-    i, _, w = ref.partition('@'); l = L[i]
-    if not w: return l['start'] + d
-    hits = [x for x in l['words'] if norm(x['w']).startswith(norm(w))]
-    assert hits, f'no word {ref}'
-    return hits[nth]['s'] + d
-def end(i, d=0.0): return L[i]['start'] + L[i]['dur'] + d
-# never redact or hide unless the user asked (a blurred screen reads as broken): then add "user_asked_redaction": true and
-# say what is hidden. Record synthetic data instead of hiding real data (G6).
-CFG = {'mainSelector': 'main', 'prewarm': [],           # prewarm: tab/button names opened once before the flash
-       'accent': json.load(open('engine/brand.json'))['colors']['primary'] if os.path.exists('engine/brand.json') else None}   # click pulse
-TOP = [
- (0.0, "show()"),
- (at('t2_0', -1.6), "click(btn('<tab or nav label>'))"),            # in the gap before the line that describes the page
- (at('t2_0@name', -0.5), "move(leaf('<exact text on screen>'), 1.05, 0.5)"),   # fx 1.05: the arrow rests just right of the label, never on it
- # anything that appears after a search, a load or a tab switch: wait for it (never a bare click on the clock)
- # (at('t3_0', -2.0), "clickWhen(() => row('<row title>'), {dwell: 0.45})"), (at('t3_0@x', -0.3), "moveWhen(() => leaf('<text>'), 1.05, 0.5)"),
-]
-FRAME = []   # steps inside an embedded app (an iframe, e.g. a dashboard inside a portal): e.g. (at('t3_0', -1.5), "click(roleTab('Settings'))")
-# choreo_lib.js: $VIDEO_CREATION_SKILLS_SCRIPTS, then $SK (the plugin's engine/scripts), then this demo's engine/ copy, then the scaffold-time path
-_libp = next(p for p in [os.path.join(d, 'choreo_lib.js') for d in (os.environ.get('VIDEO_CREATION_SKILLS_SCRIPTS'), os.environ.get('SK')) if d]
-             + ['engine/choreo_lib.js', os.path.join('__SK__', 'choreo_lib.js')] if os.path.isfile(p))
-lib = open(_libp).read()
-def emit(S, go):
-    steps = ',\n'.join(f'  [{int(round(s * 1000))}, () => {{ {js}; }}]' for s, js in sorted(S))
-    return 'window.__demoCfg = ' + json.dumps(CFG) + ';\n' + lib + f"\nwindow.__choreo = [\n{steps}\n];\n" + ('window.__go();' if go else '')
-open('choreo.js', 'w').write(emit(TOP, True))
-if FRAME: open('choreo_frame.js', 'w').write(emit(FRAME, False))
-print('top', len(TOP), 'steps' + (f', frame {len(FRAME)}' if FRAME else ''))
+  cat > "$D/steps.json" <<'EOF'
+{
+ "_note": "Plain data, never script (live-demo.md, Steps). at: a line id, a spoken word (t2_0@name) or a line end (t2_0$) from timeline.json; offset: seconds. Page changes (tab, nav, row) go in the gap BEFORE the line; inside a line only move to or click what the voice names, on its word. fx 1.05 rests the arrow just right of the label. Steps inside an embedded page: \"in\": \"frame\". Check: node demo_steps.mjs steps.json",
+ "page": {"main": "main", "prewarm": []},
+ "steps": [
+  {"t": 0, "do": "show"},
+  {"at": "t2_0", "offset": -1.6, "do": "click", "target": {"find": "btn", "text": "<tab or nav label>"}},
+  {"at": "t2_0@name", "offset": -0.5, "do": "move", "target": {"find": "leaf", "text": "<exact text on screen>"}, "fx": 1.05}
+ ]
+}
 EOF
-  python3 -c "import sys; p=sys.argv[1]; t=open(p).read(); open(p,'w').write(t.replace('__SK__', sys.argv[2]))" "$D/choreo.py" "$SK"
-  cp "$SK/choreo_lib.js" "$D/engine/"     # a private copy, like the stage engine (choreo.py falls back to it)
   brief_json tutorial
   if [ -n "$NOINTRO" ]; then INTROJ='"music": null,'; else INTROJ="\"intro\": {\"dir\": \"intro\", \"kicker\": \"$UPPER · <AREA>\", \"title\": \"<2-4 short words>\", \"subtitle\": [\"<balanced line one>\", \"<line two>\"], \"hold\": 0.6},"; fi
   [ -n "$BRIEF" ] && INTROJ="$INTROJ
@@ -153,15 +139,9 @@ EOF
 }
 EOF
   U="${URL:-<url>}"
-  NEXT="node $SK/explore.mjs $U $D/explore/p --w 1280 --h 660 [--frame <sub>]; python3 $SK/voice.py $D && (cd $D && python3 choreo.py) && node $SK/rehearse.mjs $U $D/choreo.js --w 1280 --h 660 [--frame <sub>] && node $SK/record_headless.mjs $U $D/choreo.js $D/raw/take1.mp4 --w 1280 --h 660 --scale 2 --delay 9000 [--prewarm $U] [--frame <sub>] && python3 $SK/assemble_live.py $D && python3 $SK/review.py $D" ;;
+  NEXT="node $SK/explore.mjs $U $D/explore/p --w 1280 --h 660 [--frame <sub>]; python3 $SK/voice.py $D && node $SK/rehearse.mjs $U $D/steps.json --w 1280 --h 660 [--frame <sub>] && node $SK/record_headless.mjs $U $D/steps.json $D/raw/take1.mp4 --w 1280 --h 660 --scale 2 --delay 9000 [--prewarm $U] [--frame <sub>] && python3 $SK/assemble_live.py $D && python3 $SK/review.py $D" ;;
 desktop)
   beats "$D/beats.json" t; intro; brief_json tutorial
-  # --app: a bundle id as given, or an app name resolved to its bundle id (local lookup, no network)
-  BUNDLE="$APP"
-  if [ -n "$APP" ] && ! printf '%s' "$APP" | grep -qE '^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$'; then
-    BUNDLE=$(osascript -e "id of app \"$APP\"" 2>/dev/null || true)
-    [ -n "$BUNDLE" ] || { echo "app \"$APP\" not found on this Mac: steps.py keeps the name (deskdrive resolves it when the app is installed)"; BUNDLE="$APP"; }
-  fi
   BUNDLE="${BUNDLE:-<bundle id or app name, e.g. com.example.app (new_demo.sh --app NAME)>}"
   cat > "$D/steps.py" <<'EOF'
 #!/usr/bin/env python3
@@ -214,16 +194,15 @@ cli)
   brief_json tutorial
   # the take runs in the project folder (where this scaffold was made)
   WORK="$PWD"
-  CASTP="$(cd "$D" && pwd)/src"
   # the declared program itself, run directly in the project folder (never through a shell)
   CMDJ=$(python3 -c "import json,shlex,sys; print(json.dumps(shlex.split(sys.argv[1])))" "$CMD")
   cat > "$D/scenario.json" <<EOM
 {
- "_note": "Runs the declared program in $WORK. Use sample data and a throwaway config: no secrets, tokens or real customer names on screen (G6). Add type/key/wait_idle steps for an interactive tool. term_record.py prints the exact command first: show it to the user and run with --approved only after they agree.",
+ "_note": "Runs the declared program in $WORK. Use sample data and a throwaway config: no secrets, tokens or real customer names on screen (G6). Add type/key/wait_idle steps for an interactive tool. term_record.py prints the exact command and all typed text first: show it to the user and run with --approved only after they agree.",
  "cmd": $CMDJ,
  "cwd": "$WORK",
  "cols": 110, "rows": 32,
- "cast": "$CASTP/terminal.cast", "events": "$CASTP/events.jsonl",
+ "cast": "src/terminal.cast", "events": "src/events.jsonl",
  "max_seconds": 900, "cps": 40,
  "steps": [
   {"do": "wait_idle", "quiet": 4, "limit": 600, "event": "turn_done"},
@@ -256,9 +235,7 @@ EOM
  "sfx": false
 }
 EOM
-  printf 'window.__choreo=[[<last cast ms + 1500>, () => {}]]; window.__go(9000);\n' > "$D/src/term_choreo.js"
-  cp "$SK/term_replay.html" "$D/src/"
-  NEXT="python3 $SK/term_record.py $D/scenario.json (prints the command: show it to the user), then after their yes python3 $SK/term_record.py $D/scenario.json --approved | tee $D/src/record.log; node $SK/record_headless.mjs 'term_replay.html?cast=terminal.cast&title=$TITLE%20%C2%B7%20$SLUG' $D/src/term_choreo.js $D/src/terminal.mp4 --serve $D/src --profile \$(mktemp -d) --w 1280 --h 660 --scale 2; then write the narration to events.jsonl, python3 $SK/voice.py $D, python3 $SK/edl_cut.py $D/edl.json, python3 $SK/assemble_live.py $D, python3 $SK/review.py $D" ;;
+  NEXT="python3 $SK/term_record.py $D/scenario.json (prints the command: show it to the user), then after their yes python3 $SK/term_record.py $D/scenario.json --approved | tee $D/src/record.log; node $SK/record_headless.mjs --replay $D/src/terminal.cast $D/src/terminal.mp4 --title '$TITLE · $SLUG'; then write the narration to events.jsonl, python3 $SK/voice.py $D, python3 $SK/edl_cut.py $D/edl.json, python3 $SK/assemble_live.py $D, python3 $SK/review.py $D" ;;
 story)
   cat > "$D/story.json" <<'EOF'
 {

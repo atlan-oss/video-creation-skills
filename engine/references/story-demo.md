@@ -60,36 +60,36 @@ Works with the Mac locked, and nothing is drawn on the desktop.
    - **Approval first.** `term_record.py scenario.json` prints the exact command the take will run and stops. Show it
      to the user; run it again with `--approved` only after they say yes.
    - **Only the declared CLI** runs, directly (never through a shell). Shells, interpreters, package runners,
-     downloaders and AI agent CLIs are refused. A confirmation the tool asks for ("Do you want to ...?", `[y/N]`) is
+     downloaders, editors and AI agent CLIs are refused, and so is any tool other than the one in scope.json. A confirmation the tool asks for ("Do you want to ...?", `[y/N]`) is
      answered No: plan the take so it never needs one.
    - Credential-like env vars (`*TOKEN*`, `*SECRET*`, `*PASSWORD*`, `*_KEY`, `AWS_*`, ...) are stripped from the
      child. The take holds the recording lock (live-demo.md, "Machine sharing").
    - Point the tool at sample data and ask for short output, so nothing lists accounts or customer names on screen and
      the output fits the 110x32 window.
-   - Put a logging `open` shim first on PATH so "open it" succeeds without launching a browser.
+   - `env` sets only the tool's own variables (`MYTOOL_...`) and display settings, never PATH.
+   - The take stops at a password or one-time-code prompt; nothing is ever typed there. Sign the tool in beforehand.
    - **Menus**: `{"do": "dialog", "match": "<menu title>", "choose": "<option text>"}`. The option is found with or
      without a number and reached with arrow keys from the highlighted row; an option it can't find stops the take (exit 3).
    - Check the first frame, and never spotlight an empty input line. term_replay.html can hide a TUI's footer rows at
      render (see Render below).
    - A bracketed paste (`"paste": true`) lands at once: chip `⌘V ⏎` and narrate "paste it in and run it".
    - Background jobs ignore SIGINT, so stop the driver with SIGTERM.
-2. **Render**: copy `scripts/term_replay.html` into the cast's folder, then `node scripts/record_headless.mjs
-   'term_replay.html?cast=terminal.cast&title=...' choreo.js out.mp4 --serve <src dir> --profile <fresh temp dir>
-   --w 1280 --h 660 --scale 1.375 --fit-el .win`, where `choreo.js` is
-   `window.__choreo=[[<last cast ms + 1500>, () => {}]]; window.__go(9000);` (that one step only sets the take's length).
-   `--serve` serves the cast's folder on a free port (no http.server to remember).
+2. **Render**: `node scripts/record_headless.mjs --replay <dir>/src/terminal.cast <dir>/src/terminal.mp4 [--title "..."]
+   [--cut a-b,c-d] [--footer]`. It renders the plugin's own `term_replay.html` (the window is the card), sets the length from
+   the cast and needs no step file. The page loads the xterm.js player from cdn.jsdelivr.net (two pinned files) and nothing else;
+   without network the render stops and says "did not load".
    **Two layers: the ground and the window** (three nested boxes read as clutter: old renders showed the frame ground,
    then a black rounded page panel, then the terminal window). The terminal window IS the card,
-   like an app screen: term_replay.html renders it edge to edge (`edge=1`, the default: no page margin or backdrop, title
-   bar and traffic lights kept, square corners), `--fit-el .win` resizes the viewport to the window, and the take's meta
+   like an app screen: term_replay.html renders it edge to edge (no page margin or backdrop, title
+   bar and traffic lights kept, square corners), the recorder fits the viewport to the window, and the take's meta
    says `"card": "window"`. edl_cut never scales a window (alone it is the output: leave `"size"` out; next to a web take
    it sits centred, unscaled, on the web canvas) and assemble_live gives it the app screens' rounded corners and shadow
    directly on the ground, at the app screens' scale (1760 / 1280 frame px per CSS px), centred in the page box, captions
    in the same band. A web -> terminal app switch slides the whole page card out and the window card in. The font is
    sized against the 1280x660 house viewport at `fit=0.92`, as before, so the text keeps its normal terminal scale.
-   `edge=0` (+ `--scale 2`, no `--fit-el`) is the old framed page. review.py G12 fails a window whose title-bar dots
+   review.py G12 fails a window whose title-bar dots
    sit deep inside its card (a dark panel between the ground and the window).
-   **Crisp text** (terminal text read soft next to app screens): `--scale 1.375` makes the capture the final
+   **Crisp text** (terminal text read soft next to app screens): the replay's scale of 1.375 makes the capture the final
    pixels (one CSS px = 1.375 frame px on 16:9), so nothing resamples the glyphs; the font is snapped (within 0.6 px) so
    a cell is a whole number of device pixels; the take is 4:4:4 crf 10, edl_cut and the spotlight pre-pass 4:4:4, and an
    identity camera (held terminal) adds no resample pass. Measured edge acutance (review G13, top-2% pixel steps over
@@ -98,12 +98,12 @@ Works with the Mac locked, and nothing is drawn on the desktop.
    **A TUI's footer can be hidden**: rows under the tool's input box (status lines, key hints) are covered with the
    window colour on every render when the box is detected (the last full-width rule whose upper rule is followed by a
    `❯` row); no box on screen = nothing hidden. It is chrome the viewer doesn't need, not redaction of content.
-   `&footer=1` keeps it. The cast and every event time are unchanged, so the EDL, spotlights and review logs stay valid.
+   `--footer` keeps it. The cast and every event time are unchanged, so the EDL, spotlights and review logs stay valid.
    The page flashes magenta at D-0.5 s and replays at real speed from D (an earlier version started at once, so
    video time ran 9 s off the cast). Trim at flash + 0.5 s and video time equals cast time, so the events need no
    conversion. Self-check: the first frame after flash + 0.5 s is the cast's first screen, and a probe frame at an
    event time shows that event. The recorder writes `<out>.log` next to the mp4 (keep it: review.py's G2 reads it).
-   Render the cast with nothing heavy running: under load the screencast can drop a screen update for seconds. `&cut=a-b,c-d` drops waits inside the replay if you want a pre-cut take.
+   Render the cast with nothing heavy running: under load the screencast can drop a screen update for seconds. `--cut a-b,c-d` drops waits inside the replay if you want a pre-cut take.
 3. **Edit**: list the ranges to keep in edl.json; the waits between them become fast-forwards automatically. Prompts the
    narration calls a paste use `"paste": true` in the scenario so they land at once, as a real paste does.
    - Anchor segments to the narration, not to hand-computed speeds: `"until": "b2_1$"` (or `b3_2@summary-0.4`) sets the
@@ -168,16 +168,16 @@ Show the action that carries the object across, on screen and in the words, with
   terminal."
 - Trim the first scene to about 0.4 s after its last line (`"trim"` in story.json) and keep the stitch crossfade at
   0.4-0.6 s; the scene before shouldn't hold silence. Check the join with `silencedetect`: no gap over ~1 s.
-- Headless clipboard writes fail; stub `navigator.clipboard.writeText` in the bridge choreography (recording only) so the
+- Headless clipboard writes fail; set `"page": {"fake_copy": true}` in the bridge's steps.json (recording only) so the
   app's own toast shows.
 - **No copy / Open-in action on the page** (some apps have none, and the record id isn't even on screen): select the visible
-  name (`selectText(leaf('Groceries'))`: the selection highlight is the proof), show a `"chip": "⌘C"` on a contiguous EDL
+  name (`{"do": "select", "target": {"find": "leaf", "text": "Groceries"}}`: the selection highlight is the proof), show a `"chip": "⌘C"` on a contiguous EDL
   segment, then the name appears in the next app's prompt; narrate the name.
 
 ## One take for scene + bridge (a 1.00 join from a web scene)
-A fresh bridge take can't reproduce the scene's final state (cursor, tab, hover). Record both in ONE web take: choreograph
+A fresh bridge take can't reproduce the scene's final state (cursor, tab, hover). Record both in ONE web take: time
 the scene on its narration clock and the bridge on (scene total + bridge clock), i.e. the bridge's steps at
-`scene_total + at(...)`. Assemble the scene from the take as usual; the bridge's edl.json cuts the same take with
+`"t"`: scene total + their own time. Assemble the scene from the take as usual; the bridge's edl.json cuts the same take with
 flash-relative times: `{"src": "src/web.mp4", "in": "flash+61.2", "out": "flash+66.0"}` = 61.2 s into the take's own
 narration clock (edl_cut finds the magenta flash). Point review.py at the take's logs with `"logs": {"src/web.mp4":
 "../web/raw/take3"}` (or symlink the source: review.py follows symlinks to the take's .shots.json / .log).

@@ -12,7 +12,7 @@ Claude. Claude asks before installing anything new.
 | Node 22 or newer (headless capture, render, rehearse) | `node --version` | nodejs.org/en/download |
 | Python 3 with numpy and Pillow (every build, review and assembly script) | `python3 -c "import numpy, PIL"` | numpy.org/install, pillow.readthedocs.io (installation) |
 | ffmpeg + ffprobe (tested on 8.1) | `ffmpeg -version` | ffmpeg.org/download.html |
-| Google Chrome in `/Applications`, or `CHROME` set to a Chrome or Chromium binary (headless rendering and web takes) | open it | google.com/chrome |
+| Google Chrome in `/Applications`, or `CHROME` set to a Chrome or Chromium binary (headless rendering and web takes). The program itself, not a wrapper script; anything else is refused | open it | google.com/chrome |
 | Xcode command line tools (desktop demos, OCR: the Swift helpers use AppKit and Vision) | `xcrun swiftc --version` | developer.apple.com/xcode/resources |
 
 1. **Everyone: free voice (Kokoro).** The plugin does not install it for you. Set it up once by following the kokoro-onnx
@@ -30,6 +30,7 @@ Claude. Claude asks before installing anything new.
 4. **Web demos only.** Sign in once, yourself, in the demo profile (Claude reuses the login, never enters credentials):
    `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --user-data-dir=$HOME/.config/explainer-demo-chrome --use-mock-keychain <app url>`
    (the profile folder is `PROFILE_DEFAULT` in `$SK/cdp_lib.mjs`). Use a demo or sandbox account with synthetic data.
+   Chrome in a Linux container that cannot sandbox: `export VIDEO_CREATION_SKILLS_NO_SANDBOX=1` (adds only `--no-sandbox`).
 5. **Desktop demos only.** Accessibility and Screen Recording permission for your terminal app; during a take the Mac is
    unlocked, the app frontmost, nobody touching it.
 6. **Terminal demos only** (your own product's CLI, declared with `--cmd`). The recorder shows you the exact

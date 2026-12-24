@@ -46,7 +46,7 @@ beats.json is unchanged: commit them, they cost credits.
 - Default `eleven_v4` (released 2026-09-28): best quality and voice accuracy, and about 3.6x cheaper per character than multilingual v2 on the Creator plan at launch (0.12 vs 0.44 credits/char). It takes only stability and similarity (no style, speed or SSML); pauses come from punctuation. It supports /with-timestamps and previous_text/next_text.
 - `eleven_multilingual_v2`: steady long-form narration; the fallback if v4 shows artefacts.
 - House settings: stability 0.40, similarity 0.75 (v2 adds style 0, speaker boost on). Default voice: Emma `8nrCzpcW3j4By5SgCxTv` (young American female, narrative), close to Kokoro af_heart (`/v1/similar-voices` with a Kokoro sample found it). A brand kit's `audio.voice_hint` describes the voice to look for instead.
-- To find a voice like a sample: POST /v1/similar-voices with `audio_file`. To copy one: POST /v1/voices/add (instant clone) with 2–4 min of clean audio.
+- Stock voices only: the plugin's scripts send narration text, never audio, and make no voice copies.
 - `eleven_v3` (`MODEL=eleven_v3`) is more expressive but produced audible echo/reverb artefacts on 20-50 s passages in
   review; it also rejects previous/next text. Use only for short, emotive lines.
 - **Mixing** (`audio_level.py`, used by mux.py, assemble_live.py): one linear gain to -16 LUFS; when the peaks don't

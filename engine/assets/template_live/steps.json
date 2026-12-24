@@ -1,0 +1,16 @@
+{
+ "_note": "EXAMPLE (a budgeting web app's help page: accordions, a tab, an export menu); replace the steps with your own. Format: references/live-demo.md, Steps. Check it with scripts/demo_steps.mjs, then rehearse.",
+ "page": {"main": "main"},
+ "steps": [
+  {"t": 0, "do": "show"},
+  {"at": "t1_1@budget", "do": "move", "target": {"find": "acc", "text": "How it works"}, "fx": 0.25},
+  {"at": "t2_0", "offset": -0.6, "do": "click", "target": {"find": "acc", "text": "Categories"}},
+  {"at": "t2_1@groceries", "do": "moveRow", "section": "Categories", "row": 3},
+  {"at": "t3_0", "offset": -0.6, "do": "click", "target": {"find": "acc", "text": "Rules"}},
+  {"at": "t3_1@rent", "do": "moveRow", "section": "Rules", "row": 1},
+  {"at": "t5_0", "offset": -0.5, "do": "click", "target": {"find": "tab", "text": "History"}},
+  {"at": "t5_1@month", "do": "move", "target": {"find": "fileRow", "text": "March"}, "fx": 0.3},
+  {"at": "t6_0", "offset": -0.5, "do": "click", "target": {"find": "css", "css": "header button.bg-primary"}},
+  {"at": "t6_0@csv", "offset": 0.1, "do": "move", "target": {"find": "menuItem", "text": "Export CSV"}, "fx": 0.4}
+ ]
+}

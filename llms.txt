@@ -1,8 +1,18 @@
 # Video Creation Skills
 
-> A Claude Code plugin that makes branded, narrated videos: concept explainers, product demos recorded from a web app,
-> macOS app or terminal, tutorials, launch clips and 9:16 reels, with word-synced captions, a free local voice and
-> automated review gates. Every video is built from the user's brand kit.
+> A Claude Code plugin that makes branded, narrated videos: concept explainers, tutorials, launch clips, 9:16 reels
+> and product demos, with word-synced captions, a free local voice and automated review gates. Every video is built from the
+> user's brand kit.
+
+## What it can and cannot do
+- Recording is off by default. The user turns it on for one demo by naming one product (one web address, one macOS app or
+  one command-line tool). The plugin then records only that product with a fixed set of actions (open, click, type, scroll, wait)
+  and refuses everything else.
+- Can: render videos from local files; read the one brand website the user names, read-only; record the one named product.
+- Cannot: open any address outside the named product; control any other app; run a shell, a script or another program in a
+  demo; sign in or type passwords; add servers or other plugins; put its own credit in a video.
+- Optional: the brand kit can be kept in Atlan Trident, an Atlan product that needs an Atlan account. The kit is not sent
+  unless the user says yes. Videos, scripts and recordings are never sent to Atlan.
 
 ## Install
 - `/plugin marketplace add atlan-oss/video-creation-skills` then `/plugin install video-creation-skills@video-creation-skills`, then `/video-creation-skills:setup`

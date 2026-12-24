@@ -6,12 +6,12 @@ frame), and logs every byte the terminal emits with timestamps.
 No screen, no GUI: works with the Mac locked. Render the cast with term_replay.html + record_headless.mjs (the replay can
 hide a TUI's footer rows under its input box; `&footer=1` keeps them). The cast itself records everything.
 
-usage: term_record.py scenario.json            prints the exact command the take will run, then stops
-       term_record.py scenario.json --approved  runs it (only after the user has seen that command and said yes)
+usage: term_record.py scenario.json            prints the exact command and everything the take will type, then stops
+       term_record.py scenario.json --approved  runs it (only after the user has seen that and said yes)
 scenario.json:
 { "cmd": ["mytool", "status"],          # the program declared in scope.json, run directly (never a shell)
   "cwd": "<the project folder>", "cols": 110, "rows": 32,
-  "env": {"PATH_PREPEND": "/abs/shim"}, "cast": "/abs/terminal.cast", "events": "/abs/events.jsonl",
+  "env": {"MYTOOL_CONFIG": "demo.toml"}, "cast": "src/terminal.cast", "events": "src/events.jsonl",
   "max_seconds": 1500,
   "watch": [ {"glob": "/abs/work/**/*.html", "event": "deck_written"} ],
   "markers": [ {"match": "regex over new screen text", "event": "skill_read", "once": true} ],
@@ -27,31 +27,66 @@ can't be found STOPS the take (exit 3), so a stray Enter never picks the wrong o
 Size: 110x32 by default, a normal terminal (~110 columns). Reviewers found 78-90 columns rendered the terminal like a
 zoomed screen (the font looks enlarged, which hurts the whole video). The terminal camera holds one framing (no pushes, no drift); named lines get spotlights.
 
-Scope: only the one product CLI declared for the demo. Shells, interpreters, package runners, downloaders and AI agent
-CLIs are refused (a take must not be a way to run arbitrary code or arbitrary instructions). Credential-looking
+Scope: only the one command-line tool named in the demo's scope.json, with recording "on"; without it nothing starts. The
+tool is run directly (never through a shell), and the scenario is data: a fixed list of steps, unknown keys refused. Shells,
+interpreters, package runners, downloaders, editors and AI agent CLIs are refused (a take must not be a way to run arbitrary
+code or instructions). "env" may set only the tool's own variables (MYTOOL_...) and display settings, never PATH or a loader
+variable. Nothing is typed at a password prompt, and no text starting with "!" (a shell escape in many tools). Credential-looking
 variables (*TOKEN*, *SECRET*, *PASSWORD*, *_KEY, AWS_*, ...) are removed from the child's environment.
 """
-import codecs, fcntl, glob, json, os, pty, re, select, signal, struct, sys, termios, time
+import codecs, fcntl, glob, json, os, pty, re, select, shlex, shutil, signal, struct, sys, termios, time
+import demo_scope as ds
 
 APPROVED = '--approved' in sys.argv[2:]
-sc = json.load(open(sys.argv[1]))
-# scope: only the product CLI declared for this demo (scope.json "cmd", from new_demo.sh --cmd), never a shell,
-# interpreter, downloader or AI agent CLI (a take types into the program; it must not run arbitrary code or instructions)
-NEVER = {'sh', 'bash', 'zsh', 'fish', 'dash', 'ksh', 'tcsh', 'csh', 'pwsh', 'powershell', 'cmd', 'python', 'python3', 'node', 'deno',
-         'bun', 'ruby', 'perl', 'php', 'osascript', 'curl', 'wget', 'eval', 'sudo', 'env', 'xargs', 'npx', 'uvx', 'pipx',
-         'claude', 'codex', 'gemini', 'aider', 'goose', 'opencode', 'cursor-agent', 'amp', 'copilot', 'q', 'ollama', 'llm'}
-prog = os.path.basename(sc['cmd'][0]) if sc.get('cmd') else ''
-if not prog or prog in NEVER or prog.split('.')[0] in NEVER or re.match(r'python\d|node\d', prog):
-    sys.exit(f'term_record: "{prog}" is not a product CLI; a terminal demo runs only the program declared for it (new_demo.sh --cmd)')
-_scope = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'scope.json')
-if os.path.exists(_scope):
-    want = (json.load(open(_scope)).get('cmd') or '').strip()
-    if want and prog != want: sys.exit(f'term_record: scenario runs "{prog}" but this demo is scoped to "{want}" (scope.json)')
+if len(sys.argv) < 2: sys.exit(__doc__)
+# the one tool of this demo (scope.json, written by new_demo.sh --cmd), never a program that runs other programs or instructions
+want, DEMO = ds.load(sys.argv[1], 'cli')
+NEVER = set("""sh bash zsh fish dash ksh tcsh csh pwsh powershell cmd busybox python python3 node deno bun ruby perl php lua tclsh expect java
+ osascript open xdg-open launchctl crontab at curl wget eval sudo doas su env xargs find awk gawk nohup timeout nice script tmux screen ssh docker podman
+ npx uvx pipx npm pnpm yarn pip pip3 uv cargo go make vi vim nvim emacs nano less more man
+ claude codex gemini aider goose opencode cursor-agent amp copilot q ollama llm""".split())
+STEPS = {'wait_quiet': {'secs': 'num', 'limit': 'num'}, 'dialog': {'match': 'str!', 'choose': 'str', 'keys': 'str', 'read': 'num'}, 'type': {'text': 'str!', 'paste': 'bool', 'cps': 'num', 'event': 'str'},
+         'key': {'keys': 'str!', 'pause': 'num'}, 'choose': {'option': 'str!', 'event': 'str', 'read': 'num', 'quiet': 'num', 'limit': 'num'}, 'checkpoint': {},
+         'wait_idle': {'quiet': 'num', 'limit': 'num', 'event': 'str'}, 'sleep': {'secs': 'num!'}, 'exit': {}}
+KEYRX = re.compile(r'(\\r|\\n|\\t|\\x1b(\[[A-DFHZ]|\[[0-9]~)?|\\x0[1-9a-f]|\\x1[0-79]|\\x7f|[\x20-\x5b\x5d-\x7e\r\n\t\x1b])$')   # one key: Enter, Tab, Esc, an arrow, Ctrl+letter, a character
+SETTING = re.compile(r'(NO_COLOR|FORCE_COLOR|CLICOLOR(_FORCE)?|LANG|LC_[A-Z]+|TZ|HOME|XDG_(CONFIG|DATA|CACHE|STATE)_HOME)$')
+def programs(p):
+    """the names a program goes by: as written, without extension, and what it links to"""
+    f = shutil.which(p) or p; return {os.path.basename(x).lower() for x in (p, f, os.path.realpath(f))}
+try: sc = json.load(open(sys.argv[1]))
+except ValueError as e: ds.refuse(f'{sys.argv[1]} is not valid JSON: {e}')
+err = []
+ds.check(sc, {'cmd': 'strs!', 'cwd': 'str', 'cols': 'num', 'rows': 'num', 'env': 'any', 'cast': 'str!', 'events': 'str!', 'max_seconds': 'num', 'cps': 'num', 'wait_busy': 'num',
+              'watch': [{'glob': 'str!', 'event': 'str!'}], 'markers': [{'match': 'str!', 'event': 'str!', 'once': 'bool'}], 'steps': 'any'}, 'scenario', err)
+if err or not sc['cmd']: ds.refuse('scenario: ' + '; '.join(err or ['"cmd" is empty']))
+prog = sc['cmd'][0]; names = programs(prog)
+bad = sorted(n for n in names if n in NEVER or n.split('.')[0] in NEVER or re.match(r'(python|node|perl|ruby|lua|php)[\d.]+$', n))
+if bad: ds.refuse(f'"{prog}" is {bad[0]}, not a product; a terminal demo runs only the tool named for it (new_demo.sh --cmd)')
+if prog != want: ds.refuse(f'the scenario runs "{prog}" but this demo records only "{want}" ({DEMO}/scope.json)')
+exe = shutil.which(prog)
+if not exe: ds.refuse(f'"{prog}" is not installed or not a program')
+own = re.sub(r'[^A-Z0-9]', '_', os.path.splitext(os.path.basename(prog))[0].upper()) + '_'
+if not isinstance(sc.get('env') or {}, dict): err.append('"env" must be an object')
+else:
+    for k, v in (sc.get('env') or {}).items():
+        if not isinstance(v, str) or not (SETTING.match(k) or k.startswith(own)): err.append(f'env "{k}" is not allowed (only {own}... and display or config-folder settings)')
+ds.steps(sc.get('steps'), STEPS, {}, 'step', err)
+if not err:
+    for i, st in enumerate(sc['steps']):
+        if st['do'] == 'type' and re.match(r'\s*!', st['text']): err.append(f'step {i}: text starting with "!" is a shell escape in many tools')
+        for k in (st.get('keys') or '').split('|') if st['do'] in ('key', 'dialog') and st.get('keys') else []:
+            if not KEYRX.match(k): err.append(f'step {i}: "{k}" is not one key')
+for k in ('cast', 'events'):                                  # written inside the demo folder only
+    sc[k] = os.path.realpath(os.path.join(DEMO, sc[k]))
+    if not sc[k].startswith(os.path.realpath(DEMO) + os.sep): err.append(f'"{k}" must be inside the demo folder')
+if err: ds.refuse(f'scenario {sys.argv[1]}:\n  ' + '\n  '.join(err[:20]))
 COLS, ROWS = sc.get('cols', 110), sc.get('rows', 32)
 sc['cwd'] = os.path.abspath(os.path.expanduser(sc.get('cwd') or os.getcwd()))
 if len(sc['cwd']) > 40: print(f'note: the take folder path is {len(sc["cwd"])} chars; some tools show it in their header', flush=True)
-import shlex
-print('This take runs, in ' + sc['cwd'] + ':\n  ' + shlex.join(sc['cmd']), flush=True)
+print('This take runs, in ' + sc['cwd'] + ':\n  ' + shlex.join(sc['cmd']) + (f'     ({exe})' if exe != prog else ''), flush=True)
+for k, v in (sc.get('env') or {}).items(): print(f'  with {k}={v}')
+for st in sc['steps']:                                        # everything it will send to the tool
+    if st['do'] in ('type', 'key', 'dialog', 'choose'): print(f"  {st['do']}: " + json.dumps(st.get('text') or st.get('keys') or st.get('choose') or st.get('option') or '', ensure_ascii=False))
 if not APPROVED:
     print('Show the user this command. Run again with --approved only after they agree.', flush=True); sys.exit(2)
 ANSI = re.compile(r'\x1b\[[0-9;?<>=]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][0-9A-Za-z]|\x1b[=>78DEHMNOZc]|[\x00-\x08\x0b-\x1f\x7f]')
@@ -64,8 +99,7 @@ CRED = re.compile(r'(TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|_KEY$|^AWS_|^GOOGLE
 for k in [k for k in env if CRED.search(k) and not k.startswith('ANTHROPIC_')]:
     del env[k]                       # no credentials in the recorded session's environment
 for k, v in (sc.get('env') or {}).items():
-    if k == 'PATH_PREPEND': env['PATH'] = v + ':' + env['PATH']
-    else: env[k] = v
+    env[k] = v
 # machine sharing: hold the recording lock for the session (renders through ffrun wait), and wait for running renders
 _WI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'wait_idle.sh')
 import subprocess, atexit
@@ -75,7 +109,7 @@ if os.path.exists(_WI):
     atexit.register(lambda: subprocess.run(['bash', _WI, '--take-end']))
 pid, fd = pty.fork()
 if pid == 0:
-    os.chdir(sc['cwd']); os.execvpe(sc['cmd'][0], sc['cmd'], env)
+    os.chdir(sc['cwd']); os.execve(exe, sc['cmd'], env)
 fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', ROWS, COLS, 0, 0))
 
 t0 = time.time(); dec = codecs.getincrementaldecoder('utf-8')('replace')
@@ -141,9 +175,20 @@ def idle_wait(s):
     end = time.time() + s
     while time.time() < end: pump(0.05)
 
+def secret_prompt():
+    """a password prompt: the tool reads a line with echo off, or its last line asks for a password or a one-time code"""
+    try: lf = termios.tcgetattr(fd)[3]
+    except termios.error: lf = termios.ECHO
+    last = (screen.rstrip().splitlines() or [''])[-1]
+    return (lf & termios.ICANON and not lf & termios.ECHO) or bool(re.search(r'(password|passphrase|passcode|one-time code|verification code|\botp|\bpin)[^\n]{0,40}:\s*$', last, re.I))
+def no_secrets():
+    if secret_prompt():
+        event('refused_password_prompt'); print('REFUSED the tool asks for a password or code: a demo never enters one; the take stops', flush=True)
+        raise SystemExit('password prompt')
+
 def type_text(t, cps=sc.get('cps', 45)):
     for ch in t:
-        send(ch); end = time.time() + 1 / cps
+        no_secrets(); send(ch); end = time.time() + 1 / cps
         while time.time() < end: pump(0.005)
 
 def wait_idle(quiet, limit):
@@ -172,7 +217,7 @@ def options(txt):
     return list(reversed(out))
 STOP = []
 def _stop(*a): STOP.append(1)
-signal.signal(signal.SIGTERM, _stop)
+signal.signal(signal.SIGTERM, _stop); STOPPED = ''
 try:
     deadline = t0 + sc.get('max_seconds', 1500)
     for st in sc['steps']:
@@ -199,13 +244,14 @@ try:
                     for k in st['keys'].split('|'): send(k.encode().decode('unicode_escape')); idle_wait(0.5)
                 idle_wait(2); screen = ''
         elif d == 'type':
+            no_secrets()
             if st.get('event'): event(st['event'] + '_start')
             if st.get('paste'):                       # narration says "paste": the text lands at once (bracketed paste),
                 send('\x1b[200~' + st['text'] + '\x1b[201~')   # like Cmd+V; typing it reads as a different action
             else:
                 type_text(st['text'], st.get('cps', sc.get('cps', 45)))
             if st.get('event'): event(st['event'])
-        elif d == 'key': time.sleep(st.get('pause', 0.5)); send(st['keys'].encode().decode('unicode_escape'))
+        elif d == 'key': time.sleep(st.get('pause', 0.5)); no_secrets(); send(st['keys'].encode().decode('unicode_escape'))
         elif d == 'choose':                                  # answer a multiple-choice menu by its option text
             box = screen[screen.rfind('Enter to select') - 4000:] if 'Enter to select' in screen[-6000:] else ''
             m = re.search(r'(\d+)\.\s*' + st['option'], box)
@@ -220,7 +266,7 @@ try:
         elif d == 'sleep': idle_wait(st['secs'])
         elif d == 'exit':
             send('\x03'); idle_wait(0.8); send('\x03'); idle_wait(3); event('exit_sent')
-except SystemExit as e: event('stopped', why=str(e))
+except SystemExit as e: event('stopped', why=str(e)); STOPPED = str(e)
 finally:
     for sig in (signal.SIGTERM, signal.SIGKILL):
         try: os.kill(pid, sig)
@@ -231,3 +277,4 @@ finally:
         else: continue
         break
     event('session_closed'); cast.close(); txt.close(); evf.close()
+if STOPPED == 'password prompt': sys.exit(4)

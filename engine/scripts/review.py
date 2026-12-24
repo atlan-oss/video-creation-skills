@@ -352,8 +352,7 @@ class Project:
                 src = os.path.join(self.d, s['src']); shots, off, st = self._src_shots(src)
                 if st and st not in seen: seen.add(st); self.take_stems.append(st); self.stem_src[st] = (s['src'], off)
                 sp = float(s.get('speed', 1.0))
-                cj = os.path.join(os.path.dirname(src), 'choreo.js')
-                steps = [y for y in self.choreo_steps(cj) if y[0] >= 0] if os.path.exists(cj) else []
+                steps = [y for y in self.choreo_steps(st + '.steps.json') if y[0] >= 0] if st else []
                 for x in shots:
                     if x.get('kind') not in ('click', 'move'): continue
                     if not x.get('label') and steps: x = dict(x, label=label_from_steps(x, steps))
@@ -392,10 +391,10 @@ class Project:
             for tt, code in self.choreo_steps():
                 if tt < 0: continue
                 rt = R(tt)
-                if re.search(r'typeInto|wsPick', code): C.append((rt - 0.3, rt + 2.5, 'typing / filter', 'strong'))
-                if re.search(r'click\(|\.click\(\)|clickWhen|revealAndClick|wsPick', code): C.append((rt - 0.3, rt + 1.5, 'click (choreography)', 'strong'))
+                if code.startswith('type('): C.append((rt - 0.3, rt + 2.5, 'typing / filter', 'strong'))
+                if code.startswith('click('): C.append((rt - 0.3, rt + 1.5, 'click (choreography)', 'strong'))
                 if re.search(r'scroll', code, re.I): C.append((rt - 0.3, rt + 1.5, 'scroll', 'strong'))
-                if re.search(r'\bgo\(', code): C.append((rt - 0.3, rt + 1.5, 'URL jump without a click (go())', 'weak'))
+                if code.startswith('open('): C.append((rt - 0.3, rt + 1.5, 'address change without a click (open)', 'weak'))
         # camera: zoom keyframes (auto camera / manual zooms / spotlight zooms) and spotlight dims
         self.camera = None
         cfg = self.cfg or {}
@@ -585,16 +584,21 @@ class Project:
         return out
 
     def choreo_steps(self, p=None):
-        p = p or os.path.join(self.d, 'choreo.js')
-        if not os.path.exists(p): return []
-        return [(int(m.group(1)) / 1000, m.group(2)) for m in re.finditer(r'^\s*\[(-?\d+),\s*\(\)\s*=>\s*\{(.*)\}\s*\],?\s*$', open(p).read(), re.M)]
+        """[(narration s, "click(tab('History'))")] from the steps the take ran (<take>.steps.json, record_headless.mjs)"""
+        ps = [p] if p else [s + '.steps.json' for s in self.take_stems]
+        out = []
+        for q in ps:
+            for s in (jload(q, {}) or {}).get('steps', []) if os.path.exists(q) else []:
+                g = s.get('target') or {}; aim = f"{g['find']}('{g.get('text') or g.get('css') or ''}')" if g else f"acc('{s['section']}')" if s.get('section') else f"'{s.get('hash') or s.get('key') or s.get('by') or ''}'"
+                out.append((s.get('t', 0), f"{s.get('do')}({aim}" + (f", '{s['text']}'" if 'text' in s else '') + ')'))
+        return out
 
 def label_from_steps(x, steps):
     """name a web shot (no label in choreo_lib's log) by the latest choreography step that can have caused it"""
-    isclk = lambda c: re.search(r'click|wsPick|revealAndClick', c)
+    isclk = lambda c: c.startswith('click(')
     near = [(tt, code) for tt, code in steps if tt - 0.2 <= x['t'] <= tt + 3.0 and (x['kind'] != 'click' or isclk(code))]
     if not near: return ''
-    code = max(near)[1].strip(); m = re.search(r"(\w+)\(\s*'([^']+)'", code)
+    code = max(near)[1].strip(); m = re.search(r"(\w+)\(\s*'(.+?)'\)", code)
     return f"{m.group(1)}('{m.group(2)}')" if m else code[:40]
 
 # ---------------------------------------------------------------- per-project gates (G1, G2, G6) and caption blocks
@@ -706,12 +710,10 @@ def g6(P):
     # 2. redaction only when the user asked
     cfg = P.cfg or {}; asked = bool(cfg.get('user_asked_redaction')); red = []
     if cfg.get('redact'): red.append(f'"redact": "{cfg["redact"]}" in {P.cfg_name}')
-    cj = os.path.join(P.d, 'choreo.js')
-    if P.kind == 'web' and os.path.exists(cj):
-        m = re.search(r'window\.__demoCfg\s*=\s*(\{.*?\});', open(cj).read())
-        dc = jload_str(m.group(1)) if m else {}
+    for stem in P.take_stems if P.kind == 'web' else []:
+        dc = (jload(stem + '.steps.json', {}) or {}).get('page', {}) if os.path.exists(stem + '.steps.json') else {}
         if dc.get('user_asked_redaction') is True: asked = True
-        red += [f'__demoCfg.{k}' for k in ('hideText', 'hideAfterHeading') if dc.get(k)]
+        red += [f'page.{k}' for k in ('hideText', 'hideAfterHeading') if dc.get(k)]
     for sj in sorted(glob.glob(os.path.join(P.d, '*steps*.json'))):
         s = jload(sj, {}) or {}
         if isinstance(s, dict) and s.get('redact') and cfg.get('redact'): red.append(f'{os.path.basename(sj)} redact ({len(s["redact"])} targets)')
@@ -731,10 +733,9 @@ def g6(P):
     if P.kind == 'web':
         steps = [(t, c) for t, c in P.choreo_steps() if t >= 0]
         for i, (t, c) in enumerate(steps):
-            if 'wsPick' in c: opened += 1; continue
-            if re.search(r'click\(wsBtn\(\)\)|wsBtn\(\)\??\.click\(\)', c):
+            if re.search(r"^click\(\w+\('(Switch (account|workspace|team|organi[sz]ation)|(Workspace|Tenant|Organi[sz]ation):)", c, re.I):
                 opened += 1; nx = steps[i + 1] if i + 1 < len(steps) else None
-                if not ('typeInto(wsInput' in c or (nx and 'typeInto(wsInput' in nx[1] and nx[0] - t <= 2.0)):
+                if not (nx and nx[1].startswith('type(') and nx[0] - t <= 2.0):
                     ev.append(f'FAIL choreo {t:.1f}s: account switcher opened without typing the filter'); st = 'fail'
     ev.append(f'account switcher opened {opened}x' + (' (each typed at once)' if st != 'fail' else ''))
     ev.append("eyes: synthetic data only: no real people's personal data, no customer or tenant names, no secrets on screen (not automated)")
@@ -1338,7 +1339,7 @@ def g12_g13_cards(video, dur, tmpd):
     with ThreadPoolExecutor(4) as ex: R = list(ex.map(one, ts))
     win = [(t, ch) for t, ch, _, _ in R if ch]; nested = [(t, c) for t, ch in win for c in ch if c['dx'] > 8 or c['dy'] > 8]
     ev = [f"FAIL {fmt_t(t)}: window chrome at {c['dot']} sits {c['dx']:.0f} / {c['dy']:.0f} dot radii inside its card (a page panel between the "
-          f"ground and the window; a window card is ~4): render term_replay edge to edge (record_headless --fit-el .win) and re-assemble" for t, c in nested[:12]]
+          f"ground and the window; a window card is ~4): render term_replay edge to edge (record_headless --replay) and re-assemble" for t, c in nested[:12]]
     G12 = (gate('n/a', 'no window chrome on screen') if not win else
            gate('fail' if nested else 'pass', f"{len(win)} frame(s) with window chrome, {len(set(t for t, _ in nested))} with a nested panel", ev))
     wa = [a for t, ch, a, n in R if ch and a]; aa = [a for t, ch, a, n in R if not ch and a and n >= 8]
@@ -1347,7 +1348,7 @@ def g12_g13_cards(video, dur, tmpd):
     wm = float(np.median(wa)); ratio = wm / base
     st = 'fail' if ratio < 0.94 else 'warn' if ratio < 0.97 else 'pass'
     ev = [f"window text acutance {wm:.3f} (median of {len(wa)} frame(s)) vs app {base:.3f} ({src}): {ratio:.0%}"]
-    if st != 'pass': ev.append('soft terminal text: render the cast at the slot\'s pixels (record_headless --scale 1.375 --fit-el .win) and keep it unscaled (edl_cut without "size", assemble_live window cards)')
+    if st != 'pass': ev.append('soft terminal text: render the cast at the slot\'s pixels (record_headless --replay) and keep it unscaled (edl_cut without "size", assemble_live window cards)')
     info = {'window_acutance': round(wm, 3), 'app_acutance': round(base, 3), 'app_source': src, 'ratio': round(ratio, 3), 'window_frames': len(wa)}
     return G12, gate(st, f"terminal text {wm:.3f} vs app {base:.3f} edge acutance ({ratio:.0%}; fail < 94%)", ev), info
 
@@ -1355,7 +1356,7 @@ def stage_idle(d, fmt, ts, off=0.0):
     """character / prop boxes at render times ts (engine window.idleRects), shifted by off into the output clock"""
     try:
         tmp_ = tempfile.mkdtemp(prefix='idle_')
-        r = sh(['node', os.path.join(E, 'render.mjs'), os.path.join(d, 'stage.html'), fmt, tmp_, '--eval', f'window.idleRects ? window.idleRects({json.dumps([round(t, 2) for t in ts])}) : []'], timeout=240)
+        r = sh(['node', os.path.join(E, 'render.mjs'), os.path.join(d, 'stage.html'), fmt, tmp_, '--query', 'idleRects:' + json.dumps([round(t, 2) for t in ts])], timeout=240)
         __import__('shutil').rmtree(tmp_, ignore_errors=True)
         return [dict(x, t=x['t'] + off) for x in json.loads(r.stdout.strip().splitlines()[-1])]
     except Exception: return []
@@ -1647,7 +1648,7 @@ def main():
     if not story and P.kind == 'stage':                # the stage camera as the engine plays it (window.camPlan: text-safe keys,
         try:                                           # held drifts, whole-frame drifts) so the critic sees drifts stills can't show
             tmp_ = tempfile.mkdtemp(prefix='cam_')
-            r_ = sh(['node', os.path.join(E, 'render.mjs'), os.path.join(D, 'stage.html'), P.fmt, tmp_, '--eval', 'window.camPlan ? window.camPlan() : []'], timeout=120)
+            r_ = sh(['node', os.path.join(E, 'render.mjs'), os.path.join(D, 'stage.html'), P.fmt, tmp_, '--query', 'camPlan'], timeout=120)
             plan_ = json.loads(r_.stdout.strip().splitlines()[-1]); __import__('shutil').rmtree(tmp_, ignore_errors=True)
             for c_ in plan_ or []:
                 if not c_.get('keys'): continue

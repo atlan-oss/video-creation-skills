@@ -3,8 +3,7 @@
 Two cursor shapes, one behaviour:
 - **Real screens (web and desktop takes): the normal cursor.** The rounded macOS-style arrow, so a recorded product looks
   like someone using it. Drawn in-page by
-  `scripts/choreo_lib.js` (the real pointer does not move under browser-tool clicks, and it is parked off the capture
-  region) and in post for desktop takes by `scripts/post_layers.py`. Never put the reel dart on real footage.
+  `scripts/choreo_lib.js` (a headless take has no real pointer) and in post for desktop takes by `scripts/post_layers.py`. Never put the reel dart on real footage.
 - **Stage scenes (reels, re-built UI, motion graphics): the dart.** `engine.js` `.s-cursor`; reviewers found the first
   version slightly elongated, so it is a little shorter and wider (tail-to-wing-span 1.15). Agent cursors (`data-name`) use the
   dart in a brand colour plus their name pill.
@@ -23,11 +22,11 @@ Motion, aim, dwell, scroll, intent, log and click pulse (the rows below) are sha
 | Property | Value | Why |
 |---|---|---|
 | Motion | ease-in-out cubic along a slight arc (bulge 8% of the distance, max 40 px); duration 0.4 s + 1 s per 1400 px, clamped 0.45-1.1 s (~0.7 s for 400 px) | a fixed 0.7 s made 1000 px hops whip at 4000+ px/s; hands speed up and slow down and never move in straight lines |
-| Aim | `move(el, 1.05, 0.5)` parks the tip 10 px right of the element's box (`fx > 1`: `(fx - 1) * 200` px past its right edge; `fy > 1` likewise below), so the arrow sits beside a label, never on it; `fx <= 1` aims inside the box (x offset capped at 240 px) | a critic scored a cursor parked on the named text Cursor 3 |
-| Dwell | 0.3 s at rest on the target before every click (`click(el, {dwell})`) | the viewer sees where it will click (0.1 s was too short) |
-| Late targets | `clickWhen(getter)` / `moveWhen(getter, fx, fy)` poll up to `o.wait` ms (default 6000) for anything that appears after a search, a load or a tab switch, then click / move; MISSED in the take log if it never comes | a list filtered 1.5-4 s after typing and a fixed-clock row click missed |
-| Scroll | eased (in-out) at ~750 px/s, 0.35-1.4 s: `scrollSmooth(box, dy)`; deskdrive scrolls the same way | browser `smooth` and constant-speed wheel bursts read as jumps |
-| Intent | move only to what the voice names; when the narration names a target by another word ("a named owner" for the owner's name), say so: `move(el, fx, fy, {as: 'owner'})`, logged as `named` | review.md "Craft metrics" |
+| Aim | `"fx": 1.05` parks the tip 10 px right of the element's box (`fx > 1`: `(fx - 1) * 200` px past its right edge; `fy > 1` likewise below), so the arrow sits beside a label, never on it; `fx <= 1` aims inside the box (x offset capped at 240 px) | a critic scored a cursor parked on the named text Cursor 3 |
+| Dwell | 0.3 s at rest on the target before every click (`"dwell"` on a click step) | the viewer sees where it will click (0.1 s was too short) |
+| Late targets | a step waits up to `"wait"` seconds (default 6) for anything that appears after a search, a load or a tab switch, then click / move; MISSED in the take log if it never comes | a list filtered 1.5-4 s after typing and a fixed-clock row click missed |
+| Scroll | eased (in-out) at ~750 px/s, 0.35-1.4 s (`scroll` step); deskdrive scrolls the same way | browser `smooth` and constant-speed wheel bursts read as jumps |
+| Intent | move only to what the voice names; when the narration names a target by another word ("a named owner" for the owner's name), say so: `"as": "owner"` on the step, logged as `named` | review.md "Craft metrics" |
 | Log | every move / click logs `tc` (the narration time its step was cued, i.e. its word), click `travel` and `dwell`, and `named` | camera.py leads `tc`, not the cursor's arrival; review.py computes peak speed, whips, dwell, moves/min and unnamed idle moves from this log |
 | Click | 140 ms press (scale .86, eased .12 s), primary-colour pulse 10 -> 34 take px (stage: x1.375), fill the brand primary at .18 alpha, border .55, 450 ms ease-out fade (agent cursors pulse in their colour) | a hard 3 px ring looked like a target reticle (an earlier stage ripple was one; it now uses this pulse) |
 

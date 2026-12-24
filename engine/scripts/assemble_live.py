@@ -41,7 +41,7 @@ Captions: one image per narration line (this ffmpeg build has no libass/drawtext
 Cards: intro, outro and section cards come from cards.py (the stage's own markup: seeded design, logo on the intro,
 wordmark on the outro, shrink-to-fit, any format), rendered as short animated MP4s and read in-graph with movie=.
 Window cards ("only TWO boxes": the ground and the window): a terminal take rendered edge to edge
-(term_replay.html, record_headless --fit-el .win; its meta says "card": "window", or edl_cut's meta lists "cards") is the
+(term_replay.html, record_headless --replay; its meta says "card": "window", or edl_cut's meta lists "cards") is the
 window itself. It gets the app screens' rounded corners and shadow directly on the ground, at the app screens' scale
 (PW / 1280 frame px per CSS px, "card_ref"), centred in the page box; captions keep the page box's band. No dark page panel
 sits between the ground and the window. A cut that switches page <-> window slides the two finished cards (slideleft).
@@ -109,7 +109,7 @@ SC = round(SC, 4)
 # margins plus a caption band; cropping to 1280x660 matches the web demos' viewport). Shots are shifted to match.
 CROP = cfg.get('crop'); CX0, CY0 = (CROP[0], CROP[1]) if CROP else (0, 0)
 if CROP: CW, CH = int(CROP[2] * SC), int(CROP[3] * SC)
-# window cards: the capture is the window (record_headless --fit-el), or edl_cut's meta lists the cards of a mixed cut
+# window cards: the capture is the window (record_headless --replay), or edl_cut's meta lists the cards of a mixed cut
 CARDS = _META.get('cards') or ([{'t0': 0.0, 't1': 1e9, 'kind': 'window', 'rect': [0, 0, FCW, FCH], 'scale': SC}] if _META.get('card') == 'window' else None)
 WINC = bool(CARDS) and any(c_['kind'] == 'window' for c_ in CARDS)
 REFW, REFH = [float(v) for v in cfg.get('card_ref', [1280, 660])]   # the house app viewport: the page box a window sits in
@@ -558,7 +558,7 @@ def _chg(a, b): return sum(1 for k in range(0, len(a), 2) if abs(a[k] - b[k]) > 
 if cfg.get('transitions', 'soft') == 'soft' and SHOTS_ALL:
     TD = float(cfg.get('transition_d', 0.22)); evs = sorted(s_['t'] for s_ in SHOTS_ALL if s_.get('kind') in ('move', 'click', 'aim', 'scroll'))
     for s_ in sorted((s_ for s_ in SHOTS_ALL if s_.get('kind') == 'click' and 0 <= s_['t'] < TOTAL - 1), key=lambda x: x['t']):
-        # a scroll the click itself triggers (click(tab, {then: scrollSmooth(...)}) starting within 1.2 s) belongs to the
+        # a scroll the click itself triggers (a click step with "then": [scroll] starting within 1.2 s) belongs to the
         # swap: the dissolve lands on the page after that scroll (at a 454 px viewport every tab's content is
         # scrolled in after its click, and the old rule left both tab clicks hard)
         own = [x for x in SHOTS_ALL if x.get('kind') == 'scroll' and 0 < x['t'] - s_['t'] <= 1.2]
@@ -808,15 +808,11 @@ lj = json.loads(o[o.rindex('{'):o.rindex('}') + 1]); blacks = o.count('black_sta
 warn = []
 # no hiding unless the user asked: flag any redaction left in the config or the page choreography
 _asked = bool(cfg.get('user_asked_redaction'))
-_cj = os.path.join(D, 'choreo.js'); _src = open(_cj).read() if os.path.exists(_cj) else ''
-# judge the project's own config and helpers, not the library: drop every line the current library has (line by line, so a
-# take made with an older library copy, whose text differs in a few lines, does not read as redaction) and comment lines
-_lib = set(l.strip() for l in open(os.path.join(E, 'choreo_lib.js')).read().splitlines())
-_src = '\n'.join(l for l in _src.splitlines() if l.strip() not in _lib and not l.strip().startswith('//'))
-_red = [k for k in ('hideText', 'hideAfterHeading', 'data-demo-hide', '__wsHide', '__rowHide', 'visibility: hidden !important',
-                    'display: none !important') if k in _src] + (['"redact" in live.json'] if cfg.get('redact') else [])
-if _red and not (_asked or '"user_asked_redaction": true' in _src):
-    warn.append('redaction present without the user asking (' + ', '.join(_red) + '): remove it, or set "user_asked_redaction": true only if he asked')
+_sf = os.path.splitext(RAW)[0] + '.steps.json'          # the steps the take ran (record_headless.mjs)
+_pg = json.load(open(_sf)).get('page', {}) if os.path.exists(_sf) else {}
+_red = [k for k in ('hideText', 'hideAfterHeading') if _pg.get(k)] + (['"redact" in live.json'] if cfg.get('redact') else [])
+if _red and not (_asked or _pg.get('user_asked_redaction')):
+    warn.append('redaction present without the user asking (' + ', '.join(_red) + '): remove it, or set "user_asked_redaction": true only if they asked')
 if abs(float(lj['input_i']) + 16) > 1.5: warn.append(f"loudness {lj['input_i']} LUFS (target -16)")
 if float(lj['input_tp']) > -1.0: warn.append(f"true peak {lj['input_tp']} dBTP")
 if blacks: warn.append(f'{blacks} black stretch(es)')

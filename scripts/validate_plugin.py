@@ -127,6 +127,22 @@ for p in shipped():
         if SKIPS and SKIPS.search(line): err(f'{r}:{i_}: text that turns approval prompts off or offers a no-prompts mode (the directory refuses it)')
         if SERVERS and SERVERS.search(line): err(f'{r}:{i_}: text that adds an MCP server or another plugin the plugin does not declare (the directory refuses it)')
 if not _rules: warn('no .dir-rules.json: the usage-reporting and install-command checks were skipped')
+# ---- demos: recording needs the scope file, and step files are data (no way to hand a page script in)
+SC = ROOT / 'engine' / 'scripts'
+for f, need in {'record_headless.mjs': 'loadScope(', 'rehearse.mjs': 'loadScope(', 'explore.mjs': 'loadScope(', 'term_record.py': 'ds.load(', 'desk_plan.py': 'ds.load(', 'deskdrive.sh': 'desk_plan.py',
+                **{f'ax{x}.swift': 'scopeLock' for x in ('drive', 'dump', 'key', 'press', 'type', 'win')}}.items():
+    if (SC / f).is_file() and need not in (SC / f).read_text(): err(f'engine/scripts/{f}: starts without the scope check ({need})')
+for f in ('record_headless.mjs', 'rehearse.mjs', 'explore.mjs'):
+    if 'loadSteps(' not in (SC / f).read_text(): err(f'engine/scripts/{f}: must read its steps through demo_steps.mjs loadSteps')
+SCRIPT_IN = re.compile(r'choreo(_frame)?\.(js|py)\b|--(eval|frame-ready|frame-js|serve|fit-el)\b|__choreo\s*=\s*\[\s*\[|\bnew Function\(|(?<![\w.])eval\(')
+SELF_CREDIT = re.compile(r'(?i)made with (claude|video creation skills)')
+for p in shipped():
+    r = rel(p)
+    if r == 'CHANGELOG.md' or r.startswith('tests/') or r == 'scripts/validate_plugin.py' or p.suffix.lower() not in {'.md', '.py', '.sh', '.js', '.mjs', '.json', '.html', '.swift', '.txt'}: continue
+    for i_, line in enumerate(p.read_text(errors='ignore').splitlines(), 1):
+        if SCRIPT_IN.search(line): err(f'{r}:{i_}: page script instead of data steps: {line.strip()[:90]}')
+        if SELF_CREDIT.search(line): err(f'{r}:{i_}: credits the plugin in a video or export')
+
 for w in warnings: print(f'  warn  {w}')
 if errors:
     print(f'FAIL: {len(errors)} problem(s)')

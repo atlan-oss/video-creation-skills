@@ -19,5 +19,6 @@ description: "First-time setup and health check for the video creation plugin on
    their own shell profile; never ask them to paste the key into the chat and never read or print its value.
 4. **macOS permissions** (only for desktop-app demos): Screen Recording and Accessibility for the terminal app running
    Claude Code (System Settings > Privacy & Security). Web and terminal demos and animated videos need neither.
+   Recording itself stays off until the user names one product for a demo (product-demo skill).
 5. **Brand**: `python3 $SK/brand.py resolve`; no kit -> run the brand-kit skill.
 6. Re-run the doctor and report what is ready in one short table.

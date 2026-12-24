@@ -6,8 +6,10 @@ public issue for a security problem.
 
 In scope:
 - Any network call or data sent beyond what PRIVACY.md lists (anonymous usage events are the only data it sends on its own).
-- A demo reaching beyond its declared product (`scope.json`): a web take leaving its origins, a terminal take running
-  anything but the declared CLI, or the desktop driver acting on another app.
+- A demo reaching beyond the one product named in its `scope.json`, or starting without one: a web take opening or calling
+  an address outside its origins, a terminal take running anything but the named tool, or the desktop driver acting on another app.
+- A step file or scenario that gets script or a command run: they are data, and only the listed actions are performed.
+- Anything typed at a password prompt or into a password field.
 - Prompt injection through content the plugin reads: websites in the brand scan, brand documents, connector results, and
   text on screen during product recordings (OCR, accessibility tree, terminal output).
 - Scripts that could read or print a credential (the ElevenLabs key), write outside the user's project and the plugin's

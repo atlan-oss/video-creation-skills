@@ -41,7 +41,7 @@ as each count and `data-ease="count"` so bar and number land together) so the ju
 and desktop takes); agent cursors add their name pill to the same arrow.
 
 Finding cursor targets: render the stage once and read the rects, e.g.
-`node $SK/render.mjs stage.html 16x9 /tmp/x --eval "(()=>{window.render(14);const r=document.getElementById('n3').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]})()"`.
+`node $SK/render.mjs stage.html 16x9 /tmp/x --query rect:n3@14` (left, top, right, bottom).
 A named cursor's pill sits 24 px right and 28 px below the tip (it flips left / up near the safe edge): click near a box's
 lower right so the pill lands clear of it.
 

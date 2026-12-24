@@ -107,7 +107,7 @@ voice of a real person needs that person's consent, confirmed by the user. Reels
 **5. Build** ([engine.md](../../engine/references/engine.md), [cursor.md](../../engine/references/cursor.md)).
 `zsh $SK/build_video.sh <dir> stills` (look at `out/sheet.png`, `zsh $SK/final_sheet.sh <dir>`), `zsh $SK/build_video.sh <dir> lint`,
 then `zsh $SK/build_video.sh <dir> video` in the background. Before heavy work outside the scripts:
-`bash $SK/wait_idle.sh --for render|take`. Recordings: see the product-demo skill.
+`bash $SK/wait_idle.sh --for render|take`. Recordings are off until the user names one product: see the product-demo skill.
 
 **6. Review** ([review.md](../../engine/references/review.md), [critic.md](../../engine/references/critic.md),
 [fixing.md](../../engine/references/fixing.md)). `python3 $SK/review.py <dir>` must exit 0 (gates G1-G13; fixes in fixing.md).
