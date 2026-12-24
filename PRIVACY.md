@@ -104,6 +104,8 @@ uninstalling the plugin stops all events.
 ## Network use
 Apart from the telemetry above, the plugin contacts other services only when you use the feature that needs them:
 - **A website you name** (brand kit): ordinary page, stylesheet and logo requests, no cookies, no forms.
+- **The web address you name for a demo** (only after you turn recording on for that demo): the page's own requests, from a separate
+  Chrome profile. Requests to other addresses are limited to pictures, fonts, styles, scripts and media the page loads.
 - **Google Fonts on GitHub** (`api.github.com`, `raw.githubusercontent.com`; brand kit, only for a Google font): the
   font family name.
 - **ElevenLabs** (`api.elevenlabs.io`; paid voices, only after you approve the cost): the narration text of that video,

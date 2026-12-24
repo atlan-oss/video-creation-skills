@@ -1,4 +1,5 @@
-// Live web demo choreography helpers (Video Creation Skills). Inject into the page with the step list from choreo.py.
+// Live web demo helpers and step runner (Video Creation Skills). demo_steps.mjs checks the step file (plain JSON) and hands
+// this file its steps as data: __load(steps) maps each one to a fixed action and finder below. Nothing here runs text as code.
 // Provides: redaction for customer viewing (only when asked), an overlay cursor (the real one does not move under CDP
 // clicks) with eased, slightly arced, distance-scaled moves and a pre-click dwell, a click pulse, eased scrolling
 // (scrollSmooth, scroll-into-view), finders, typing/wait helpers, a settle check (no skeletons, network quiet) used by
@@ -39,7 +40,7 @@ if (!cur) { cur = document.createElement('div'); cur.id = '__cur';
     transition: 'transform .12s ease-out' });
   document.body.appendChild(cur); }
 // click: a soft pulse in the brand's primary colour at the tip and a short press of the cursor (no hard ring). The colour
-// comes from __demoCfg.accent (choreo.py sets it from the brand kit); default: the neutral house primary.
+// comes from __demoCfg.accent (demo_steps.mjs sets it from the brand kit); default: the neutral house primary.
 const ACC = (window.__demoCfg || {}).accent || '#0F766E';
 const ring = (x, y) => { const r = document.createElement('div');
   Object.assign(r.style, { position: 'fixed', left: (x - 5) + 'px', top: (y - 5) + 'px', width: '10px', height: '10px', borderRadius: '50%',
@@ -113,7 +114,12 @@ const miss = (what) => { (window.__miss = window.__miss || []).push(what); };
 const nowT = () => window.__t0 === null ? null : +((performance.now() - window.__t0) / 1000).toFixed(3);
 window.move = (el, fx = 0.5, fy = 0.5, o = {}) => { if (!el) { miss('move: no target'); return; } const tc = o.tc ?? nowT(), sd = ensureVisible(el, o);
   setTimeout(() => settle(el, r => { const [x, y] = aim(r, fx, fy); logShot(el, 'move', glideLen(x, y), [x, y], { tc, ...(o.as ? { named: o.as } : {}) }); glide(x, y); }), 120 + sd * 1000); };
-window.click = (el, o = {}) => { if (!el) { miss('click: no target'); return; } if (typeof o === 'function') o = { then: o }; const tc = o.tc ?? nowT(), sd = ensureVisible(el, o);
+// a demo never signs in and never fills a secret: such a target stops the take (record_headless exits 4)
+const refuse = (what) => { window.__refused = what; miss('REFUSED ' + what); };
+const SIGNIN = /^((sign|log)[ -]?(in|on|up)( (with|to|now|using)\b.*)?|continue with (google|apple|microsoft|github|sso|saml|okta|e-?mail)\b.*)$/i;
+const secretField = (e) => e.type === 'password' || /passw|passcode|passphrase|one-time-code|\botp\b|^cc-|\bcc-(number|csc)/i.test([e.autocomplete, e.name, e.id].join(' '));
+window.click = (el, o = {}) => { if (!el) { miss('click: no target'); return; } const lab = txt(el) || el.value || el.getAttribute('aria-label') || '';
+  if (SIGNIN.test(lab)) { refuse(`click on "${lab.slice(0, 40)}": the user signs in, never the demo`); return; } const tc = o.tc ?? nowT(), sd = ensureVisible(el, o);
   setTimeout(() => settle(el, r => {
   const pt = r2 => [r2.left + Math.min(40, r2.width / 2), r2.top + r2.height / 2]; let [x, y] = pt(r);
   const tr = glideLen(x, y); glide(x, y, () => setTimeout(() => { const [x2, y2] = pt(el.getBoundingClientRect());           // re-aim if it moved while the cursor travelled
@@ -140,12 +146,14 @@ window.menuItem = (name) => [...document.querySelectorAll('[role="menuitem"], [r
 window.moveRow = (section, i) => { const h = acc(section); if (!h) return; const item = h.closest('[class*="data-open:bg-card"]') || h.parentElement.parentElement;
   const rows = [...item.querySelectorAll('li, [role="listitem"], p, div')].filter(e => e.children.length <= 2 && txt(e).length > 2 && txt(e).length < 90 && e.getBoundingClientRect().top > h.getBoundingClientRect().bottom - 2);
   const uniq = rows.filter((e, k) => !rows.some((o, j) => j !== k && e.contains(o))); const el = uniq[Math.min(i, uniq.length - 1)]; move(el, 0.55, 0.6); };
-// --- helpers every take needed (V1 F3: they lived only in one project's choreo.py, so MISSED never fired elsewhere)
+// --- helpers every take needed (V1 F3: they lived only in one project, so MISSED never fired elsewhere)
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 window.until = async (fn, ms = 3000) => { const t0 = performance.now(); let v; while (!(v = fn()) && performance.now() - t0 < ms) await wait(80); return v; };
 // type like a person through React's native value setter (el: the input, or a getter polled up to 2 s). Logged as 'type'.
 window.typeInto = async (get, text, ms = 60) => { const inp = typeof get === 'function' ? await until(get, 2000) : get;
-  if (!inp) { miss('typeInto ' + text); return; } inp.focus();
+  if (!inp) { miss('type: no field for "' + text + '"'); return; }
+  if (!(inp instanceof HTMLInputElement || inp instanceof HTMLTextAreaElement)) { miss('type: the target is not a text field'); return; }
+  if (secretField(inp)) { refuse('type into a password, one-time code or card field'); return; } inp.focus();
   if (window.__t0 !== null) window.__shotLog.push({ t: (performance.now() - window.__t0) / 1000, kind: 'type', text, dur: text.length * ms / 1000 });
   const proto = inp instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
   const set = Object.getOwnPropertyDescriptor(proto, 'value').set;
@@ -153,12 +161,11 @@ window.typeInto = async (get, text, ms = 60) => { const inp = typeof get === 'fu
 // wait-until-ready steps: anything that appears after a search, a tab load or an iframe paint is clicked / pointed at with
 // these, never with click()/move() on a fixed clock (earlier takes: the list filtered 1.5-4 s after typing, the row click
 // MISSED). They poll up to o.wait ms (default 6000), log MISSED if it never appears, and the take log says so.
-window.clickWhen = async (get, o = {}) => { const tc = nowT(), el = await until(get, o.wait ?? 6000); if (!el) { miss('click ' + String(get)); return; } click(el, { ...o, tc }); };
-window.moveWhen = async (get, fx = 0.5, fy = 0.5, o = {}) => { const tc = nowT(), el = await until(get, o.wait ?? 6000); if (!el) { miss('move ' + String(get)); return; } move(el, fx, fy, { ...o, tc }); };
-window.revealAndClick = window.clickWhen;            // (old name; nothing is hidden any more)
+window.clickWhen = async (get, o = {}) => { const tc = nowT(), el = await until(get, o.wait ?? 6000); if (!el) { miss('click ' + (o.name || 'target')); return; } click(el, { ...o, tc }); };
+window.moveWhen = async (get, fx = 0.5, fy = 0.5, o = {}) => { const tc = nowT(), el = await until(get, o.wait ?? 6000); if (!el) { miss('move ' + (o.name || 'target')); return; } move(el, fx, fy, { ...o, tc }); };
 window.navItem = (n) => [...document.querySelectorAll('a,button')].filter(e => e.offsetParent && e.getBoundingClientRect().left < 300).find(e => txt(e) === n);
 window.has = (t) => [...(main() || document).querySelectorAll('*')].filter(e => vis(e) && txt(e).includes(t) && e.id !== '__cur').sort((a, b) => txt(a).length - txt(b).length)[0];
-window.escape = () => { const a = document.activeElement || document.body; a.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true })); };
+window.pressKey = (key) => { const a = document.activeElement || document.body; a.dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true })); };
 // scrollIntoTop(el, pad): bring el's top to `pad` px under the scroller's top edge. A section scrolled to "about here"
 // leaves the line above it half-visible at the edge, which reads as a crop (a final critic note: a half-cut owner line)
 window.scrollIntoTop = (el, pad = 8, box) => { box = box || main(); if (!el || !box) { miss('scrollIntoTop'); return 0; }
@@ -176,6 +183,30 @@ window.settled = async (max = 5000, quiet = 700) => { const t0 = performance.now
   while (performance.now() - t0 < max) { const sk = [...document.querySelectorAll(SKEL)].filter(vis).filter(e => e.id !== '__cur');
     if (!sk.length && performance.now() - window.__lastNet > quiet) return true; await wait(150); }
   return false; };
+// --- the step runner: a step from the checked step file (demo_steps.mjs) -> one of these fixed actions on one fixed finder
+const FIND = { acc: q => acc(q.text), tab: q => tab(q.text), btn: q => btn(q.text), roleTab: q => roleTab(q.text), leaf: q => leaf(q.text, q.css || '*'),
+  text: q => leaf(q.text, q.css || '*') || has(q.text), has: q => has(q.text), row: q => row(q.text), node: q => node(q.text), jsonKey: q => jsonKey(q.text),
+  fileRow: q => fileRow(q.text), menuItem: q => menuItem(q.text), navItem: q => navItem(q.text), main: () => main(),
+  css: q => { const es = [...document.querySelectorAll(q.css)].filter(vis); if (!q.text) return es[q.nth || 0];
+    const ex = es.filter(e => txt(e) === q.text); return (ex.length ? ex : es.filter(e => txt(e).startsWith(q.text)))[q.nth || 0]; } };
+const nameOf = (q) => q.find + " '" + (q.text || q.css || '') + "'";
+const get = (s) => () => FIND[s.target.find](s.target);
+const late = (s) => until(get(s), (s.wait ?? 6) * 1000);
+const DO = { show: () => show(), hide: () => hideCur(), place: s => placeCur(s.x, s.y),
+  move: s => moveWhen(get(s), s.fx, s.fy, { wait: (s.wait ?? 6) * 1000, scroll: s.scroll, as: s.as, name: nameOf(s.target) }),
+  moveRow: s => moveRow(s.section, s.row),
+  click: s => clickWhen(get(s), { wait: (s.wait ?? 6) * 1000, scroll: s.scroll, dwell: s.dwell, name: nameOf(s.target), then: s.then ? () => runAll(s.then) : undefined }),
+  type: s => { const f = get(s); return late(s).then(() => typeInto(f, s.text, s.every)); },
+  key: s => pressKey(s.key), scroll: s => { const box = s.target && get(s)(); if (s.target && !box) miss('scroll ' + nameOf(s.target)); else scrollSmooth(box, s.by, s.speed); },
+  scrollTo: s => late(s).then(el => el ? void scrollIntoTop(el, s.pad) : miss('scrollTo ' + nameOf(s.target))),
+  select: s => late(s).then(el => el ? selectText(el) : miss('select ' + nameOf(s.target))),
+  open: s => { location.hash = s.hash; }, settled: s => settled((s.max ?? 5) * 1000), wait: s => wait(s.secs * 1000) };
+window.__run = async (s) => { try { await DO[s.do](s); } catch (e) { miss(s.do + ': ' + e.message); } };
+const runAll = async (list) => { for (const s of list) await window.__run(s); };
+window.__load = (steps) => { window.__steps = steps; window.__choreo = steps.map(s => [s.ms, () => window.__run(s)]); return steps.length; };
+if ((window.__demoCfg || {}).fakeCopy) try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { }, write: async () => { } } }); } catch (e) { }   // headless Chrome refuses clipboard writes and the page would show an error
+// steps inside an embedded page start on the top page's narration clock (n = its time now, ms); past ones run at once
+window.__armFrame = (n) => { window.__t0 = performance.now() - n; window.__choreo.forEach(([ms, fn]) => setTimeout(fn, Math.max(0, ms - n))); return 'frame armed at narration ' + (n / 1000).toFixed(2) + ' s'; };
 // --- run: a 150 ms magenta flash marks t = -0.5 s for trimming, then steps fire on the narration clock
 window.__go = (D = 50000) => {
   // start late: Chrome's "started debugging" bar and the agent glow clear ~25 s after the last tool call
@@ -191,7 +222,7 @@ window.__go = (D = 50000) => {
   (async () => { const t0 = performance.now(); const done = [];
     for (const n of warm) {
       let b = null; while (!(b = find(n)) && performance.now() - t0 < D - 3000) await wait(200);
-      if (!b) break; b.click(); done.push(n); await wait(400); await settled(Math.min(5000, Math.max(800, D - 2500 - (performance.now() - t0))));
+      if (!b || SIGNIN.test(txt(b))) break; b.click(); done.push(n); await wait(400); await settled(Math.min(5000, Math.max(800, D - 2500 - (performance.now() - t0))));
     }
     if (warm.length) { find(cfg.home || 'Overview')?.click(); await wait(300); main()?.scrollTo(0, 0); }
     const ok = await settled(Math.max(300, D - 900 - (performance.now() - t0)));

@@ -25,7 +25,9 @@ ASP=$(python3 -c "
 w,h=map(int,'$WH'.split(',')[:2]); r=w/h
 print(min({'16x9':16/9,'9x16':9/16,'1x1':1.0,'4x5':0.8}.items(), key=lambda kv: abs(kv[1]-r))[0])")
 N="$SLUG-$PLAT-$ASP"
-ffmpeg -nostdin -y -loglevel error -i "$V" -c:v libx264 -preset slower -crf ${CRF:-28} -tune animation -g 250 -pix_fmt yuv420p -c:a aac -b:a 128k -ar 44100 -metadata comment="Made with Video Creation Skills. Narration: AI-generated voice; visuals: generated or screen-recorded." -metadata description="AI-generated narration" -movflags +faststart "$O/$N.mp4"
+# metadata: nothing is carried over and no tool is credited; a narrated file only says that its voice is generated
+META=(-map_metadata -1); grep -qE '"voice": *false' "$D/beats.json" 2>/dev/null || META+=(-metadata description="AI-generated narration")
+ffmpeg -nostdin -y -loglevel error -i "$V" -c:v libx264 -preset slower -crf ${CRF:-28} -tune animation -g 250 -pix_fmt yuv420p -c:a aac -b:a 128k -ar 44100 "${META[@]}" -movflags +faststart "$O/$N.mp4"
 if [ -z "$PAT" ]; then
   PAT=$(python3 -c "
 import json,os

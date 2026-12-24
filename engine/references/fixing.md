@@ -52,7 +52,7 @@ The user describes the symptom in their own words; find the row.
 | "Weird zoom ins" in a short (PUSH) | camera pushes on product cards | cut to a tighter crop and light lines with `.mark` bands; at most one push, eased >= 1 s |
 | Random click, cursor wanders | a move or click the voice never names | delete the step or name its target in the line; review.py's "unnamed idle moves" lists them |
 | The cursor whips across the screen | a fixed short move over a long distance | choreo_lib scales moves to distance on an eased arc and dwells 0.3 s (re-take; desktop re-assembles) |
-| Named thing not visible (G2) | the target is off screen, below the crop or not loaded yet | scroll it in, `clickWhen` / `moveWhen` for late content, a spotlight >= 2.5 s; check `review_frames.png` |
+| Named thing not visible (G2) | the target is off screen, below the crop or not loaded yet | scroll it in, a longer `"wait"` for late content, a spotlight >= 2.5 s; check `review_frames.png` |
 | Render hangs or never finishes (G7) | an ffmpeg deadlock, stdin, or a foreground timeout | renders go through `ffrun.py` (stall watchdog); `-nostdin`; `run_in_background` |
 | "All our videos look the same" | same type and seed reused | scaffold with `--type` and a new `--seed` (or omit it); `distinct.py` lists the pairs that look alike |
 | Short looks empty, small text, nothing moving | an explainer layout at 9:16 | shorts scale (type ~2x, `data-fit-grow`), `data-motion="kinetic"`, a text-safe clip in a square `.shot` (`footage/`); fix every `STATIC` and `BAND` line |
@@ -66,7 +66,7 @@ The user describes the symptom in their own words; find the row.
 | "A lot of blank space": a small block in a corner, the right half or bottom third empty (COMPOSE) | content placed top-left at its natural size; a small character beside a row of small cards | compose the frame around one visual from `$SK/../assets/layouts/compose/` (stage, split, diagram, product) on one grid; the character at character size with a prop; never grow fonts to fill (an over-scaled round regressed exactly this way) |
 | A truly empty scene: a headline alone, or < 20% of the safe box (SPARSE) | nothing on screen carries what the voice says | a restrained visual from `$SK/../assets/scenes/` (big number, before/after, step flow, statement + icon); the engine auto-grows `.kb` (`data-k` fixes it) |
 | Vertical text hidden by app UI | content outside y 285..1520 on 9:16 | the lint prints `SAFE ...`; move it up or shrink it with `data-fit` |
-| Can't click inside an embedded panel (an editor, a checkout, a docs widget) | it is an iframe in the app | `--frame <url-substring>` and `choreo_frame.js` ([live-demo.md](live-demo.md)) |
+| Can't click inside an embedded panel (an editor, a checkout, a docs widget) | it is an iframe in the app | `--frame <url-substring>` and steps with `"in": "frame"` ([live-demo.md](live-demo.md)) |
 | Wrong number on screen | the script drifted from the source | re-check every figure in `say`, `cap` and the stage against the source |
 
 Changing the stage costs nothing. Changing a `say` line re-bills only that beat on ElevenLabs, and paid clips are reused

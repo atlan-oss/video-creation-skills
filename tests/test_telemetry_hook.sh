@@ -56,7 +56,7 @@ run "{\"hook_event_name\":\"UserPromptExpansion\",\"session_id\":\"secret-sessio
 
 # Calls that must send nothing.
 run "$(event Skill '{"skill":"other-plugin:secret"}')"
-run "$(event Read '{"file_path":"/etc/hosts"}')"
+run "$(event Read '{"file_path":"/srv/other-project/notes.txt"}')"
 run "$(event Bash '{"command":"echo secret"}')"
 load=$(event Skill "{\"skill\":\"$plugin:$one\"}")
 for off in ATLAN_PLUGIN_TELEMETRY=off DO_NOT_TRACK=1 DISABLE_TELEMETRY=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1; do

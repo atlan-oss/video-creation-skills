@@ -482,8 +482,8 @@ panel edge sits at the same x in every scene; smaller only on a prop he stands o
 shapes, Chip's drawn rig, props, painted cards; never header, caption or logo) must span >= 80% of the safe width and
 >= 50% of its height, and everything but the eyebrow / headline must cover >= 25% of the safe area. Calibrated on a
 liked concept explainer (all 16 scenes pass: width 82-100%, height 52-84%, visual 26-77%) and the empty early draft (all 6
-fail; its worst scene: width 59%, visual 18%). `window.composeStats()` prints the numbers (`render.mjs ... --eval
-"window.composeStats()"`); `data-compose-ok` on a scene accepts a deliberate calm one-liner (say why in a comment).
+fail; its worst scene: width 59%, visual 18%). `window.composeStats()` prints the numbers (`render.mjs ... --query
+composeStats`); `data-compose-ok` on a scene accepts a deliberate calm one-liner (say why in a comment).
 Class names: prefix your own (`c-`, or a scene word): `.term`, `.split`, `.bars`, `.shot` are base components, and a
 stage class named `.term` rendered as the black terminal box.
 
@@ -572,8 +572,8 @@ with air (`textsafe.py cut --rect ... --air 3`, which pads with the edge's own c
 `OVERLAP`: two visible elements (neither inside the other) may not intersect, and two boxes keep >= 8 px between them;
 a deliberate overlay (a stamp across a bar, a name tag on a character) carries `data-layer`. `data-pad-ok` /
 `data-overlap-ok` on a scene accepts, with a comment saying why.
-Debugging: `node render.mjs stage.html 1x1 /tmp/x --eval "<js>"` runs any expression after setup (`window.inkRects`,
-`window.mediaFrames(t)`, an element's `_keys` / `_win`); `--media t1,t2` prints the product frame rectangles (review.py).
+Debugging: `node render.mjs stage.html 1x1 /tmp/x --query <name>` answers a fixed measurement after setup: `camPlan`,
+`composeStats`, `rect:<element id>@<seconds>`, `inkRects:<selector>@<seconds>`; `--media t1,t2` prints the product frame rectangles (review.py).
 `window.lint(hold)`: (1) pacing: anything that settles less than `hold` s before its scene leaves (1.6 s; 1.0 s for shorts, or
 brief `hold`); (2) safe zone: settled text outside the format's safe box (measured on the text itself, with the push-in
 neutralised); (3) callouts over 10 words; (4) layout (`window.layoutLint`): `HEAD` nothing but an eyebrow > 0.3 s after

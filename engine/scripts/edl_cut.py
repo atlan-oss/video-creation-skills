@@ -45,7 +45,7 @@ Readable speed (reviewers flagged footage that ran too fast to read, and a spotl
   - no segment may contain a source's magenta sync flash (it once leaked into a bridge for a second): refused.
 The first segment must start on the frame the previous scene ended on (stitch.py checks the join).
 Window cards (only TWO boxes on screen: the ground and the window): a source whose <take>.meta.json says "card": "window" (a terminal rendered by
-term_replay.html with record_headless --fit-el .win) is the window itself. It is never scaled here: alone it IS the output
+term_replay.html with record_headless --replay) is the window itself. It is never scaled here: alone it IS the output
 (leave "size" out), next to web takes it sits centred and unscaled on the web take's canvas. <out>.meta.json lists the
 "cards" (narration-clock spans, kind page|window, rect in output px, capture scale) and assemble_live frames each span
 as its own card on the ground; a switch between a page and a window is a hard cut at the slide's middle here and the

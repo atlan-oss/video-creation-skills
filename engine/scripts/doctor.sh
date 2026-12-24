@@ -24,7 +24,7 @@ else need "Python 3" "see python.org/downloads"; fi
 command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null && ok "ffmpeg $(ffmpeg -version 2>/dev/null | head -1 | awk '{print $3}')" || need "ffmpeg + ffprobe" "see ffmpeg.org/download.html"
 
 CH="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
-[[ -x "$CH" ]] && ok "Google Chrome (headless rendering)" || need "Google Chrome" "see google.com/chrome, or set CHROME to a Chrome or Chromium binary"
+CHROME="$CH" node "$(dirname "$0")/chrome_bin.mjs" >/dev/null 2>&1 && ok "Google Chrome (headless rendering)" || need "Google Chrome" "see google.com/chrome, or set CHROME to the Chrome or Chromium program itself (not a wrapper script)"
 
 KD="${KOKORO_DIR:-$HOME/.video-creation-skills/kokoro}"
 if [[ -x "$KD/.tts-venv/bin/python" && -f "$KD/models/kokoro-v1.0.onnx" && -f "$KD/models/voices-v1.0.bin" ]]; then ok "Kokoro voice at $KD"

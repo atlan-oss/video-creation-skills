@@ -17,15 +17,15 @@ Sources: wistia.com/learn/marketing/engagement-graph-learnings; marketingprofs.c
 supademo.com/blog/demo-video; vidpros.com/saas-explainer-video; captions.ai/use-cases/product-demo-videos.
 
 ## Pipeline
-0. **Scaffold**: `scripts/new_demo.sh <dir> --surface web|desktop|cli|story [--brief <brief.json>] [--no-intro]` writes
-   beats.json, intro/, choreo.py (or steps.py / scenario.json + edl.json), brief.json, live.json with the current defaults (Kokoro at tts_speed 1.0, pause 0.45, gap 1.2, no
+0. **Scaffold**: `scripts/new_demo.sh <dir> --surface web|desktop|cli|story --url|--app|--cmd <the one product> [--brief <brief.json>] [--no-intro]` writes
+   scope.json, beats.json, intro/, steps.json (or steps.py / scenario.json + edl.json), brief.json, live.json with the current defaults (Kokoro at tts_speed 1.0, pause 0.45, gap 1.2, no
    redaction, prewarm, soft transitions, limiter auto, spotlights) and prints the next commands.
 1. **Read the page**: `node scripts/explore.mjs <url> <prefix> [steps.json] --w 1280 --h 660 [--frame <url-substring>]`
-   (headless, demo profile: screenshot + visible text after load and after each JS step; killed after `--timeout` s) or
-   the browser tools. Always pass the take's `--w/--h` (explore and rehearse default to 1280x660, the take default): layout changes with width.
+   (headless, demo profile: screenshot + visible text after load and after each step; the same step file as a take, without
+   times; `"pause"` = seconds to wait after a step; killed after `--timeout` s). Always pass the take's `--w/--h` (explore and rehearse default to 1280x660, the take default): layout changes with width.
    Tabs, sections, menus, exact labels. **Iframe apps** (a reports module served from `api.example.com/reports/ui` inside
    `app.example.com/.../reports`): explore through the app with `--frame reports/ui`; each snapshot gets a FRAME
-   section and steps marked `"frame"` run inside it. The frame's standalone URL fails ("could not get a token from the
+   section and steps with `"in": "frame"` run inside it. The frame's address is another origin: add it to `extra_origins` after the user confirms. The frame's standalone URL fails ("could not get a token from the
    sign-in service": it takes its token from the host app). Many lists take a query parameter (`&q=groceries`): try it before
    typing into a search box. Write `beats.json` from what the page says. If the product has an API or a connector in this
    session, use it to pick a good example record (e.g. which budget has the most categories) before you click through hundreds.
@@ -33,44 +33,23 @@ supademo.com/blog/demo-video; vidpros.com/saas-explainer-video; captions.ai/use-
    gate). It voices `<dir>` and `<dir>/intro` and writes timeline.json with its `clips`. The narration fixes the clock.
    Voice the opening-slide hook separately in `<dir>/intro/` so re-recording never shifts the take. voice.md has the
    Kokoro setup and per-line `tts_speed`.
-3. **Choreography**: the scaffold's `choreo.py` (or `$SK/../assets/template_live/choreo.py`): steps keyed to spoken words
-   (`at('t3_1@bind')`), run it to emit `choreo.js` (it prepends `scripts/choreo_lib.js`). Motion: `move(el, fx, fy,
-   {scroll})`, `click(el, {then, dwell, scroll})` (eased arc, distance-scaled, 0.3 s dwell before the press; `then` runs
-   right after the real click, e.g. a scroll that must follow a tab switch), `scrollSmooth(box, dy)`, `scrollToText(t)`,
-   `typeInto(getter, text)`, `clickWhen(getter)` / `moveWhen(getter, fx, fy)` (poll up to `o.wait` ms, default 6000; log
-   MISSED), `scrollIntoTop(el, pad)` (el's top `pad` px under the scroller's top: no half-cut line above it),
-   `selectText(el)` (hand-off without a copy action), `hideCur()` / `placeCur(x, y)` / `show()`, `settled()`.
-   Anything that appears after a search, a load or a tab switch is reached with `clickWhen` / `moveWhen`, never a fixed-clock
-   `click`/`move`. `fx > 1` parks the tip right of the element (`move(el, 1.05, 0.5)`): point beside a label, never on its
-   text. `move(el, fx, fy, {as: 'owner'})` names a target the voice calls by another word (cursor.md). Finders: `btn(label)` (buttons, links, toggles
-   that aren't `<button>`), `roleTab(label)`, `leaf(text)`, `row(title)`, `navItem(label)` (left nav), `has(text)`,
-   `node(name)` (graph), `jsonKey(key)`, plus `acc`, `tab` (top tab bar), `fileRow`, `menuItem`, `moveRow`.
-   `move`/`click` scroll a target inside `main` that sits within 70 px of the bottom or 60 px of the top to ~230 px from
-   the top first (logged as a `scroll` shot); pass `{scroll: false}` to point at it where it is (a scroll once changed
-   the scene's final frame).
-   **Iframe apps**: put the frame's steps in `FRAME` (the scaffold's choreo.py writes `choreo_frame.js`) and record with
-   `--frame <url-substring>`: the recorder injects it into the iframe on the same narration clock as soon as the frame is
-   ready (LATE if it isn't by its first step) and merges both shot logs. Hand the cursor over: `hideCur()` in the top
-   script as the frame opens, `placeCur(x, y)` + `show()` as the frame's first steps. Same-site frames run in an isolated
-   world, cross-site ones in their own session; both work. `window.__demoCfg` redactions (`hideText`, `hideAfterHeading`) do nothing unless the config also sets `user_asked_redaction: true`, which you set only when the user asked (no blur, hiding or redaction unless the user asks for it); `assemble_live.py` warns when a project's choreography or live.json carries redaction without it. Steps with negative times run in
-   the pre-roll before the flash: visit every tab once there so each renders instantly on cue (record with `--delay 14000`).
-   `__demoCfg.prewarm: ['Details', 'History']` does the same: each tab waits for `settled()` (no visible
-   skeleton / spinner / `aria-busy`, no resource loaded for 0.7 s) and the page must settle again before the flash, else
-   the take log says `prewarm: ... NOT SETTLED`.
-4. **Rehearse** without recording: `node scripts/rehearse.mjs <url> choreo.js --w 1280 --h 660 [--frame <sub>]` runs every step on a compressed clock, prints
-   what each move/click hit (MISSING = fix the selector) and screenshots every click into `out/rehearsal/`. Exit 1 on any
+3. **Steps**: write `steps.json`, plain data keyed to spoken words (`"at": "t3_1@bind"`). The format, the fixed actions and
+   the finders are under "Steps" below; `node scripts/demo_steps.mjs <dir>/steps.json` checks the file and prints each
+   step with its time. `move`/`click` scroll a target inside `main` that sits within 70 px of the bottom or 60 px of the top
+   to ~230 px from the top first (logged as a `scroll` shot); `"scroll": false` points at it where it is (a scroll once
+   changed the scene's final frame).
+   **Iframe apps**: give the frame's steps `"in": "frame"` and record with `--frame <url-substring>`: the recorder hands them
+   to the iframe on the same narration clock as soon as the frame is ready (LATE if it isn't by its first step) and
+   merges both shot logs. Hand the cursor over: `hide` in the top page as the frame opens, `place` + `show` as the
+   frame's first steps. Same-site and cross-site frames both work.
+   Steps with negative times run in the pre-roll before the flash: visit every tab once there so each renders instantly on
+   cue (record with `--delay 14000`). `"page": {"prewarm": ["Details", "History"]}` does the same: each tab waits until no
+   skeleton, spinner or `aria-busy` shows and no resource loaded for 0.7 s, and the page must settle again before the flash,
+   else the take log says `prewarm: ... NOT SETTLED`.
+4. **Rehearse** without recording: `node scripts/rehearse.mjs <url> steps.json --w 1280 --h 660 [--frame <sub>]` runs every step on a compressed clock, prints
+   what each move/click hit (MISSING = fix the target) and screenshots every click into `out/rehearsal/`. Exit 1 on any
    miss. Fix every miss and log runs in REHEARSAL.md.
-5. **Capture** (macOS):
-   - Find the viewport on screen: JS `screenX, screenY, outerHeight - innerHeight`; verify with a 2 s test frame and
-     correct the offset (it was 56 pt off in practice). Record `screencapture -v -V <secs> -x -R x,y,w,h take.mov`.
-   - Bring the right Chrome window front (`osascript`: set index of the window whose tab URL matches, `activate`).
-   - Park the real pointer outside the region: `swift -e 'import CoreGraphics; CGWarpMouseCursorPosition(CGPoint(x:..,y:..))'`.
-     Not a bottom corner: that pops an auto-hide Dock. An always-visible Dock overlaps the window bottom; ask the user to hide it.
-   - **Arm, then hands off.** Navigate, inject `choreo.js` with `__go(50000)`, and make no browser-tool calls until the
-     take ends. Chrome shows a "started debugging this browser" bar and an agent glow for ~25 s after the last call;
-     the 50 s delay lets both clear before the tour.
-   - Start the capture (background) ~10 s before the flash and run it past the last step plus 10 s. The user must not
-     touch the machine; ask them to step away and confirm.
+5. **Capture**: `node scripts/record_headless.mjs <url> steps.json raw/takeN.mp4` ("Headless take" below). The user keeps their screen.
 6. **Assemble**: write `live.json` (raw, bg, margin, intro, zooms) and run `scripts/assemble_live.py <dir>`. It finds
    the magenta flash, trims onto the narration clock, insets the page on the brand kit's `frame` colour with equal margins, adds the
    narrated title slide with a crossfade, burns non-overlapping captions, applies zoom keyframes, and mixes the voice
@@ -78,20 +57,65 @@ supademo.com/blog/demo-video; vidpros.com/saas-explainer-video; captions.ai/use-
 7. **Check**: sample frames across the timeline (slide, each push-in, the end) and look at them.
    Then `export.sh <dir> <web-dir>`.
 8. **Clean up**: delete rejected takes and cut the kept take before anything that is not the product (the terminal comes
-   front when the user returns). Close the browser tab you opened.
+   front when the user returns).
 
-## Background mode (default when the user is working): headless take
-The user keeps their screen. One-time setup: open a dedicated profile visibly and let the user sign in themselves
+## Scope: what a demo may touch
+Recording is off by default. The user turns it on for one demo by naming one product; `new_demo.sh` writes it to
+`<dir>/scope.json`: `{"recording": "on", "surface": "web", "product": "https://app.example.com", "extra_origins": []}`.
+Every recorder, rehearsal and explorer reads that file first. No file, `"recording"` not `"on"`, another surface or another
+product: it refuses (exit 4) and opens nothing. Never edit scope.json to get past a refusal: tell the user what was refused and ask.
+- **Web**: the address must be on the product's origin. The page may call only that origin and `extra_origins`. From
+  anywhere else it may only load pictures, fonts, styles, scripts and media that it asks for itself. Pages, frames,
+  form posts, data calls, sockets, workers and new tabs elsewhere are blocked and listed in the take log.
+  **An app whose API, sign-in token refresh or embedded page is on another address breaks until that address is in
+  `extra_origins`**: read the blocked list, show the user the exact addresses, add only the ones they confirm.
+  Test servers count too: `http://localhost:3000` must be the product. Local files (`file://`) are not recorded.
+- **macOS app**: only the named app; system, terminal, password and Finder windows are refused.
+- **Command-line tool**: only the named program, run directly (story-demo.md).
+- **Passwords**: the web runner refuses to type into password, one-time-code and card fields and to click a sign-in button, and
+  the terminal recorder stops at a password prompt. In a macOS app nothing in code recognises such a field: never plan a step that
+  signs in or types a password there.
+
+## Steps (web): the fixed list of actions
+`steps.json` is data: `{"page": {...}, "steps": [...]}`. No script, expression or function is accepted; an unknown key, action or
+finder is refused with the allowed list (exit 4). Example: `assets/template_live/steps.json`.
+- **When**: `"t"` (narration seconds; negative = pre-roll) or `"at"`: a line `t2_0`, its end `t2_0$`, a spoken word `t2_0@name`
+  (`"nth": 1` for its second use); plus `"offset"` seconds. Times come from timeline.json beside the file.
+- **Where**: `"in": "frame"` for the `--frame` page, else the top page.
+- **Target**: `{"find": "<finder>", "text": "<label>"}`, with `"nth"` when several match, `"css"` to narrow to elements matching a selector.
+  Finders: `btn` (buttons, links, button-like toggles), `tab` (top tab bar), `roleTab`, `navItem` (left nav), `menuItem`, `acc` (accordion), `row` (row or card by
+  title), `fileRow`, `leaf` (exact text), `text` (exact text, any element), `has` (contains), `node` (graph), `jsonKey`, `main`, `css`.
+
+| `do` | Keys | What it does |
+|---|---|---|
+| `show` / `hide` / `place` | `x`, `y` for `place` | the drawn cursor |
+| `move` | `target`, `fx`, `fy`, `scroll`, `as`, `wait` | eased move. `fx > 1` parks the tip right of the element: point beside a label, never on its text. `as`: the word the voice uses for it (cursor.md) |
+| `moveRow` | `section`, `row` | move to row n of an open accordion |
+| `click` | `target`, `scroll`, `dwell`, `wait`, `then` | move, 0.3 s dwell, one click. `then`: steps to run right after it, e.g. a scroll that must follow a tab switch |
+| `type` | `target`, `text`, `every` (ms per key), `wait` | types into a normal text field |
+| `key` | `key` | Escape, Enter or an arrow |
+| `scroll` / `scrollTo` | `by` px, `target`, `speed` / `target`, `pad` | eased scroll; `scrollTo` puts the target `pad` px under the top: no half-cut line above it |
+| `select` | `target` | selects its text (a hand-off without a copy action) |
+| `open` | `hash` | a `#...` address of the same page |
+| `settled` / `wait` | `max` / `secs` | wait for the page to finish loading / a fixed time |
+
+A target that is not there yet (after a search, a load, a tab switch) is waited for: `"wait"` seconds, default 6, then MISSED in the log.
+`page` keys: `main` (selector of the scrolling column), `prewarm`, `home`, `accent` (cursor pulse colour), `fake_copy` (a
+"copy" button works without touching the clipboard), and, only when the user asked for hiding, `hide_text` /
+`hide_after_heading` with `"user_asked_redaction": true` (without it they do nothing; `assemble_live.py` warns).
+
+## Headless take
+One-time setup: open a dedicated profile visibly and let the user sign in themselves
 (`Google Chrome --user-data-dir=~/.config/explainer-demo-chrome --use-mock-keychain <url>`), then close only that instance.
-Each take: `node scripts/record_headless.mjs <url> choreo.js raw/takeN.mp4 [--prewarm <url>,<url>] [--frame <sub>]`
+Each take: `node scripts/record_headless.mjs <url> steps.json raw/takeN.mp4 [--prewarm <url>,<url>] [--frame <sub>]`
 (defaults `--w 1280 --h 660 --scale 2 --delay 9000 --tail 4`): the natural app scale (reviewers found smaller viewports
 looked zoomed in and unpleasant; 880x454 @3 looked browser-zoomed). A 14 px label reads ~1.8% at full view and
 ~2.4% after a gentle push; scale 2 leaves 1.45x of headroom without upscaling. It writes `raw/takeN.log` itself (review.py reads
 MISSING / MISSED / LATE from it), `raw/takeN.shots.json` and `raw/takeN.meta.json` (`w`, `h`, `scale`: assemble_live takes
 the capture scale from it; without it, it guesses and says so), visits `--prewarm` URLs first and waits for
-network idle before arming. `--serve <dir>` serves a folder on a free 127.0.0.1 port and opens `<url>` relative to it
-(terminal replays). The take holds the recording lock and first waits up to `--wait-busy` s (900) for heavy renders to end
-(see "Machine sharing"). This runs the choreography
+network idle before arming. It also writes `raw/takeN.steps.json` (the steps as performed) and lists every request the
+scope lock blocked. The take holds the recording lock and first waits up to `--wait-busy` s (900) for heavy renders to end
+(see "Machine sharing"). This runs the steps
 in headless Chrome with the same profile and captures frames over CDP. There is no debugging bar, no Dock, no pointer
 parking and no hands-off window. Then run `assemble_live.py` as usual.
 Known limits:
@@ -110,13 +134,14 @@ render outside ffrun: `scripts/wait_idle.sh --for render`; before a take by hand
 `pgrep -f <script>`: it matches other agents' own wait loops (three agents once waited on each other with nothing recording).
 
 ## Desktop app demo (Tauri / WKWebView / native window): deskdrive
-Use when the product to show is a desktop app: the user's own macOS app by name or bundle id (`--app`, e.g. `com.example.notes`; the demo's scope; system, terminal and password apps are refused).
+Use when the product to show is a desktop app: the user's own macOS app by name or bundle id (`--app`, e.g. `com.example.notes`, written to scope.json; system, terminal and password apps are refused).
 A project holds steps.py, live.json and REHEARSAL.md.
 The machine must be free for the take (the app has to stay frontmost); nobody touches it until the take ends.
 1. **Explore**: `scripts/deskdrive.sh windows` (marks the window holding the AXWebArea), `deskdrive.sh dump [--all]` (labelled
    AX elements, window-local px), `deskdrive.sh press <AXRole|*> "<label>" [--exact]` (one guarded, verified press). Labels
-   are the AX title/description, or the control's child text.
-2. **Steps**: write a `steps.py` keyed to spoken words (same `at('t3_1@bind')` helper as choreo.py) that prints steps.json:
+   are the AX title/description, or the control's child text. Run them in the demo folder, or add `--demo <dir>`: without a
+   scope.json that names the app they refuse.
+2. **Steps**: write a `steps.py` keyed to spoken words (`at('t3_1@bind')`, a helper in the scaffold) that prints steps.json, the plain data deskdrive reads:
    `prep` (no clock: **switch accounts or workspaces here**, navigate, `ensure` tabs/accordions open, visit tabs once so they render on
    cue; the take then opens on the demo workspace's page and the switcher list is never on camera), `steps`
    (`move` / `click` / `key` / `scroll` / `wait` / `type` (`text`, `by` s per key) / `ensure`, targets by role + label,
@@ -210,7 +235,7 @@ Set in live.json; all of it runs at assembly, so it costs no re-take.
   frame (with its click pulse) >= 0.12 s after the click and dissolves into the settled page over `"transition_d"`
   (0.22 s). Skeletons and staged paints never show; the swap reads as caused by the click. It prints one line per
   transition, and leaves a click hard (says why) when the cursor moves before the page settles or the page never settles
-  within the window (>= 3.2 s). A scroll the click itself triggers (`then:` within 1.2 s) belongs to the swap: the dissolve
+  within the window (>= 3.2 s). A scroll the click itself triggers (`then`, within 1.2 s) belongs to the swap: the dissolve
   lands on the page after it. A static skeleton held longer than 0.33 s counts as settled: prewarm it instead.
 - Spotlights (story-demo.md "Text-heavy screens"): the outline covers whole OCR lines (`"whole_lines"`, default on), sits
   clear of the glyphs at the sides and hugs the block vertically. `"near": [x, y]` (viewport points) or `"nth": k` when the
@@ -222,8 +247,8 @@ Set in live.json; all of it runs at assembly, so it costs no re-take.
 - The intro title shrinks to the title-safe width (a 4-word title ran off both edges); 2-4 short words read best.
 - **verify** (always): integrated loudness, true peak and black stretches are printed after every assembly, with
   WARN lines when off target. A take with magenta (sync flash) frames inside the narration is refused (an EDL segment cut
-  from inside another source's flash). The "redaction present" warning judges only the project's own lines: lines of the
-  current choreo_lib.js are ignored, so a take made with an older library copy no longer warns.
+  from inside another source's flash). The "redaction present" warning reads the take's own
+  `<take>.steps.json` and live.json.
 
 ## Look
 - Frame colour: the brand kit's `colors.frame` (`--frame`; empty = the primary darkened 12%), page inset with equal top
@@ -255,10 +280,9 @@ Set in live.json; all of it runs at assembly, so it costs no re-take.
 ## Pitfalls seen (each cost a take)
 | Symptom | Cause | Fix |
 |---|---|---|
-| Whole page hidden | redaction climbed from a heading into the main column | `hideAfterHeading` hides only later siblings |
+| Whole page hidden | redaction climbed from a heading into the main column | `hide_after_heading` hides only later siblings |
 | Next tab blank | inline `display:none` persisted on containers the SPA reuses | tracked hides, undone on other views |
 | Cursor far right of a row | aimed at a fraction of a full-width row | x offset capped at 240 px |
-| Debugging bar and glow on screen | browser-tool calls during the take | arm with a 50 s delay, then no calls |
 | Render sits at 0% CPU forever, mp4 has no moov (hung 51 min, 8 h, 15 h) | ffmpeg 8.1 scheduler deadlock: a demuxed input that idles until late in the timeline (the outro PNG, the last narration wav) ends with its demuxer parked in `tq_send` and its decoder in `tq_receive`; the filtergraph waits forever. 9 of 9 `sample` dumps of hung runs show exactly that pair (inputs first used at 74.3 s and 74.7 s) | the main render has ONE demuxed input (the take): stills are in-graph `movie=` sources, captions are one ffconcat track per section, audio renders alone (`amovie=` sources) and is muxed after. Every long ffmpeg call goes through `scripts/ffrun.py` (kill after 90 s without progress, one retry, then a loud error). Writing a new graph: no `-loop 1 -i still.png` or per-cue `-i clip.wav` inputs in a long render |
 | Ending cut off | fixed capture length started early | capture runs past the last step, measured from the flash |
 | Zoom drifts to the wrong side | `crop` keeps the iw it was configured with | positions computed from z and the capture size |
@@ -269,7 +293,7 @@ Set in live.json; all of it runs at assembly, so it costs no re-take.
 | Jitter in zoomed shots | scale+crop rounds to whole pixels; a slow drift steps 1-2 px at irregular frames | sub-pixel `perspective` camera (fractional corners, t = in/30); held framings hold still (no drift on text) |
 | Caption lines overlap | next line starts before the previous caption ends | captions clamp to the next line's start |
 | Take replays an old choreography / steps missing | a leftover headless Chrome (interrupted run) still holds the demo profile; the new run attaches to it | `record_headless.mjs` refuses while the profile is in use; stop it with `pkill -f explainer-demo-chrome` |
-| Narration over a loading skeleton (a History tab, 3 s) | first visit to a tab fetches its data on cue | `__demoCfg.prewarm: ['History']` opens it once in the pre-roll, before the flash; check each tab's first frame |
+| Narration over a loading skeleton (a History tab, 3 s) | first visit to a tab fetches its data on cue | `"prewarm": ["History"]` opens it once in the pre-roll, before the flash; check each tab's first frame |
 | AX calls to the app fail with -25211 (kAXErrorAPIDisabled) although the terminal is trusted | the app's updater replaced it on disk; tccd cannot resolve the running binary's path ("proc_pidpath_audittoken failed") | quit and relaunch the app; `deskdrive.sh windows` lists its window again |
 | CGEvent clicks did nothing in the WKWebView; lookups hit the wrong window | synthetic mouse clicks are unreliable in the web view; `windows[0]` was a second, smaller app window | `AXPress` with effect verification; the window is the largest one holding an AXWebArea |
 | Blue focus rings on every pressed accordion and tab | AXPress focuses the control and the page shows :focus-visible | the driver focuses the AXWebArea after each verified press (not for pop-up triggers) |
@@ -290,11 +314,11 @@ Set in live.json; all of it runs at assembly, so it costs no re-take.
 | Desktop take used as an EDL source plays with no cursor, clicks happen untouched | edl_cut takes the raw take; the cursor is drawn only by assemble_live | `scripts/desk_render.py take.mp4 src/x.mp4 --crop 0 0 1280 660` bakes the post-drawn cursor in, trimmed to narration t=0 |
 | The app's confirmation (a "Link copied" toast) sits below the crop, so the action seems to do nothing | toasts render at the window bottom (y ~720) under a 660 pt crop that the join with the previous scene needs | `desk_render.py ... --reveal <t> 140`: a 0.5 s ease-out camera tilt down as the toast appears; never widen the crop mid-story |
 | edl_cut summary crashed with `KeyError: 'speed'` | a per-segment `"ff"` length collided with the internal fast-forward flag | internal flag renamed `_ff` |
-| A page the narration describes never opens; the voice talks over the previous list | a find-then-click step (`revealAndClick(row(...))`) on an unfiltered list: the row wasn't rendered that day, the step logged to `window.__miss` and nothing said so | Search before picking a row by name (`typeInto(srch, ...)` after the list page has loaded); `record_headless.mjs` now prints `MISSED n step(s)` at the end of a take; treat it as a failed take |
+| A page the narration describes never opens; the voice talks over the previous list | a click on a row of an unfiltered list: the row wasn't rendered that day | Search before picking a row by name (a `type` step after the list page has loaded); `record_headless.mjs` prints `MISSED n step(s)` at the end of a take; treat it as a failed take |
 | Desktop: a whole page blurred | `card: true` on a heading picks the main column as its card | Use `grow` from the heading to cover just its list; check frames after assembly |
 | Desktop: wrong workspace or agent picked | A typed prefix or label prefix also matches other entries ("Budget" -> "Budget archive 2023") | Type full names; match a longer prefix ("Budget 2025 household") |
-| An embedded module's content can't be driven, shot-logged or rehearsed | it is a cross-origin iframe (`api.example.com/reports/ui?embed=app`) inside the app; the finders ran in the top document only | `--frame reports/ui` + `choreo_frame.js` (record_headless, rehearse, explore) |
-| A scroll scheduled after a tab click ran before the click and the tab switch reset it | `click()` fires ~1 s after its step (travel, dwell) | `click(tab, {then: () => scrollSmooth(main(), 260)})` |
+| An embedded module's content can't be driven, shot-logged or rehearsed | it is a cross-origin iframe (`api.example.com/reports/ui?embed=app`) inside the app; the finders ran in the top document only | `--frame reports/ui` + steps with `"in": "frame"` (record_headless, rehearse, explore), its address in `extra_origins` |
+| A scroll scheduled after a tab click ran before the click and the tab switch reset it | a click fires ~1 s after its step (travel, dwell) | put the scroll in the click: `"then": [{"do": "scroll", "by": 260}]` |
 | "The details show" over the Overview tab | the tab sat at y < 60, so `click` scrolled the page up first; the voice ran ahead | tab clicks go in the gap before the line (raise its `gap`), not on the word; bars outside `main` never scroll |
 | Desktop: a menu item never gets pressed, the menu closed first | menus close before a separate process can press their items | open the menu with `deskdrive press`, then arrow keys (key code 125) and Return in the same command; confirm dialogs persist, so a separate press works there |
 | Desktop: a picker opens downward and its option is clipped off the window | pickers open below the field near the window bottom | type into the picker's search field first, then press `Select <name>`; a greyed option (no permission) accepts the press and does nothing |

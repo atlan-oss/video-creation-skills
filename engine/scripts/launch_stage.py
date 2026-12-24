@@ -5,7 +5,7 @@ usage: launch_stage.py <videoDir> [--check]     --check: validate the shot file 
 launch.json holds every word, name, scene and cue; this file holds only how each scene type is drawn and what happens between
 its cues. Fields, scene types and the cue syntax: references/launch-film.md. build_video.sh runs this after the voice, so a
 new narration re-times the film. Two passes: the page is written once, Chrome measures every '#id' a cursor aims at
-(render.mjs --eval, CHROME as usual) and lists texts that do not fit their box, then the page is written with the coordinates.
+(render.mjs --query fitBoxes, CHROME as usual) and lists texts that do not fit their box, then the page is written with the coordinates.
 Exit 1 with one line per problem (scene, field) when the shot file is wrong; "warn" lines never stop the build."""
 import difflib, html, json, math, os, re, shutil, subprocess, sys, tempfile
 
@@ -546,12 +546,6 @@ class Film:
 <script src="engine/engine.js"></script><script src="engine/reel-kit.js"></script><script src="engine/launch-kit.js"></script></body></html>'''
 
 
-# run in the page: where each target sits, and every text wider or taller than the box it is in
-PROBE = '''(()=>{const T={};for(const i of %s){const e=document.getElementById(i);if(!e)continue;const r=e.getBoundingClientRect();T[i]=[r.left,r.top,r.width,r.height]}
-const F=[];for(const e of document.querySelectorAll('.cq,.lr>div,.rowc>div,.kr>div,.in,.rr,.rep,.tbl,.scr,.hl,.new,.fld,.card>div,.prev,.stp,.bc>div,.ab b,.sb,.rec p,.nh,.pane,.by,.repo,.wm')){if(!e.clientWidth)continue;
-const x=e.scrollWidth-e.clientWidth,y=e.scrollHeight-e.clientHeight,s=e.closest('.scene');if(x>2||(y>2&&e.matches('.new,.rep,.scr,.pane,.prev')))F.push([s?s.dataset.beats:'',(e.querySelector('.ty')||e).textContent.trim().replace(/\\s+/g,' ').slice(0,60),x>2?x:y,x>2?'wide':'tall'])}return [T,F]})()'''
-
-
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith('-')]
     if len(a) != 1 or not os.path.isdir(a[0]): sys.exit(__doc__)
@@ -564,7 +558,7 @@ def main():
         if not (os.path.isfile(os.path.join(eng, '.pin')) and os.path.isfile(os.path.join(eng, x))): shutil.copy(os.path.join(HERE, x), eng)
     out = os.path.join(D, 'stage.html'); tmp = os.path.join(D, '.stage.tmp.html'); ids = sorted(set(re.findall(r'"#([\w-]+)"', body)))
     open(tmp, 'w', encoding='utf-8').write(f.html(re.sub(r'"#[\w-]+"', '0, 0', body)))
-    with tempfile.TemporaryDirectory() as t: r = subprocess.run(['node', os.path.join(HERE, 'render.mjs'), tmp, '16x9', t, '--eval', PROBE % json.dumps(ids)], capture_output=True, text=True)
+    with tempfile.TemporaryDirectory() as t: r = subprocess.run(['node', os.path.join(HERE, 'render.mjs'), tmp, '16x9', t, '--query', 'fitBoxes:' + json.dumps(ids)], capture_output=True, text=True)
     os.remove(tmp)
     try: at_, over = json.loads(r.stdout.strip().splitlines()[-1])
     except (ValueError, IndexError): sys.exit('launch_stage: Chrome could not measure the page (stage.html is unchanged):\n' + (r.stdout + r.stderr)[-1500:])

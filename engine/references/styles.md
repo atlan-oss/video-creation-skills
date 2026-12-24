@@ -357,7 +357,7 @@ brand kit's `cta`; when both are empty the templates show no CTA line.
 | Template | `variant.outro` | What the viewer sees | Brief fields it reads |
 |---|---|---|---|
 | `wordmark` | `wordmark` + `wm: center` | the large centred wordmark, tagline (verbatim), CTA | `cta` |
-| `made-with` | `madewith` | the ask, the wordmark, then a "Made with ..." meta line in an outlined button | `cta`, `made_with` |
+| `made-with` | `madewith` | the ask, the wordmark, then a "Made with ..." meta line in an outlined button; the line appears only when the user gives `made_with` (never this plugin or Claude by default) | `cta`, `made_with` |
 | `loop` | `loop` | the hook frame again: title and stake, small wordmark (a short loops cleanly) | `title`, `hook_stake`, `cta` |
 | `try` | `try` | the CTA and one example request in a prompt box ("Try: ...") | `cta`, `example` (else the first quoted request in the script) |
 | `recap` | `recap` | a wall of the video's own scenes (footage clips, else beat captions) that dims and settles into the wordmark | `cta`, `footage/` |

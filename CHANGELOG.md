@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.2.0 (2026-12-24)
+Recording a product is now narrow and explicit.
+- **Off by default.** Every demo has a `scope.json`. Recording is on only when the user names one product: one web address, one macOS
+  app or one command-line tool (`new_demo.sh --url | --app | --cmd`). Without it, every recorder, rehearsal and explorer refuses to
+  start. Before, a demo with no product named was not locked.
+- **Steps are data.** Web demos use `steps.json`: a fixed list of actions and finders, strictly checked. The page scripts of earlier
+  versions (`choreo.py`, `choreo.js`, `choreo_frame.js`) are no longer accepted; rewrite them as steps (`live-demo.md`, "Steps").
+  Removed options: `--eval`, `--frame-ready`, `--frame-js`, `--serve`, `--fit-el`. Terminal replays render with `--replay <cast> <out>`.
+- **Network lock for web demos.** The page may call only the named address and extra addresses the user confirms
+  (`extra_origins`). From elsewhere it may only load pictures, fonts, styles, scripts and media. A product whose API or
+  sign-in refresh is on another address needs that address confirmed; the take log lists what was blocked.
+- **No passwords.** Web demos refuse password, one-time-code and card fields and sign-in buttons. Terminal demos stop at a password
+  prompt.
+- **Terminal demos** refuse editors and package managers as well as shells and interpreters, check the scenario strictly, and may set
+  only the tool's own environment variables.
+- **Renderer.** Stage pages must be local `.html` files and cannot reach the network.
+- **`CHROME`** must point to the Chrome or Chromium program itself, not a wrapper script. In a Linux container that cannot sandbox,
+  set `VIDEO_CREATION_SKILLS_NO_SANDBOX=1`.
+- **No credit for the plugin** in any template, closing card or exported file.
+- README, listing and skills say what the plugin can and cannot do, and describe the optional Atlan Trident offer plainly.
+
 ## 1.1.1 (2026-12-24)
 - New look `plugin-launch` (`new_video.sh <dir> --type reel --look plugin-launch`): a narrated launch film for an assistant
   plugin, filled from one shot file. `launch.json` holds the plugin, the people, the scenes and the cues; `launch_stage.py`

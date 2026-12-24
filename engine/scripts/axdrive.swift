@@ -20,6 +20,13 @@ struct Red: Codable { var role: String; var label: String; var card: Bool? }
 struct Plan: Codable { var bundle: String; var delay: Double; var steps: [Step]; var redact: [Red]?; var log: String?; var accent: String? }
 
 let plan = try! JSONDecoder().decode(Plan.self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1])))
+// scope lock: run from the demo folder; its scope.json must have recording "on" for exactly this app (new_demo.sh --app)
+func scopeLock(_ target: String) {
+  guard let d = FileManager.default.contents(atPath: "scope.json"), let s = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any],
+        s["recording"] as? String == "on", s["surface"] as? String == "desktop", let p = s["product"] as? String, !p.isEmpty, p.lowercased() == target.lowercased()
+  else { print("refused: no scope.json here with recording on for \(target)"); exit(4) }
+}
+scopeLock(plan.bundle)
 guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: plan.bundle).first
         ?? NSWorkspace.shared.runningApplications.first(where: { $0.localizedName == plan.bundle }) else { print("app not running"); exit(1) }
 // click-pulse colour: plan "accent" (#RRGGBB), default the neutral house primary

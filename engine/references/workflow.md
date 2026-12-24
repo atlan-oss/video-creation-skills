@@ -108,17 +108,17 @@ sharing: takes hold a recording lock. Before a heavy render outside the scripts 
   eased moves, click ripple, drag, named agent cursors), word ink-in, a giant word settling into its slot, the corner iris,
   the mosaic ground, and the product-UI kit (`$SK/../assets/ui-kit/README.md`: search with typing, reasoning steps, answer table,
   node graph, modal + dimmer, count-ups) drawn originally with synthetic data.
-- **Web / desktop** ([live-demo.md](live-demo.md)): explore, write the choreography (web) or steps (desktop)
+- **Web / desktop** ([live-demo.md](live-demo.md)): explore, write the steps (web: `steps.json`, plain data, a fixed list of actions)
   keyed to spoken words, rehearse until no MISSING / OFFSCREEN / LATE, take, then `python3 $SK/assemble_live.py <dir>`. Web takes:
-  `node $SK/record_headless.mjs <url> choreo.js raw/takeN.mp4 --w 1280 --h 660 --scale 2 --delay 9000` (the defaults;
-  `--prewarm <url>`, `--frame <sub>`). `clickWhen` / `moveWhen` for late content; point beside a label (`fx 1.05`).
+  `node $SK/record_headless.mjs <url> steps.json raw/takeN.mp4 --w 1280 --h 660 --scale 2 --delay 9000` (the defaults;
+  `--prewarm <url>`, `--frame <sub>`). Late content is waited for (`"wait"`); point beside a label (`fx 1.05`).
   `"camera": "auto"` makes <= 4 moves a minute, leads each line's word and holds between moves.
 - **Shorts and squares** (only when the short shows a product; a doc-based short is a plain stage): footage cut text-safe (`python3 $SK/clip9x16.py <take|still> --out footage/x.mp4 --size 1840x1840 --must
   "<named text>"`, stills with `python3 $SK/textsafe.py cut`) in a `.shot` card; record narrow for 9:16 (UI ~520 CSS px x DSF 2,
   a terminal at 40 columns; styles.md); light lines with a `.mark` band (`textsafe.py mark`). Lints `STATIC`, `BAND`.
 - **Terminal and story** ([story-demo.md](story-demo.md)): `term_record.py` records in the project folder at 110x32 (a normal terminal),
-  after the user approves the printed command; render the cast with `record_headless.mjs 'term_replay.html?cast=terminal.cast'
-  ... --serve <src dir> --w 1280 --h 660 --scale 1.375 --fit-el .win` (the window is the card on the ground, two layers only, rendered at the final pixels for crisp text; G12/G13 check both; it can hide a TUI's footer / status line under the prompt box by default; `&footer=1` keeps it); assemble with `"camera": "terminal"`. `edl_cut.py` retimes it to the
+  after the user approves the printed command; render the cast with `record_headless.mjs --replay
+  src/terminal.cast src/terminal.mp4` (the window is the card on the ground, two layers only, rendered at the final pixels for crisp text; G12/G13 check both; it can hide a TUI's footer / status line under the prompt box by default; `--footer` keeps it); assemble with `"camera": "terminal"`. `edl_cut.py` retimes it to the
   voice (fast-forwards <= x4, labelled jumps, chips where no text is); `stitch.py` joins scenes under one music bed.
 
 ### 6. Review: gates, then an independent critic ([review.md](review.md))

@@ -342,7 +342,7 @@
     };
     walk(root); return out;
   }
-  window.inkRects = inkRects;   // (debugging: render.mjs --eval)
+  window.inkRects = inkRects;   // (debugging: render.mjs --query inkRects:<selector>@<t>)
   const union = rs => rs.length ? rs.reduce((a, r) => ({ l: Math.min(a.l, r.l), t: Math.min(a.t, r.t), r: Math.max(a.r, r.r), b: Math.max(a.b, r.b) }), { l: 1e9, t: 1e9, r: -1e9, b: -1e9 }) : null;
   const contentScene = el => !el.classList.contains('vcard') && !el.querySelector(':scope > .handoff');
   // auto-fit: a content scene's .kb only SHRINKS when it would overflow the safe box; it never grows (reviewers found that

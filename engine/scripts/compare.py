@@ -75,7 +75,7 @@ def camera(project, total):
     cj = os.path.join(project, 'out', 'camera.json')
     if os.path.exists(cj): keys = json.load(open(cj))
     elif os.path.exists(os.path.join(project, 'stage.html')):
-        r = sh(['node', os.path.join(E, 'render.mjs'), os.path.join(project, 'stage.html'), '16x9', tempfile.mkdtemp(), '--eval', 'window.camPlan ? window.camPlan() : []'], timeout=180)
+        r = sh(['node', os.path.join(E, 'render.mjs'), os.path.join(project, 'stage.html'), '16x9', tempfile.mkdtemp(), '--query', 'camPlan'], timeout=180)
         try:
             plan = json.loads(r.stdout.strip().splitlines()[-1]); mv = []; zmax = 1.0
             for c in plan:

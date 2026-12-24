@@ -11,7 +11,7 @@
     {
       "name": "video-creation-skills",
       "source": "./",
-      "description": "Branded, narrated explainer videos, product demos and reels with word-synced captions, built from your brand kit.",
+      "description": "Branded, narrated explainer videos, product demos and reels with word-synced captions, built from your brand kit. Recording is off by default and limited to the one product you name for a demo.",
       "category": "productivity"
     }
   ]

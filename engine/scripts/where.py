@@ -65,7 +65,7 @@ else:
     takes = glob.glob(P('raw', '*.mp4')) or glob.glob(P('*.cast'))
     row(5, 'Record', bool(video), bool(video) and newest(['raw/*.mp4', 'live.json', 'edl.json']) > mt(video) + 1,
         f'rehearse until no MISSING / OFFSCREEN / LATE, take, then python3 {SK}/assemble_live.py {D}' if takes or live else
-        'explore, write the choreography / steps keyed to the spoken words (references/live-demo.md)',
+        'explore, write steps.json (a fixed list of actions, no script) keyed to the spoken words (references/live-demo.md)',
         'the take logs show 0 MISSING / OFFSCREEN / LATE; the screen is there before each line')
 rv = review.get('video') or ''
 gates = review.get('gates', {})

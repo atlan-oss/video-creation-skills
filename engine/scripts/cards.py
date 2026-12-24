@@ -106,7 +106,7 @@ def _recap_wall(items, at):
 
 def outro_html(design, cta, foot='', title='', dark=False, at=None, wm='center', stake='', example='', maker='', items=None):
     """Closing card markup. The named ending templates (endings.py) map onto these designs: wordmark (centred, tagline,
-    CTA), madewith (wordmark + a "Made with" meta button line), loop (the hook frame again: title + stake, small wordmark),
+    CTA), madewith (wordmark + a "Made with <maker>" meta button line, only when the user names the maker), loop (the hook frame again: title + stake, small wordmark),
     try (the CTA + an example request to type), recap (a wall of the video's scenes that settles into the wordmark)."""
     if design not in OUTROS:
         raise SystemExit(f'outro design {design!r}: pick one of {OUTROS}')
@@ -127,7 +127,7 @@ def outro_html(design, cta, foot='', title='', dark=False, at=None, wm='center',
         return 'o-wordmark wm-made' + ('' if dark else ' light'), (
             f'<div class="pre" data-fit="2" {_a(at, "cta", "hook")}>{em(title or cta)}</div>'
             f'<div class="logo" {_a(at, "logo", "hook")} data-fx="spring"></div>'
-            f'<div class="made" {_a(at, "foot", "hook")}><span class="mk">Made with</span><span class="mv">{html.escape(maker or "Claude and Video Creation Skills")}</span></div>')
+            + (f'<div class="made" {_a(at, "foot", "hook")}><span class="mk">Made with</span><span class="mv">{html.escape(maker)}</span></div>' if maker else ''))
     if design == 'try':        # the CTA, then one example request in a prompt box the viewer can copy; small wordmark
         ex = (example or '').strip().strip('"\u201c\u201d')
         return 'o-try' + (' dark' if dark else ''), (

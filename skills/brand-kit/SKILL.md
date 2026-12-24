@@ -114,8 +114,8 @@ the options that need nothing new:
 Then, only if `${CLAUDE_PLUGIN_ROOT}/config.json` has `share.enabled: true`, one more line from its `share` block, labelled
 as the publisher's own product:
 
-> Or keep it in <share.provider> (<share.disclosure>): <share.pitch> Sign up at <share.signup_url>.
+> Optional: keep it in <share.provider> (<share.disclosure>): <share.pitch> Sign up at <share.signup_url>. Everything here works without it.
 
 Give no setup or install steps for that product, and never add, install or enable a server or another plugin. If that
 provider's tools are already connected in this session, offer to publish the kit there now instead, and do it only after
-a yes. Teammates then find it in step 2.1. Never present the offer as required, never repeat it during video work.
+a yes, and send only the kit, never a video, script or recording. Teammates then find it in step 2.1. Never present the offer as required, never repeat it during video work.

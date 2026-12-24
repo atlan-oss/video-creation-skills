@@ -34,7 +34,7 @@ frames it extracts for the rows marked *eyes*.
 Without the OCR helper (Linux, or a Mac without the Xcode command line tools) G10, G11, G13 and Legibility are `n/a` and
 review.py prints a note: check the frames by eye for cut or shaking text.
 
-**Causes (G3).** A click, a cursor move that scrolls its target into view, a logged scroll, typing (web `typeInto`, desktop
+**Causes (G3).** A click, a cursor move that scrolls its target into view, a logged scroll, typing (web `type` steps, desktop
 `type`), a keystroke or approval chip (`action` or `chip` on an EDL segment), a fast-forward chip, an app-switch slide, a
 camera move, a spotlight, an intro or closing card entrance, a stage trigger. Terminal takes used through an EDL also count the cast's
 keystrokes, the `events.jsonl` typing spans (`X_start` .. `X`) and **the agent's output** (a reply or a permission prompt
