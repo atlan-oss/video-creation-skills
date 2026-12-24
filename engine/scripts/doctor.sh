@@ -30,7 +30,7 @@ KD="${KOKORO_DIR:-$HOME/.video-creation-skills/kokoro}"
 if [[ -x "$KD/.tts-venv/bin/python" && -f "$KD/models/kokoro-v1.0.onnx" && -f "$KD/models/voices-v1.0.bin" ]]; then ok "Kokoro voice at $KD"
 else need "Kokoro (free local voice)" "follow the kokoro-onnx install guide (github.com/thewh1teagle/kokoro-onnx), then see references/setup.md 'Kokoro' for the folder layout and set KOKORO_DIR"; fi
 
-xcrun swiftc --version >/dev/null 2>&1 && ok "Xcode command line tools (desktop demos, OCR checks)" || opt "Xcode command line tools" "only for desktop-app demos and the text-cut OCR check: see developer.apple.com/xcode/resources"
+xcrun swiftc --version >/dev/null 2>&1 && ok "Xcode command line tools (desktop demos, OCR checks)" || opt "Xcode command line tools" "only for desktop-app demos and the OCR review gates (G10, G11, G13: n/a without it): see developer.apple.com/xcode/resources"
 if [[ -n "$ELEVENLABS_API_KEY" || -s "$HOME/.config/elevenlabs/api_key" ]]; then ok "ElevenLabs key present (value not read)"
 else opt "ElevenLabs (paid voices)" "only for paid voices: key in ELEVENLABS_API_KEY or ~/.config/elevenlabs/api_key (chmod 600)"; fi
 

@@ -12,7 +12,7 @@ Claude. Claude asks before installing anything new.
 | Node 22 or newer (headless capture, render, rehearse) | `node --version` | nodejs.org/en/download |
 | Python 3 with numpy and Pillow (every build, review and assembly script) | `python3 -c "import numpy, PIL"` | numpy.org/install, pillow.readthedocs.io (installation) |
 | ffmpeg + ffprobe (tested on 8.1) | `ffmpeg -version` | ffmpeg.org/download.html |
-| Google Chrome in `/Applications` (headless rendering and web takes) | open it | google.com/chrome |
+| Google Chrome in `/Applications`, or `CHROME` set to a Chrome or Chromium binary (headless rendering and web takes) | open it | google.com/chrome |
 | Xcode command line tools (desktop demos, OCR: the Swift helpers use AppKit and Vision) | `xcrun swiftc --version` | developer.apple.com/xcode/resources |
 
 1. **Everyone: free voice (Kokoro).** The plugin does not install it for you. Set it up once by following the kokoro-onnx
