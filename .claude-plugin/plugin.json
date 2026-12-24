@@ -1,7 +1,7 @@
 {
   "name": "video-creation-skills",
   "displayName": "Video Creation Skills",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Branded, narrated videos made by Claude: concept explainers, product demos recorded from your web app, macOS app or terminal, tutorials, launch clips and 9:16 reels, with word-synced captions. Builds your brand kit first, voices with a free local voice by default (paid voices only after you approve the cost), reviews every video against automated quality gates and exports MP4s.",
   "author": {
     "name": "Himanshu Sikaria",

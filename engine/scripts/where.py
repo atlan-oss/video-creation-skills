@@ -22,7 +22,7 @@ newest = lambda pats: max([mt(f) for p in pats for f in glob.glob(P(p))] or [0])
 jl = lambda p: json.load(open(p)) if os.path.exists(p) else {}
 
 brief = jl(P('brief.json')) or jl(os.path.join(os.path.dirname(D), 'brief.json'))
-stage = os.path.exists(P('stage.html')) or os.path.exists(P('gen_stage.py'))
+stage = os.path.exists(P('stage.html')) or os.path.exists(P('gen_stage.py')) or os.path.exists(P('launch.json'))
 live = os.path.exists(P('live.json')) or os.path.exists(P('scenario.json')) or os.path.exists(P('steps.json'))
 beats = jl(P('beats.json')).get('beats', [])
 mp4s = [f for f in glob.glob(P('out', '*.mp4')) if not f.endswith('.music.mp4')]

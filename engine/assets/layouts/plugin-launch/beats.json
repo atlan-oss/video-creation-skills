@@ -1,0 +1,193 @@
+{
+ "_note": "Narration of the plugin-launch look; launch.json holds the pictures and points its cues at these lines (references/launch-film.md). About 150 to 190 words, one idea a line. ALL COPY IS SAMPLE.",
+ "_source": "An invented plugin. Replace with the README of the plugin you launch, and cite the section each prompt and answer comes from.",
+ "voice": true,
+ "beats": [
+  {
+   "id": "msg",
+   "shot": "desktop: message + dock",
+   "q": "What is about to run out?",
+   "value": "The problem arrives as a message from a colleague",
+   "next": "Ask for help",
+   "lines": [
+    {
+     "say": "Theo says the bakery ran out of rye flour again.",
+     "cap": "Theo says the bakery ran out of rye flour again."
+    },
+    {
+     "say": "He wants to know what goes next.",
+     "cap": "He wants to know what goes next."
+    },
+    {
+     "say": "Let's ask.",
+     "cap": "Let's ask."
+    }
+   ],
+   "gap": 1.6
+  },
+  {
+   "id": "add",
+   "shot": "app: install",
+   "q": "How do I get this?",
+   "value": "Add the marketplace, install the plugin",
+   "next": "Connect the data",
+   "lines": [
+    {
+     "say": "Open Customize, then Plugins.",
+     "cap": "Open Customize, then Plugins."
+    },
+    {
+     "say": "Add the marketplace fernway-labs/stockroom-skills, and install it.",
+     "cap": "Add the marketplace fernway-labs/stockroom-skills, and install it.",
+     "say_ok": true
+    },
+    {
+     "say": "It finds what runs out, what is sitting still, and what to order.",
+     "cap": "It finds what runs out, what is sitting still, and what to order."
+    }
+   ],
+   "gap": 0.6,
+   "pause": 0.9
+  },
+  {
+   "id": "link",
+   "shot": "app: connectors",
+   "q": "Where does it look?",
+   "value": "Two sources, connected with your own sign-in",
+   "next": "Ask",
+   "lines": [
+    {
+     "say": "Connect the till, and then the stock sheet, with your own sign-in.",
+     "cap": "Connect the till, and then the stock sheet, with your own sign-in."
+    }
+   ],
+   "gap": 1.6
+  },
+  {
+   "id": "ask",
+   "shot": "app: prompt",
+   "q": "What do I ask?",
+   "value": "One plain question",
+   "next": "What it does",
+   "lines": [
+    {
+     "say": "Start a new chat, and ask what will run out before Monday.",
+     "cap": "Start a new chat, and ask what will run out before Monday."
+    }
+   ],
+   "gap": 1.4
+  },
+  {
+   "id": "check",
+   "shot": "app: steps + table",
+   "q": "What does it find?",
+   "value": "Two items are fine, two are not",
+   "next": "What that means",
+   "lines": [
+    {
+     "say": "It reads last month's sales, compares them with the counts, and works out the days left.",
+     "cap": "It reads last month's sales, compares them with the counts, and works out the days left."
+    },
+    {
+     "say": "White flour and butter will last.",
+     "cap": "White flour and butter will last."
+    },
+    {
+     "say": "But rye flour and sea salt will not.",
+     "cap": "But rye flour and sea salt will not."
+    }
+   ],
+   "gap": 0.4
+  },
+  {
+   "id": "turn",
+   "shot": "app: two rows light",
+   "q": "So what is wrong?",
+   "value": "Two items to order, not the whole list",
+   "next": "The order",
+   "lines": [
+    {
+     "say": "So it's only two items, not the whole shelf.",
+     "cap": "So it's only two items, not the whole shelf."
+    }
+   ],
+   "gap": 1.2
+  },
+  {
+   "id": "fix",
+   "shot": "app: order draft",
+   "q": "What do I send?",
+   "value": "The exact order",
+   "next": "Keep it going",
+   "lines": [
+    {
+     "say": "Ask for the order, and it writes one you can send.",
+     "cap": "Ask for the order, and it writes one you can send."
+    }
+   ],
+   "gap": 3.0
+  },
+  {
+   "id": "keep",
+   "shot": "app: weekly report",
+   "q": "How does the team see it?",
+   "value": "A weekly report, saved for the team",
+   "next": "The team page",
+   "lines": [
+    {
+     "say": "Ask it to check the stock every Monday,",
+     "cap": "Ask it to check the stock every Monday,"
+    },
+    {
+     "say": "then save the weekly report to Shop Notes, where the team can see it.",
+     "cap": "then save the weekly report to Shop Notes, where the team can see it."
+    }
+   ],
+   "gap": 1.4,
+   "pause": 2.4
+  },
+  {
+   "id": "page",
+   "shot": "the saved page",
+   "q": "Who can see it?",
+   "value": "The report in the team's workspace",
+   "next": "Answer the colleague",
+   "lines": [
+    {
+     "say": "Now everyone sees what to order, and when.",
+     "cap": "Now everyone sees what to order, and when."
+    }
+   ],
+   "gap": 1.6
+  },
+  {
+   "id": "reply",
+   "shot": "laptop + phone reply",
+   "q": "What about the colleague?",
+   "value": "The hero answers with the report",
+   "next": "The close",
+   "lines": [
+    {
+     "say": "And you know what to tell Theo.",
+     "cap": "And you know what to tell Theo."
+    }
+   ],
+   "gap": 3.9
+  },
+  {
+   "id": "end",
+   "shot": "end card",
+   "q": "What is it called?",
+   "value": "Name, maker, where to get it",
+   "next": "end",
+   "lines": [
+    {
+     "say": "Add Stockroom Skills to your assistant.",
+     "cap": "Add Stockroom Skills to your assistant.",
+     "nocap": true
+    }
+   ],
+   "gap": 2.8
+  }
+ ]
+}

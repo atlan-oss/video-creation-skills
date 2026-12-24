@@ -5,7 +5,7 @@ references/intake.md explains the questions; assets/layouts/styles.json is the s
   brief.py infer "<the user's request>" [--out brief.json]   draft brief + at most 3 questions for what it could not infer
   brief.py resolve <brief.json> [--seed N]                    pick the seeded look (intro/outro/transition/bg/layout/caps/music/voice)
   brief.py check <brief.json>                                 schema + brand copy checks (banned words, em dashes)
-  brief.py scaffold <dir> --type <style> [--look diagram|scenes] [--format 9x16] [--seed N] [--title T] [--kicker K] [--cta C]
+  brief.py scaffold <dir> --type <style> [--look diagram|scenes|film|plugin-launch] [--format 9x16] [--seed N] [--title T] [--kicker K] [--cta C]
                    [--from draft.json] [--request R] [--audience A] [--platform P] [--length S] [--source F] [--external|--internal]
                    [--hook-stake S] [--subject S] [--proof "A|B|C"] [--surface web|desktop|cli] [--brand KIT | --no-brand]
                                                               brief.json, beats.json, stage.html, engine/ (per-project copy,
@@ -66,6 +66,11 @@ def look_for(ty, req='', ask=None):
     for k, v in LOOKS.items():
         if any(_has(r, t) for t in v.get('triggers', [])): return k
     return STY['styles'].get(ty, {}).get('look')
+
+
+def style_of(ty, look=None):
+    """The type's style with its look's own overrides on top (styles.json looks.<look>.style: a narrated look of a voice-free type)."""
+    return {**STY['styles'][ty], **LOOKS.get(look or '', {}).get('style', {})}
 
 
 def _has(r, w): return re.search(r'(?<![a-z])' + re.escape(w) + r'(?![a-z])', r)
@@ -155,7 +160,7 @@ def soft_notes(text):
 
 
 def resolve(b, seed=None):
-    s = STY['styles'][b['type']]; seed = int(seed if seed is not None else (b.get('seed') or 1)); b['seed'] = seed
+    s = style_of(b['type'], b.get('look')); seed = int(seed if seed is not None else (b.get('seed') or 1)); b['seed'] = seed
     la = LOOKS.get(b.get('look') or '', {}).get('allow', {})
     allow = {d: ([o for o in s['allow'][d] if o in la[d]] or la[d]) if la.get(d) else s['allow'][d] for d in s['allow']}
     v = {d: pick(seed, d, allow[d]) for d in ('intro', 'outro', 'tr', 'bgx', 'layout', 'theme', 'caps', 'music')}
@@ -264,6 +269,7 @@ def scaffold(d, ty, fmt=None, seed=None, title='', kicker='', cta='', force=Fals
         par = os.path.dirname(os.path.abspath(d))
         seed = 1 + sum(1 for x in os.listdir(par) if os.path.isfile(os.path.join(par, x, 'brief.json')) and os.path.abspath(os.path.join(par, x)) != os.path.abspath(d))
     bp = os.path.join(d, 'brief.json')
+    fresh = not base and (force or not os.path.exists(bp))
     if os.path.exists(bp) and not force: b = json.load(open(bp))
     elif base: b = dict(base)
     else: b = dict(infer(s['label']), tone=s['tone'], humour=s['humour'], platform=s['platform'], length_s=s['length_s'][0], request='')
@@ -276,6 +282,9 @@ def scaffold(d, ty, fmt=None, seed=None, title='', kicker='', cta='', force=Fals
         print(f'look: {lk} is a {"/".join(LOOKS[lk]["aspects"])} look; {b["aspect"]} uses the type\'s own layout'); lk = None
     if lk: b['look'] = lk
     else: b.pop('look', None)
+    s = style_of(ty, lk)
+    if fresh and lk and LOOKS[lk].get('style'): b.update(tone=s['tone'], length_s=over.get('length_s') or s['length_s'][0])   # the look's own tone and length
+    for k, val in LOOKS.get(lk or '', {}).get('brief', {}).items(): b.setdefault(k, val)
     for k, val in (('title', title), ('kicker', kicker), ('cta', cta)):
         if val: b[k] = val
     if not cta and b.get('audience') == 'internal' and SALES_CTA.search(b.get('cta') or ''): b['cta'] = default_cta(s, 'internal')
@@ -287,6 +296,7 @@ def scaffold(d, ty, fmt=None, seed=None, title='', kicker='', cta='', force=Fals
     b.setdefault('kicker', ''); b.setdefault('hook_stake', ''); b.setdefault('subject', '')
     if ty == 'launch': b.setdefault('proof', []); b.setdefault('external_ok', None)
     if s.get('voice') is False: b['voice'] = False; b.setdefault('hold', s.get('hold', 1.2))   # reel: music only, beats in bars
+    elif s.get('voice') is True: b['voice'] = True; b.setdefault('hold', s.get('hold', 1.2))   # a narrated look of the reel type
     b.pop('questions', None)
     if b.get('request') in ('', s['label']): b.pop('request', None)
     resolve(b, seed); v = b['variant']; json.dump(b, open(bp, 'w'), indent=1)
@@ -346,6 +356,11 @@ def scaffold(d, ty, fmt=None, seed=None, title='', kicker='', cta='', force=Fals
         if not os.path.exists(os.path.join(d, 'stage.html')) or force:
             import subprocess; subprocess.run([sys.executable, 'gen_stage.py'], cwd=d, check=True)
         st = None
+    elif os.path.exists(os.path.join(lay, 'launch.json')):
+        # shot-file look (plugin-launch): launch.json and its pictures; launch_stage.py writes stage.html once the voice has timed the beats
+        for f in os.listdir(lay):
+            if f not in ('beats.json', 'music.json') and (force or not os.path.exists(os.path.join(d, f))): shutil.copy(os.path.join(lay, f), d)
+        st = None; print(f'next: rewrite launch.json and beats.json (references/launch-film.md; all copy is sample), then  zsh {HERE}/build_video.sh {d} stills')
     else:
         st = open(os.path.join(lay, 'stage.html')).read()
     for k, val in (('HTML_ATTRS', attrs), ('INTRO', intro), ('OUTRO', outro), ('TITLE', cards.em(b['title'])), ('KICKER', cards.html.escape(kick))):
@@ -409,7 +424,7 @@ def main():
     a3 = sp.add_parser('check'); a3.add_argument('brief')
     a5 = sp.add_parser('route', help='pick the type from the source content (an asked type is kept)'); a5.add_argument('brief'); a5.add_argument('--source')
     a4 = sp.add_parser('scaffold'); a4.add_argument('dir'); a4.add_argument('--type', choices=list(STY['styles']) + list(TYPE_ALIAS))
-    a4.add_argument('--look', choices=list(LOOKS), help='diagram (house look, concept default) | scenes (composed scenes with a character, humour default) | film (reel only: the story-led film grammar)')
+    a4.add_argument('--look', choices=list(LOOKS), help='diagram (house look, concept default) | scenes (composed scenes with a character, humour default) | film (reel only: the story-led film grammar) | plugin-launch (reel only, narrated: a plugin added, asked and its answer kept, from launch.json)')
     a4.add_argument('--format', dest='fmt', choices=['16x9', '9x16', '1x1', '4x5']); a4.add_argument('--seed', type=int)
     a4.add_argument('--title', default=''); a4.add_argument('--kicker', default=''); a4.add_argument('--cta', default=''); a4.add_argument('--force', action='store_true')
     a4.add_argument('--from', dest='frm', help='a draft brief (brief.py infer --out draft.json): its inferred fields are kept')

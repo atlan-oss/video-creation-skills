@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.1 (2026-12-24)
+- New look `plugin-launch` (`new_video.sh <dir> --type reel --look plugin-launch`): a narrated launch film for an assistant
+  plugin, filled from one shot file. `launch.json` holds the plugin, the people, the scenes and the cues; `launch_stage.py`
+  writes stage.html from it, and `build_video.sh` runs it after the voice. Ten scene types: desk, install, connect, ask,
+  work, fix, keep, page, reply, end. Colours follow the brand kit. Guide: `engine/references/launch-film.md`.
+- A look in `styles.json` may override its type's style (`style`) and brief (`brief`), so a look of the voice-free reel
+  type can be narrated.
+- Captions: a block no longer ends on a caption of one word; it borrows up to two words from the caption before.
+
 ## 1.1.0 (2026-12-24)
 - The repository moved to the atlan-oss GitHub organization. Repository, support and install links now point there.
 - Usage events now go to Atlan at `atlan-plugin-telemetry.atlan1858.workers.dev` instead of
