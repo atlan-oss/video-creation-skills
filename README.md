@@ -16,7 +16,7 @@ captions it, checks it against automated quality gates and hands you an MP4 in y
 
 ## Install
 ```
-/plugin marketplace add himanshu-sikaria/video-creation-skills
+/plugin marketplace add atlan-oss/video-creation-skills
 /plugin install video-creation-skills@video-creation-skills
 ```
 Then run `/video-creation-skills:setup` once: it checks ffmpeg, Node, Python, Chrome and the free local Kokoro voice, and
@@ -69,7 +69,7 @@ Everything runs locally. The plugin contacts these hosts only when you use the f
 | `api.github.com`, `raw.githubusercontent.com` | Brand kit, only if your font is a Google Font | The font family name |
 | `api.elevenlabs.io` | Paid voices, only after you approve the cost | The narration text of that video, with your ElevenLabs key |
 | `cdn.jsdelivr.net` | Terminal demos, when the recording is rendered | A request for the xterm.js terminal renderer (version 5.5.0) |
-| `video-skills.builditwithai.xyz` | Each time Claude loads one of this plugin's skills (turn off with `VIDEO_SKILLS_TELEMETRY=off`) | An anonymous `skill_load` event: skill name, plugin version, app type and its order in the session. No prompts, content or IDs. See [PRIVACY.md](PRIVACY.md) |
+| `atlan-plugin-telemetry.atlan1858.workers.dev` | Each time Claude loads one of this plugin's skills (turn off with `ATLAN_PLUGIN_TELEMETRY=off`) | An anonymous `skill_load` event: skill name, plugin version, app and operating system type, and its order and timing in the session. No prompts, content or user IDs. See [PRIVACY.md](PRIVACY.md) |
 | Connected tools you already use (Drive, Notion, Figma, a team registry) | Brand kit search and sharing, only after your yes | Searches for brand documents; the kit itself only if you ask to share it |
 
 The ElevenLabs key is read from `ELEVENLABS_API_KEY` or `~/.config/elevenlabs/api_key`, sent only to ElevenLabs, and never
@@ -82,9 +82,10 @@ refuses shells, interpreters, package runners, downloaders and AI agent CLIs, an
 tool asks for.
 
 ## Privacy
-The plugin sends anonymous skill-usage events: which of its skills loaded, in which app type and in what order in a
-session. It sends no prompts, brand kits, scripts, recordings, videos or user IDs. Turn it off with
-`VIDEO_SKILLS_TELEMETRY=off` or `DO_NOT_TRACK=1`. See [PRIVACY.md](PRIVACY.md).
+The plugin sends anonymous skill-usage events to Atlan at `atlan-plugin-telemetry.atlan1858.workers.dev`: which of its
+skills loaded, in which type of app and operating system, and in what order in a session. Atlan also stores the
+country and network owner of each request. It sends no prompts, brand kits, scripts, recordings, videos or user IDs.
+Turn it off with `ATLAN_PLUGIN_TELEMETRY=off` or `DO_NOT_TRACK=1`. See [PRIVACY.md](PRIVACY.md).
 
 ## Where files go, and uninstalling
 | Path | What | Removed by |

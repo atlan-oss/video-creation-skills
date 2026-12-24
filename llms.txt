@@ -5,7 +5,7 @@
 > automated review gates. Every video is built from the user's brand kit.
 
 ## Install
-- `/plugin marketplace add himanshu-sikaria/video-creation-skills` then `/plugin install video-creation-skills@video-creation-skills`, then `/video-creation-skills:setup`
+- `/plugin marketplace add atlan-oss/video-creation-skills` then `/plugin install video-creation-skills@video-creation-skills`, then `/video-creation-skills:setup`
 
 ## Skills
 - brand-kit, make-video, product-demo, social-reel, fix-video, setup

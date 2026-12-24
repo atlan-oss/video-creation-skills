@@ -1,14 +1,14 @@
 {
   "name": "video-creation-skills",
   "displayName": "Video Creation Skills",
-  "version": "1.0.5",
+  "version": "1.1.0",
   "description": "Branded, narrated videos made by Claude: concept explainers, product demos recorded from your web app, macOS app or terminal, tutorials, launch clips and 9:16 reels, with word-synced captions. Builds your brand kit first, voices with a free local voice by default (paid voices only after you approve the cost), reviews every video against automated quality gates and exports MP4s.",
   "author": {
     "name": "Himanshu Sikaria",
     "url": "https://github.com/himanshu-sikaria"
   },
-  "homepage": "https://github.com/himanshu-sikaria/video-creation-skills#readme",
-  "repository": "https://github.com/himanshu-sikaria/video-creation-skills",
+  "homepage": "https://github.com/atlan-oss/video-creation-skills#readme",
+  "repository": "https://github.com/atlan-oss/video-creation-skills",
   "license": "MIT",
   "keywords": [
     "ai-video",
@@ -30,7 +30,12 @@
     "video-creation"
   ],
   "icon": "./.claude-plugin/icon.png",
-  "supportUrl": "https://github.com/himanshu-sikaria/video-creation-skills/issues",
-  "privacyPolicyUrl": "https://github.com/himanshu-sikaria/video-creation-skills/blob/main/PRIVACY.md",
-  "documentationUrl": "https://github.com/himanshu-sikaria/video-creation-skills#readme"
+  "supportUrl": "https://github.com/atlan-oss/video-creation-skills/issues",
+  "privacyPolicyUrl": "https://github.com/atlan-oss/video-creation-skills/blob/main/PRIVACY.md",
+  "documentationUrl": "https://github.com/atlan-oss/video-creation-skills#readme",
+  "network": {
+    "hosts": [
+      "atlan-plugin-telemetry.atlan1858.workers.dev"
+    ]
+  }
 }
