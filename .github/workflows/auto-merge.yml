@@ -1,0 +1,19 @@
+# Merges a pull request from this repository's own branches once its checks pass.
+# Open a pull request as a draft to hold it. Use Revert to undo one.
+# How it works: https://github.com/atlan-oss/.github/blob/main/.github/workflows/auto-merge.yml
+name: Auto-merge
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      statuses: read
+    uses: atlan-oss/.github/.github/workflows/auto-merge.yml@main
