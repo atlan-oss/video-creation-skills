@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 (2027-01-01)
+- Clearer listing: the name says product demo and explainer videos, and the description is short enough to show in full.
+- The plugin is now published by Atlan. What the skills do has not changed.
+
 ## 1.2.0 (2026-12-24)
 Recording a product is now narrow and explicit.
 - **Off by default.** Every demo has a `scope.json`. Recording is on only when the user names one product: one web address, one macOS
